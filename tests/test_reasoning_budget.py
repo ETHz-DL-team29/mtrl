@@ -168,6 +168,15 @@ def test_sample_group_mixed_budget_alignment_and_masking():
     assert w_hi[1, 3].item() == 0.0
     assert int(w_hi[1].sum()) == 3             # top 50% of the 6 sampled tokens in row 1 (not 2)
 
+    # block mask indexes into valid positions so a hole at forced </think> neither shrinks L nor excludes the tail
+    w_blk_all = build_mask("block", MaskContext(tokens=batch.tokens, valid=sampled,
+                                                generator=torch.Generator().manual_seed(0)), q=1.0)
+    assert w_blk_all[1, 3].item() == 0.0 and w_blk_all[1, 6].item() == 1.0 and int(w_blk_all[1].sum()) == 6
+    for seed in range(10):
+        w_blk = build_mask("block", MaskContext(tokens=batch.tokens, valid=sampled,
+                                                generator=torch.Generator().manual_seed(seed)), q=0.5)
+        assert w_blk[1, 3].item() == 0.0 and int(w_blk[1].sum()) == 3
+
 
 def test_sample_group_all_finish_before_budget():
     tok = _FakeTokenizer()
