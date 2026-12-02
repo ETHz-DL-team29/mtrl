@@ -58,7 +58,7 @@ def test_validation_errors(tmp_path):
                        ({"thinking": True, "rollout": {"max_reasoning_tokens": True}}, "positive int"),
                        ({"thinking": True, "rollout": {"max_new_tokens": 64, "max_reasoning_tokens": 63}},
                         "leave room"),
-                       ({"thinking": True, "eval": {"max_new_tokens": 64, "max_reasoning_tokens": 64}},
+                       ({"thinking": True, "eval": {"max_new_tokens": 64, "max_reasoning_tokens": 33}},
                         "leave room")]:
         with pytest.raises(ValueError, match=msg):
             load_train_config(_write(tmp_path, deep_merge(good, patch)), "local_4070S_12G")

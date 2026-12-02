@@ -25,6 +25,7 @@ REWARD_MODES = ("qe", "ref")    # ref: results/ym reproduction and ablation only
 LOSS_AGG = ("token", "sequence", "constant")   # DAPO token mean / GRPO per-sequence mean / Dr. GRPO B*G*max_new_tokens
 GATE_MODES = ("main", "ym_compat")
 INIT_BASE = "base"
+BUDGET_ROOM = 32   # tokens after max_reasoning_tokens: forced closing (~20 tokens) + a translation
 
 # Sections each method needs (beyond the common ones), with their required keys.
 REQUIRED = {
@@ -130,10 +131,10 @@ def validate(cfg: TrainConfig) -> None:
                 raise ValueError(f"{name}.max_reasoning_tokens requires thinking: true")
             if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
                 raise ValueError(f"{name}.max_reasoning_tokens must be a positive int, got {budget!r}")
-            if budget + 1 >= sec["max_new_tokens"]:
+            if budget + BUDGET_ROOM > sec["max_new_tokens"]:
                 raise ValueError(
-                    f"{name}.max_reasoning_tokens ({budget}) must be <= {name}.max_new_tokens - 2 "
-                    f"({sec['max_new_tokens'] - 2}) to leave room for </think> and a translation"
+                    f"{name}.max_reasoning_tokens ({budget}) must be <= {name}.max_new_tokens - {BUDGET_ROOM} "
+                    f"({sec['max_new_tokens'] - BUDGET_ROOM}) to leave room for the forced closing and a translation"
                 )
     if not cfg.data.get("directions"):
         raise ValueError("data.directions is empty")

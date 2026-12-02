@@ -35,14 +35,12 @@ from mtrl.common.flops_accounting import forward_flops, train_flops
 from mtrl.train.common import Session, checkpoint, release_cuda_cache, start, validate
 
 
-def sampled_mask(valid, translation_start, reasoning_capped):
-    """Exclude artificially injected `</think>` tokens from the policy-sampled mask so they
-    do not enter token masks (including entropy quantiles), the entropy bonus, or logged entropy."""
-    capped = reasoning_capped.to(valid.device)
-    if not capped.any():
-        return valid
+def sampled_mask(valid, reasoning_capped, span):
+    """Exclude the forced closing tokens (positions span[0]:span[1] of capped rows, not sampled
+    from the policy) so they do not enter token masks (including entropy quantiles), the
+    entropy bonus, or logged entropy."""
     out = valid.clone()
-    out[capped, translation_start[capped].to(valid.device) - 1] = False
+    out[reasoning_capped.to(valid.device), span[0]:span[1]] = False
     return out
 
 
@@ -181,7 +179,7 @@ def train(run) -> None:
                                                                     batch.tokens[i:i + mb], want_entropy=False)[0]
                                                      for i in range(0, G, mb)])
                     tstart = batch.translation_start
-                    sampled = (sampled_mask(batch.valid, tstart, batch.reasoning_capped)
+                    sampled = (sampled_mask(batch.valid, batch.reasoning_capped, batch.forced_span)
                                if batch.reasoning_capped is not None else batch.valid)
                     weights = build_mask(mask_name, MaskContext(tokens=batch.tokens, valid=sampled, generator=gen,
                                                                 entropy=ent_ctx, translation_start=tstart, **ctx_extra),
