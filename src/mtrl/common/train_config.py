@@ -22,14 +22,15 @@ METHODS = ("rl", "sft")
 ADAPTER_TARGETS = ("all", "attn", "mlp")
 REWARD_MODES = ("qe", "ref")    # ref: results/ym reproduction and ablation only; the proposal
                                  # never trains on reference-based MetricX (it is a diagnostic)
-LOSS_AGG = ("token", "sequence")   # DAPO token-level / GRPO per-sequence mean
+LOSS_AGG = ("token", "sequence", "constant")   # DAPO token mean / GRPO per-sequence mean / Dr. GRPO N*max_new_tokens
 GATE_MODES = ("main", "ym_compat")
 INIT_BASE = "base"
 
 # Sections each method needs (beyond the common ones), with their required keys.
 REQUIRED = {
     "rl": {"algorithm": ["group", "prompts_per_step", "ppo_epochs", "clip_low", "clip_high",
-                         "zero_var_retries", "ent_coef", "loss_agg", "kl_coef"],
+                         "zero_var_retries", "zero_var_eps", "normalize_std",
+                         "ent_coef", "loss_agg", "kl_coef"],
            "rollout": ["temperature", "top_p", "rep_penalty", "max_new_tokens", "max_reasoning_tokens"],
            "reward": ["mode", "gate", "copy_ratio_max", "scorer_n_params"],
            "mask": ["name"]},
@@ -112,8 +113,14 @@ def validate(cfg: TrainConfig) -> None:
                              "model as reference, not an SFT init adapter)")
         if cfg.algorithm["group"] < 2:
             raise ValueError("algorithm.group must be >= 2 (advantages are relative within a group)")
+        if cfg.algorithm["prompts_per_step"] < 1:
+            raise ValueError("algorithm.prompts_per_step must be >= 1")
         if cfg.algorithm["ppo_epochs"] < 1:
             raise ValueError("algorithm.ppo_epochs must be >= 1")
+        if isinstance(cfg.algorithm["zero_var_eps"], bool) or cfg.algorithm["zero_var_eps"] < 0:
+            raise ValueError("algorithm.zero_var_eps must be a non-negative number")
+        if not isinstance(cfg.algorithm["normalize_std"], bool):
+            raise ValueError("algorithm.normalize_std must be a bool")
     if "max_reasoning_tokens" not in cfg.eval:
         raise ValueError("eval is missing ['max_reasoning_tokens']")
     for name, sec in ([("rollout", cfg.rollout)] if cfg.method == "rl" else []) + [("eval", cfg.eval)]:
@@ -147,6 +154,7 @@ def load_train_config(path, env_name: str | None = None) -> TrainRunConfig:
         raise ValueError(f"keys defined in both training and env config: {sorted(clash)}")
     d["model"]["n_params"] = float(d["model"]["n_params"])
     _numeric(d.get("optim", {}), ["lr", "weight_decay", "grad_clip"])
+    _numeric(d.get("algorithm", {}), ["zero_var_eps"])
     cfg = TrainConfig(**d)
     validate(cfg)
     with open(REPO_ROOT / "configs" / "languages.yaml", encoding="utf-8") as f:

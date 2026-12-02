@@ -12,6 +12,7 @@ clip-higher), minus an optional KL penalty to the reference policy:
 Aggregation (`agg`):
     token     sum_i sum_t w_it j_it / denom,  denom = total weight of the step (DAPO)
     sequence  sum_i (sum_t w_it j_it / sum_t w_it) / denom,  denom = rollouts with any weight (GRPO)
+    constant  sum_i sum_t w_it j_it / denom,  denom = active rollouts * max_new_tokens (Dr. GRPO)
 `denom` is computed once for the whole step, so the losses of the micro-batches add up to
 the loss of the full batch whatever the micro-batch size.
 
@@ -21,14 +22,18 @@ group-normalised advantages. That is what results/ym ran under the name "DAPO".
 """
 from __future__ import annotations
 
-AGGREGATIONS = ("token", "sequence")
+AGGREGATIONS = ("token", "sequence", "constant")
 
 
-def step_denominator(weights, agg: str) -> float:
-    """The global normaliser of one step from its full [N, T] weights."""
+def step_denominator(weights, agg: str, max_len: int | None = None) -> float:
+    """Global normaliser of one step from its [N, T] weights (or list of per-prompt weights)."""
+    ws = weights if isinstance(weights, (list, tuple)) else [weights]
     if agg == "token":
-        return max(float(weights.sum()), 1.0)
-    return max(float((weights.sum(1) > 0).sum()), 1.0)
+        return max(sum(float(w.sum()) for w in ws), 1.0)
+    n_seq = sum(float((w.sum(1) > 0).sum()) for w in ws)
+    if agg == "constant":
+        return max(n_seq * max_len, 1.0)
+    return max(n_seq, 1.0)
 
 
 def pg_loss(logp_new, logp_old, adv, weights, *, clip_low: float, clip_high: float, agg: str, denom: float,
@@ -45,7 +50,7 @@ def pg_loss(logp_new, logp_old, adv, weights, *, clip_low: float, clip_high: flo
         kl = torch.exp(d) - d - 1
         j = j - kl_coef * kl
     wj = j * weights
-    if agg == "token":
+    if agg in ("token", "constant"):
         loss = -wj.sum() / denom
     else:
         per_seq = wj.sum(1) / weights.sum(1).clamp(min=1e-12)
