@@ -81,7 +81,9 @@ def main():
     from mtrl.scoring.client import PORT_ENV, start_server, stop_server
 
     setup_env(env)
-    scorer, proc = start_server(env, log_path=env.path("runs_dir") / "scorer.log")
+    runs_dir = env.path("runs_dir")
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    scorer, proc = start_server(env, log_path=runs_dir / "scorer.log")
     child_env = {**os.environ, PORT_ENV: str(scorer.port)}
     try:
         for cfg in args.configs:

@@ -95,7 +95,7 @@ than the local server; RL runs are better there (docs/training.md, Platforms).
 """),
         code("""
 # ---------------- edit this cell only ----------------
-REF = 'train/merge-ym'        # branch, tag or commit of the code (a commit pins the run)
+REF = 'main'                  # branch, tag or commit of the code (a commit pins the run)
 CONFIGS = [                   # training YAMLs, run in order: repo paths or files on Drive
     'configs/train/quick_sft.yaml',
 ]
@@ -122,6 +122,8 @@ for cfg in CONFIGS:
     name = load_train_config(cfg).train.run_name
     run = pathlib.Path('{DRIVE}/runs') / name
     tl = [x for x in map(json.loads, (run / 'train_log.jsonl').read_text().splitlines()) if not x.get('skipped')]
+    if not tl:
+        continue
     key = 'reward' if 'reward' in tl[0] else 'loss'
     axes[0].plot([x['step'] for x in tl], [x[key] for x in tl], label=f'{{name}} ({{key}})')
     vp = run / 'val_log.jsonl'
@@ -144,7 +146,7 @@ Qwen3.5-2B on en-is and en-kk, and resume from a checkpoint. About 15–25 minut
 installs and the first model download. Pick **L4** (or A100) under Runtime → Change
 runtime type, then Run all. To run real experiments use `setup/colab_run.ipynb`.
 """),
-        code("REF = 'train/merge-ym'   # branch or commit to test"),
+        code("REF = 'main'   # branch or commit to test"),
         code(CLONE),
         code(SETUP),
         md("## Unit tests"),
