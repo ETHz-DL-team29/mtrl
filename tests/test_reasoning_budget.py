@@ -198,3 +198,18 @@ def test_budget_argument_validation():
     with pytest.raises(ValueError, match="leave room"):
         generate_greedy(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=True,
                         max_new_tokens=4, batch_size=1, model_name="fake", max_reasoning_tokens=3)
+
+
+def test_evaluate_summarize_tracks_reasoning_capped():
+    pytest.importorskip("sacrebleu")
+    from mtrl.train.evaluate import summarize
+
+    rows = [
+        {"direction": "en-is", "ref": "halló", "hyp": "halló", "gate_ok": True, "gate_reason": "ok",
+         "ym_gate_ok": True, "finish_reason": "stop", "qe": 2.0, "metricx_ref": 1.0, "reward": 0.92,
+         "reasoning_capped": True},
+        {"direction": "en-is", "ref": "heimur", "hyp": "heimur", "gate_ok": True, "gate_reason": "ok",
+         "ym_gate_ok": True, "finish_reason": "stop", "qe": 3.0, "metricx_ref": 2.0, "reward": 0.88},
+    ]
+    s = summarize(rows)
+    assert s["en-is"]["reasoning_capped"] == 0.5 and s["all"]["reasoning_capped"] == 0.5
