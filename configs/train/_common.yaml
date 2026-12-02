@@ -24,4 +24,4 @@ schedule:
   keep_ckpts: 3
   val_every: 100               # 0 = no in-training validation
   log_every: 1
-eval: {split: ntrex_dev, limit: 200, max_new_tokens: 256, max_reasoning_tokens: null, batch_size: 16, copy_ratio_max: 0.8}   # raise max_new_tokens with max_reasoning_tokens (e.g. 128/384, 256/512)
+eval: {split: ntrex_dev, limit: 200, max_new_tokens: 256, max_reasoning_tokens: null, batch_size: 16, copy_ratio_max: 0.8, sampling: null}   # raise max_new_tokens with max_reasoning_tokens (e.g. 128/384, 256/512); sampling: null = greedy, else {temperature, top_p, top_k} (scripts/eval_adapter.py only)

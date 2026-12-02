@@ -122,8 +122,12 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError("algorithm.zero_var_eps must be a non-negative number")
         if not isinstance(cfg.algorithm["normalize_std"], bool):
             raise ValueError("algorithm.normalize_std must be a bool")
-    if "max_reasoning_tokens" not in cfg.eval:
-        raise ValueError("eval is missing ['max_reasoning_tokens']")
+    missing = [k for k in ("max_reasoning_tokens", "sampling") if k not in cfg.eval]
+    if missing:
+        raise ValueError(f"eval is missing {missing}")
+    sampling = cfg.eval["sampling"]
+    if sampling is not None and (set(sampling) != {"temperature", "top_p", "top_k"} or sampling["temperature"] <= 0):
+        raise ValueError(f"eval.sampling must be null or {{temperature > 0, top_p, top_k}}, got {sampling!r}")
     for name, sec in ([("rollout", cfg.rollout)] if cfg.method == "rl" else []) + [("eval", cfg.eval)]:
         budget = sec["max_reasoning_tokens"]
         if budget is not None:
