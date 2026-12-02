@@ -1,5 +1,5 @@
 # Smoke test for thinking mode with a reasoning budget: a few RL steps end to end. The budget
-# is short on purpose so that rollouts and greedy eval actually hit the forced </think>.
+# is short on purpose so that rollouts and greedy eval actually hit the forced closing (BUDGET_CLOSE + </think>).
 base: _base_rl.yaml
 run_name: quick_rl_think
 thinking: true

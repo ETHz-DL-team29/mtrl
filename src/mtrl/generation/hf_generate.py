@@ -23,7 +23,8 @@ class Batch:
     rollouts: list           # [Rollout]
     translation_start: object = None   # [N] long with thinking on: first token after </think>,
                                        # T if the rollout never closed its reasoning; None without thinking
-    reasoning_capped: object = None    # [N] bool when max_reasoning_tokens is set: True if </think> was forced
+    reasoning_capped: object = None    # [N] bool when max_reasoning_tokens is set: True if the closing was forced
+    forced_span: tuple = None          # (start, end) completion positions forced on capped rows
 
 
 def chat_prompts(tok, segs: list[Segment], lang_cfgs: list[dict], template: str, thinking: bool):
@@ -48,31 +49,40 @@ def _think_close_id(tok) -> int:
     return int(close)
 
 
-class ReasoningBudgetProcessor:
-    """Force `</think>` at completion position `max_reasoning_tokens` for rows that have not
-    already closed reasoning or stopped on EOS. Single-pass: preserves KV / recurrent caches."""
+BUDGET_CLOSE = "\n\nConsidering the limited time, I have to give the translation now.\n"
+# Forced on rows still reasoning at the budget, then </think> and "\n\n" as in the chat template.
+# A bare </think> mid-sentence is often ignored: the model keeps reasoning after it.
 
-    def __init__(self, prompt_len: int, max_reasoning_tokens: int, close_id: int, eos: list[int]):
+
+class ReasoningBudgetProcessor:
+    """From completion position `max_reasoning_tokens`, force BUDGET_CLOSE + `</think>\n\n` on rows
+    that have not already closed reasoning or stopped on EOS. Single-pass: preserves KV /
+    recurrent caches. `capped` and `span` say which rows and positions were forced."""
+
+    def __init__(self, tok, prompt_len: int, max_reasoning_tokens: int, eos: list[int]):
+        self.close_id = _think_close_id(tok)
+        self.forced = (tok.encode(BUDGET_CLOSE, add_special_tokens=False) + [self.close_id]
+                       + tok.encode("\n\n", add_special_tokens=False))
         self.prompt_len = prompt_len
-        self.max_reasoning_tokens = max_reasoning_tokens
-        self.close_id = close_id
+        self.span = (max_reasoning_tokens, max_reasoning_tokens + len(self.forced))
         self.eos = eos
         self.capped = None
 
     def __call__(self, input_ids, scores):
         import torch
 
-        if input_ids.shape[1] - self.prompt_len != self.max_reasoning_tokens:
+        k = input_ids.shape[1] - self.prompt_len - self.span[0]
+        if not 0 <= k < len(self.forced):
             return scores
-        gen = input_ids[:, self.prompt_len:]
-        has_closed = (gen == self.close_id).any(dim=1)
-        has_eos = torch.isin(gen, torch.tensor(self.eos, device=input_ids.device)).any(dim=1)
-        need = ~has_closed & ~has_eos
-        self.capped = need
-        if need.any():
+        if k == 0:
+            gen = input_ids[:, self.prompt_len:]
+            has_closed = (gen == self.close_id).any(dim=1)
+            has_eos = torch.isin(gen, torch.tensor(self.eos, device=input_ids.device)).any(dim=1)
+            self.capped = ~has_closed & ~has_eos
+        if self.capped.any():
             scores = scores.clone()
-            scores[need] = float("-inf")
-            scores[need, self.close_id] = 0.0
+            scores[self.capped] = float("-inf")
+            scores[self.capped, self.forced[k]] = 0.0
         return scores
 
 
@@ -124,8 +134,7 @@ def sample_group(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, temp
               padding=True, add_special_tokens=False).to(model.device)   # the chat template has its specials
     P = enc.input_ids.shape[1]
     eos = eos_ids(tok, model)
-    proc = (ReasoningBudgetProcessor(P, max_reasoning_tokens, _think_close_id(tok), eos)
-            if max_reasoning_tokens is not None else None)
+    proc = ReasoningBudgetProcessor(tok, P, max_reasoning_tokens, eos) if max_reasoning_tokens is not None else None
     extra = {"logits_processor": [proc]} if proc is not None else {}
     with torch.no_grad():   # not inference_mode: the sequences feed the loss forward afterwards
         seqs = model.generate(**enc, do_sample=True, temperature=temperature, top_p=top_p, top_k=0,
@@ -147,7 +156,7 @@ def sample_group(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, temp
     return Batch(input_ids=seqs, attention_mask=torch.cat([prompt_att, valid.long()], dim=1),
                  tokens=tokens, valid=valid, prompt_len=P, rollouts=rolls,
                  translation_start=translation_starts(tok, tokens) if thinking else None,
-                 reasoning_capped=capped)
+                 reasoning_capped=capped, forced_span=proc.span if proc is not None else None)
 
 
 def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, template: str,
@@ -165,7 +174,7 @@ def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, t
         enc = tok(chat_prompts(tok, bs, [lang_cfgs[i] for i in idx], template, thinking),
                   return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
         P = enc.input_ids.shape[1]
-        proc = (ReasoningBudgetProcessor(P, max_reasoning_tokens, _think_close_id(tok), eos)
+        proc = (ReasoningBudgetProcessor(tok, P, max_reasoning_tokens, eos)
                 if max_reasoning_tokens is not None else None)
         extra = {"logits_processor": [proc]} if proc is not None else {}
         with torch.inference_mode():
