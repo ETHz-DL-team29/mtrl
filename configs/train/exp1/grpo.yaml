@@ -11,6 +11,7 @@ algorithm:
   clip_high: 0.2
   kl_coef: 0.04
   zero_var_retries: 0
+  zero_var_eps: 1.0e-6          # v0 setting: only exactly-flat groups dropped (base default 0.02)
 reward:
   mode: qe
 schedule:
