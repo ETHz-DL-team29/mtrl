@@ -1,0 +1,200 @@
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from mtrl.common.records import Segment   # noqa: E402
+from mtrl.generation.hf_generate import (ReasoningBudgetProcessor, generate_greedy,   # noqa: E402
+                                         sample_group)
+from mtrl.train.masks import MaskContext, build_mask   # noqa: E402
+from mtrl.train.rl import mask_forced_close   # noqa: E402
+
+PAD, EOS, CLOSE, UNK = 0, 1, 2, 3
+R1, R2, T1, T2 = 4, 5, 6, 7
+ID_TO_STR = {PAD: "", EOS: "", CLOSE: "</think>", R1: "think1 ", R2: "think2 ", T1: "hola ", T2: "mundo"}
+
+
+class _Encoding(dict):
+    def __init__(self, input_ids, attention_mask):
+        super().__init__(input_ids=input_ids, attention_mask=attention_mask)
+        self.input_ids = input_ids
+        self.attention_mask = attention_mask
+
+    def to(self, device):
+        return _Encoding(self.input_ids.to(device), self.attention_mask.to(device))
+
+
+class _FakeTokenizer:
+    pad_token_id = PAD
+    eos_token_id = EOS
+    unk_token_id = UNK
+
+    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt, enable_thinking):
+        return messages[0]["content"]
+
+    def convert_tokens_to_ids(self, token):
+        return CLOSE if token == "</think>" else UNK
+
+    def __call__(self, prompts, *, return_tensors, padding, add_special_tokens):
+        lens = [max(2, len(p.split())) for p in prompts]
+        P = max(lens)
+        ids = torch.full((len(prompts), P), PAD, dtype=torch.long)
+        att = torch.zeros((len(prompts), P), dtype=torch.long)
+        for i, L in enumerate(lens):
+            ids[i, P - L:] = R1
+            att[i, P - L:] = 1
+        return _Encoding(ids, att)
+
+    def encode(self, text, add_special_tokens=False):
+        return [T1] * len(text.split())
+
+    def batch_decode(self, token_ids, skip_special_tokens=True):
+        return ["".join(ID_TO_STR.get(int(t), "") for t in row) for row in token_ids]
+
+
+class _ScriptedModel:
+    """Minimal autoregressive model that follows per-row token plans and runs logits_processor."""
+
+    def __init__(self, plans: list[list[int]], vocab_size: int = 10):
+        self.plans = plans
+        self.vocab_size = vocab_size
+        self.device = torch.device("cpu")
+        self.generation_config = SimpleNamespace(eos_token_id=EOS)
+
+    def generate(self, *, input_ids, attention_mask, max_new_tokens, num_return_sequences=1,
+                 pad_token_id=PAD, logits_processor=None, **kwargs):
+        seqs = input_ids.repeat_interleave(num_return_sequences, dim=0)
+        N = seqs.shape[0]
+        assert len(self.plans) == N
+        finished = torch.zeros(N, dtype=torch.bool)
+        for step in range(max_new_tokens):
+            scores = torch.full((N, self.vocab_size), -10.0)
+            for i, plan in enumerate(self.plans):
+                tok = plan[step] if step < len(plan) else EOS
+                scores[i, tok] = 10.0
+            for proc in logits_processor or []:
+                scores = proc(seqs, scores)
+            nxt = scores.argmax(dim=-1)
+            nxt = torch.where(finished, torch.full_like(nxt, pad_token_id), nxt)
+            seqs = torch.cat([seqs, nxt[:, None]], dim=1)
+            finished = finished | (nxt == EOS)
+            if finished.all():
+                break
+        return seqs
+
+
+def test_processor_forces_close_only_for_unclosed_active_rows():
+    proc = ReasoningBudgetProcessor(prompt_len=3, max_reasoning_tokens=3, close_id=CLOSE, eos=[EOS])
+    scores = torch.zeros(4, 10)
+    # Before limit: no-op
+    before = torch.tensor([[R1, R1, R1, R1, R2]] * 4)
+    assert torch.equal(proc(before, scores), scores) and proc.capped is None
+
+    # At limit (3 generated tokens):
+    # row 0 closed early, row 1 hit EOS early, row 2 still reasoning, row 3 closed on last allowed token
+    at_limit = torch.tensor([
+        [R1, R1, R1, R1, CLOSE, T1],
+        [R1, R1, R1, R1, EOS, PAD],
+        [R1, R1, R1, R1, R2, R1],
+        [R1, R1, R1, R1, R2, CLOSE],
+    ])
+    out = proc(at_limit, scores)
+    assert proc.capped.tolist() == [False, False, True, False]
+    assert torch.equal(out[0], scores[0]) and torch.equal(out[1], scores[1]) and torch.equal(out[3], scores[3])
+    assert out[2, CLOSE] == 0.0 and torch.isneginf(out[2, [i for i in range(10) if i != CLOSE]]).all()
+    assert out[2].argmax().item() == CLOSE
+
+    # After limit: no-op, keeps recorded capped mask
+    after = torch.cat([at_limit, torch.full((4, 1), T1)], dim=1)
+    assert torch.equal(proc(after, scores), scores)
+    assert proc.capped.tolist() == [False, False, True, False]
+
+
+def test_sample_group_mixed_budget_alignment_and_masking():
+    tok = _FakeTokenizer()
+    seg = Segment(seg_id="en-is/dev/0", direction="en-is", src="hello world", ref="halló heimur")
+    lang = {"name": "Icelandic"}
+    # max_reasoning_tokens=3, max_new_tokens=8:
+    # row 0: natural </think> at index 1 -> translation at 2..3 + EOS
+    # row 1: keeps reasoning past 3 -> forced </think> at index 3 -> translation at 4..5 + EOS
+    # row 2: EOS at index 1 before </think> -> parse_ok False, not capped
+    model = _ScriptedModel([
+        [R1, CLOSE, T1, T2, EOS],
+        [R1, R2, R1, R2, T1, T2, EOS],
+        [R1, EOS],
+    ])
+    batch = sample_group(model, tok, [seg], [lang], template="{src}", thinking=True, group=3,
+                         temperature=0.9, top_p=1.0, rep_penalty=1.0, max_new_tokens=8,
+                         model_name="fake", max_reasoning_tokens=3)
+    T = batch.tokens.shape[1]
+    assert batch.reasoning_capped.tolist() == [False, True, False]
+    assert batch.tokens[1, 3].item() == CLOSE
+    assert batch.translation_start.tolist() == [2, 4, T]
+    assert [r.reasoning_capped for r in batch.rollouts] == [False, True, False]
+    assert [r.parse_ok for r in batch.rollouts] == [True, True, False]
+    assert batch.rollouts[0].translation == "hola mundo"
+    assert batch.rollouts[1].translation == "hola mundo"
+    assert batch.rollouts[2].translation == ""
+
+    # No internal padding holes in attention_mask (contiguous 1s in every row)
+    for row in batch.attention_mask:
+        ones = row.nonzero().flatten()
+        assert int(ones[-1] - ones[0] + 1) == len(ones)
+
+    # mask_forced_close zeroes ONLY the forced </think> token on capped rows
+    ctx = MaskContext(tokens=batch.tokens, valid=batch.valid, translation_start=batch.translation_start)
+    w_full = mask_forced_close(build_mask("full", ctx), batch.translation_start, batch.reasoning_capped)
+    assert w_full[0, 1].item() == 1.0          # natural </think> kept under full mask
+    assert w_full[1, 3].item() == 0.0          # forced </think> zeroed
+    assert w_full[1, 2].item() == 1.0          # sampled reasoning kept
+    assert w_full[1, 4].item() == 1.0          # translation token kept
+
+    w_tr = mask_forced_close(build_mask("translation", ctx), batch.translation_start, batch.reasoning_capped)
+    assert (w_tr[1, :4] == 0.0).all() and (w_tr[1, 4:7] == 1.0).all()
+    assert (w_tr[2] == 0.0).all()
+
+
+def test_sample_group_all_finish_before_budget():
+    tok = _FakeTokenizer()
+    seg = Segment(seg_id="en-is/dev/0", direction="en-is", src="hi", ref="hæ")
+    model = _ScriptedModel([[R1, CLOSE, T1, EOS], [CLOSE, T2, EOS]])
+    batch = sample_group(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=True,
+                         group=2, temperature=0.9, top_p=1.0, rep_penalty=1.0, max_new_tokens=10,
+                         model_name="fake", max_reasoning_tokens=6)
+    assert batch.reasoning_capped.tolist() == [False, False]
+    assert all(r.parse_ok and not r.reasoning_capped for r in batch.rollouts)
+
+
+def test_generate_greedy_respects_budget_and_original_order():
+    tok = _FakeTokenizer()
+    segs = [
+        Segment(seg_id="en-is/dev/0", direction="en-is", src="short", ref="stutt"),
+        Segment(seg_id="en-is/dev/1", direction="en-is", src="much longer source sentence", ref="lengra"),
+    ]
+    langs = [{"name": "Icelandic"}, {"name": "Icelandic"}]
+    # generate_greedy sorts longest first: seg 1 is row 0 (capped at step 2), seg 0 is row 1 (natural close)
+    model = _ScriptedModel([
+        [R1, R2, R1, T2, EOS],
+        [R1, CLOSE, T1, EOS],
+    ])
+    rolls = generate_greedy(model, tok, segs, langs, template="{src}", thinking=True,
+                            max_new_tokens=8, batch_size=2, model_name="fake", max_reasoning_tokens=2)
+    assert [r.seg_id for r in rolls] == ["en-is/dev/0", "en-is/dev/1"]
+    assert [r.reasoning_capped for r in rolls] == [False, True]
+    assert [r.translation for r in rolls] == ["hola", "mundo"]
+    assert all(r.parse_ok for r in rolls)
+
+
+def test_budget_argument_validation():
+    tok = _FakeTokenizer()
+    seg = Segment(seg_id="en-is/dev/0", direction="en-is", src="hi", ref="hæ")
+    model = _ScriptedModel([[T1, EOS]])
+    with pytest.raises(ValueError, match="thinking=True"):
+        generate_greedy(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=False,
+                        max_new_tokens=8, batch_size=1, model_name="fake", max_reasoning_tokens=3)
+    with pytest.raises(ValueError, match="leave room"):
+        generate_greedy(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=True,
+                        max_new_tokens=4, batch_size=1, model_name="fake", max_reasoning_tokens=3)

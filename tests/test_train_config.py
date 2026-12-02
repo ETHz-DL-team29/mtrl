@@ -46,9 +46,23 @@ def test_validation_errors(tmp_path):
     for patch, msg in [({"method": "ppo"}, "method"), ({"reward": {"mode": "bleu"}}, "reward.mode"),
                        ({"adapter": {"targets": "embed"}}, "adapter.targets"),
                        ({"algorithm": {"group": 1}}, "group"),
-                       ({"init": {"from": "ym_sft_full"}, "algorithm": {"kl_coef": 0.05}}, "kl_coef")]:
+                       ({"init": {"from": "ym_sft_full"}, "algorithm": {"kl_coef": 0.05}}, "kl_coef"),
+                       ({"rollout": {"max_reasoning_tokens": 64}}, "thinking: true"),
+                       ({"eval": {"max_reasoning_tokens": 64}}, "thinking: true"),
+                       ({"thinking": True, "rollout": {"max_reasoning_tokens": 0}}, "positive int"),
+                       ({"thinking": True, "rollout": {"max_reasoning_tokens": True}}, "positive int"),
+                       ({"thinking": True, "rollout": {"max_new_tokens": 64, "max_reasoning_tokens": 63}},
+                        "leave room"),
+                       ({"thinking": True, "eval": {"max_new_tokens": 64, "max_reasoning_tokens": 64}},
+                        "leave room")]:
         with pytest.raises(ValueError, match=msg):
             load_train_config(_write(tmp_path, deep_merge(good, patch)), "local_4070S_12G")
+    ok = load_train_config(
+        _write(tmp_path, deep_merge(good, {"thinking": True, "rollout": {"max_new_tokens": 384, "max_reasoning_tokens": 128},
+                                           "eval": {"max_new_tokens": 384, "max_reasoning_tokens": 128}})),
+        "local_4070S_12G",
+    ).train
+    assert ok.rollout["max_reasoning_tokens"] == 128 and ok.eval["max_reasoning_tokens"] == 128
     bad = deep_merge(good, {})
     del bad["rollout"]["temperature"]
     with pytest.raises(ValueError, match="rollout"):

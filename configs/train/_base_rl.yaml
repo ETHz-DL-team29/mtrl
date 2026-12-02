@@ -11,7 +11,7 @@ algorithm:
   ent_coef: 0.0                # entropy bonus, normalised by all valid tokens of the step
   loss_agg: token              # token: DAPO token-level mean; sequence: GRPO mean per rollout, then over rollouts
   kl_coef: 0.0                 # > 0 adds GRPO's KL to the base model (k3 estimator, adapter disabled for the reference)
-rollout: {temperature: 0.9, top_p: 1.0, rep_penalty: 1.0, max_new_tokens: 224}
+rollout: {temperature: 0.9, top_p: 1.0, rep_penalty: 1.0, max_new_tokens: 224, max_reasoning_tokens: null}   # null = unconstrained; e.g. 128 (short) / 256 (long) with thinking: true
 reward:
   mode: qe                     # qe: MetricX-24 QE (the proposal's reward). ref: MetricX-24 with the
                                # reference, for results/ym reproduction and ablations only

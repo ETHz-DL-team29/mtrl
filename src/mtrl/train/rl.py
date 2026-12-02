@@ -35,6 +35,18 @@ from mtrl.common.flops_accounting import forward_flops, train_flops
 from mtrl.train.common import Session, checkpoint, release_cuda_cache, start, validate
 
 
+def mask_forced_close(weights, translation_start, reasoning_capped):
+    """Zero loss weight on artificially injected `</think>` tokens (not sampled from the policy)."""
+    if reasoning_capped is None:
+        return weights
+    capped = reasoning_capped.to(weights.device)
+    if not capped.any():
+        return weights
+    out = weights.clone()
+    out[capped, translation_start[capped].to(weights.device) - 1] = 0.0
+    return out
+
+
 def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bool):
     """log p(token) for the T completion tokens, and optionally the entropy per position."""
     import torch
@@ -66,7 +78,7 @@ def _sample_until_signal(s: Session, step: int, score_fn):
         batch = sample_group(s.model, s.tok, segs, [s.lang_of(x) for x in segs], template=t.prompt_template,
                              thinking=t.thinking, group=G, temperature=ro["temperature"], top_p=ro["top_p"],
                              rep_penalty=ro["rep_penalty"], max_new_tokens=ro["max_new_tokens"],
-                             model_name=t.model["name"])
+                             model_name=t.model["name"], max_reasoning_tokens=ro.get("max_reasoning_tokens"))
         cost["sec_gen"] += time.time() - t0
         s.model.train()
         t0 = time.time()
@@ -141,6 +153,8 @@ def train(run) -> None:
                    "attempts": cost["attempts"], "live_groups": int(live.sum()), "B_test_flops": b_test,
                    "B_back_flops": 0.0, "metricx_tokens": cost["metricx_tokens"],
                    "sec_gen": round(cost["sec_gen"], 2), "sec_score": round(cost["sec_score"], 2)}
+            if batch.reasoning_capped is not None:
+                rec["reasoning_capped"] = float(batch.reasoning_capped.float().mean())
             if not live.any():
                 rec.update(skipped=True, sec=round(time.time() - t_step, 2))
                 print(f"[rl] step {step}: no reward variance after {cost['attempts']} attempts, no update", flush=True)
@@ -171,6 +185,8 @@ def train(run) -> None:
                 tstart = batch.translation_start[rows] if batch.translation_start is not None else None
                 weights = build_mask(mask_name, MaskContext(tokens=toks, valid=valid, generator=gen, entropy=ent_ctx,
                                                             translation_start=tstart, **ctx_extra), **mask_cfg)
+                if batch.reasoning_capped is not None:
+                    weights = mask_forced_close(weights, tstart, batch.reasoning_capped[rows])
                 denom = step_denominator(weights, a["loss_agg"])
                 n_valid = max(1, int(valid.sum()))
 

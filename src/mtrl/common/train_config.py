@@ -114,6 +114,18 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError("algorithm.group must be >= 2 (advantages are relative within a group)")
         if cfg.algorithm["ppo_epochs"] < 1:
             raise ValueError("algorithm.ppo_epochs must be >= 1")
+    for name, sec in ([("rollout", cfg.rollout)] if cfg.method == "rl" else []) + [("eval", cfg.eval)]:
+        budget = sec.get("max_reasoning_tokens")
+        if budget is not None:
+            if not cfg.thinking:
+                raise ValueError(f"{name}.max_reasoning_tokens requires thinking: true")
+            if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
+                raise ValueError(f"{name}.max_reasoning_tokens must be a positive int, got {budget!r}")
+            if budget + 1 >= sec["max_new_tokens"]:
+                raise ValueError(
+                    f"{name}.max_reasoning_tokens ({budget}) must be <= {name}.max_new_tokens - 2 "
+                    f"({sec['max_new_tokens'] - 2}) to leave room for </think> and a translation"
+                )
     if not cfg.data.get("directions"):
         raise ValueError("data.directions is empty")
 
