@@ -1,9 +1,10 @@
-"""Writes the two Colab notebooks (edit here, not in the .ipynb files):
+"""Writes the Colab notebooks (edit here, not in the .ipynb files):
 
     python setup/make_colab_notebooks.py
 
   setup/colab_run.ipynb         template: set REF and CONFIGS in the first code cell, Run all
   setup/colab_smoke_test.ipynb  checks a fresh runtime end to end (setup, tests, SFT, RL, resume)
+  setup/colab_nllb_baseline.ipynb  NLLB reference point on ntrex_dev (scripts/pilots/nllb_baseline.py)
 
 Both are thin: installation is setup/colab_setup.sh, the experiment pipeline is
 scripts/run_experiments.py, the experiment itself is a training YAML.
@@ -182,6 +183,60 @@ for r in ['quick_sft', 'quick_rl']:
     ]
 
 
+def colab_nllb_baseline():
+    return [
+        md("""
+# mtrl on Colab: NLLB reference point
+
+Translates the same 5 × 200 `ntrex_dev` segments as `runs/exp1_base` with a dedicated MT
+model (`scripts/pilots/nllb_baseline.py`) and scores them with the full metric set, to see
+whether Qwen3.5-2B is unusually weak on these languages. About 15 minutes on an L4 or A100,
+mostly setup. Add the `HF_TOKEN` secret (🔑), then Run all. Results land on Drive in
+`mtrl/runs/<name>/eval/ntrex_dev/` (`scores.jsonl`).
+"""),
+        code("""
+REF = 'main'
+MODELS = [   # (Hugging Face id, parameter count, output name)
+    ('facebook/nllb-200-distilled-600M', 0.6e9, 'nllb_600m'),
+    ('facebook/nllb-200-distilled-1.3B', 1.3e9, 'nllb_1.3b'),
+]
+"""),
+        code(CLONE),
+        code(SETUP),
+        md("## ntrex_dev only (no training data needed)"),
+        code("""
+import sys, yaml
+from pathlib import Path
+sys.path.insert(0, 'scripts')
+from prepare_train_data import write_split
+from mtrl.data import ntrex_converter as NT
+langs = yaml.safe_load(open('configs/languages.yaml'))
+for d in ['en-hy', 'en-kk', 'en-be', 'en-is', 'en-cs']:
+    c = d.split('-')[1]
+    write_split(Path('data'), d, 'ntrex_dev', NT.from_ntrex(Path('data'), {'code': c, **langs[c]}, 'ntrex_dev'), False)
+"""),
+        md("## Translate and score"),
+        code(f"""
+for model, n_params, name in MODELS:
+    !python scripts/pilots/nllb_baseline.py --model {{model}} --n-params {{n_params}} --name {{name}}
+    !/content/score-venv/bin/python scripts/score.py --config {DRIVE}/runs/{{name}}/eval/ntrex_dev/score.yaml 2>&1 | grep "\\[score\\]"
+"""),
+        md("## Summary"),
+        code(f"""
+import json, statistics as st
+from collections import defaultdict
+for _, _, name in MODELS:
+    rows = [json.loads(l) for l in open('{DRIVE}/runs/' + name + '/eval/ntrex_dev/scores.jsonl')]
+    by = defaultdict(list)
+    for r in rows:
+        by[r['seg_id'].split('/')[0]].append(r)
+    for d, rs in sorted(by.items()):
+        print(name, d, 'COMET-22', round(st.mean(r['metrics'].get('comet22', 0) for r in rs), 4),
+              'gate', round(st.mean(r['gate_ok'] for r in rs), 3))
+"""),
+    ]
+
+
 def write(path, cells):
     nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"provenance": [], "gpuType": "L4"},
                                        "kernelspec": {"display_name": "Python 3", "name": "python3"},
@@ -194,3 +249,4 @@ def write(path, cells):
 if __name__ == "__main__":
     write(HERE / "colab_run.ipynb", colab_run())
     write(HERE / "colab_smoke_test.ipynb", colab_smoke_test())
+    write(HERE / "colab_nllb_baseline.ipynb", colab_nllb_baseline())
