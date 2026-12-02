@@ -48,6 +48,8 @@ from mtrl.common.config import load_dotenv
 os.environ.pop('MTRL_ENV', None)          # take the value colab_setup.sh just wrote
 load_dotenv()
 print('MTRL_ENV =', os.environ['MTRL_ENV'])
+from google.colab import userdata
+os.environ['HF_TOKEN'] = userdata.get('HF_TOKEN')   # Colab secret; data prep downloads gated FLORES+
 """
 
 
@@ -60,8 +62,10 @@ The experiment is a training YAML; this notebook only runs it. To use it:
 
 1. **Runtime → Change runtime type**: **L4** (recommended, bf16) or A100 40/80 GB.
    T4 only does fp16, which may overflow with Qwen3.5.
-2. Edit the **first code cell** (`REF`, `CONFIGS`, `EVAL`).
-3. **Runtime → Run all.**
+2. **Secrets** (🔑, left bar): `HF_TOKEN` of a Hugging Face account that accepted the
+   terms of `openlanguagedata/flores_plus`, with notebook access on.
+3. Edit the **first code cell** (`REF`, `CONFIGS`, `EVAL`).
+4. **Runtime → Run all.**
 
 What happens (`scripts/run_experiments.py`):
 
@@ -144,7 +148,8 @@ def colab_smoke_test():
 Checks a fresh runtime end to end: setup, unit tests, a few SFT and RL steps with
 Qwen3.5-2B on en-is and en-kk, and resume from a checkpoint. About 15–25 minutes, mostly
 installs and the first model download. Pick **L4** (or A100) under Runtime → Change
-runtime type, then Run all. To run real experiments use `setup/colab_run.ipynb`.
+runtime type, add the `HF_TOKEN` secret (🔑; an account that accepted the
+`openlanguagedata/flores_plus` terms), then Run all. To run real experiments use `setup/colab_run.ipynb`.
 """),
         code("REF = 'main'   # branch or commit to test"),
         code(CLONE),
