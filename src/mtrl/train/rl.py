@@ -1,0 +1,236 @@
+"""Group policy-gradient RL for MT (GRPO / DAPO family).
+
+One step:
+  1. rollout    B source sentences x G samples (mtrl.generation.hf_generate.sample_group)
+  2. reward     gate x (1 - MetricX/25), MetricX-QE (or reference-based, ablation only)
+  3. advantage  standardised within each group. Groups with no reward variance carry no
+                signal and are dropped from the update; if no group has variance, the step
+                is resampled up to `zero_var_retries` times (DAPO dynamic sampling) and then
+                skipped. Dropped groups are not refilled, so a step may update fewer than B.
+  4. mask       token weights (mtrl.train.masks); thinking-mode masks get the position of
+                the first translation token per rollout
+  5. update     clipped surrogate (mtrl.train.losses), `loss_agg` token (DAPO) or sequence
+                (GRPO), optional KL to the base model, repeated `ppo_epochs` times on the
+                same rollouts (1 = on-policy, as in results/ym)
+  6. log        one row per step in runs/{run}/train_log.jsonl (`skipped: true` when no
+                group had variance); validation -> val_log.jsonl; checkpoints
+
+Compute (proposal section 2), per step:
+  B_test  forward FLOPs of every attempt's rollouts (prompt + completion tokens), plus
+          MetricX on its own input tokens (reward.scorer_n_params), skipped steps included
+  B_back  6N per executed token of the updated rollouts (prompt + completion) per epoch,
+          plus 2N per token for each extra no-grad forward (old log-probs when
+          ppo_epochs > 1 or an entropy mask, reference log-probs for the KL term)
+Rollouts of one step share a single prompt when prompts_per_step = 1 (the default), so
+there is no left padding inside the prompt; for B > 1 the loss forward runs without
+explicit position ids, like results/ym did.
+"""
+from __future__ import annotations
+
+import json
+import random
+import time
+
+from mtrl.common.flops_accounting import forward_flops, train_flops
+from mtrl.train.common import Session, checkpoint, release_cuda_cache, start, validate
+
+
+def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bool):
+    """log p(token) for the T completion tokens, and optionally the entropy per position."""
+    import torch
+
+    T = tokens.shape[1]
+    out = model(input_ids=input_ids, attention_mask=attention_mask, logits_to_keep=T + 1, use_cache=False)
+    logp_all = torch.log_softmax(out.logits[:, :T].float(), dim=-1)
+    logp = logp_all.gather(2, tokens[..., None]).squeeze(-1)
+    ent = -(logp_all.exp() * logp_all).sum(-1) if want_entropy else None
+    return logp, ent
+
+
+def _sample_until_signal(s: Session, step: int, score_fn):
+    """Rollout + reward with DAPO dynamic sampling. Returns the last attempt and the cost of all."""
+    import torch
+
+    from mtrl.generation.hf_generate import sample_group
+    from mtrl.train.advantage import group_advantages
+
+    t = s.cfg
+    a, ro = t.algorithm, t.rollout
+    B, G = a["prompts_per_step"], a["group"]
+    cost = {"attempts": 0, "rollout_tokens": 0, "metricx_tokens": 0, "sec_gen": 0.0, "sec_score": 0.0}
+    for attempt in range(a["zero_var_retries"] + 1):
+        rng = random.Random(t.seed * 1_000_003 + step * 101 + attempt)
+        segs = [s.train_segs[rng.randrange(len(s.train_segs))] for _ in range(B)]
+        s.model.eval()
+        t0 = time.time()
+        batch = sample_group(s.model, s.tok, segs, [s.lang_of(x) for x in segs], template=t.prompt_template,
+                             thinking=t.thinking, group=G, temperature=ro["temperature"], top_p=ro["top_p"],
+                             rep_penalty=ro["rep_penalty"], max_new_tokens=ro["max_new_tokens"],
+                             model_name=t.model["name"])
+        cost["sec_gen"] += time.time() - t0
+        s.model.train()
+        t0 = time.time()
+        mx0 = s.scorer.n_tokens
+        rep = [x for x in segs for _ in range(G)]
+        scores = score_fn([(seg, r.translation, r.parse_ok, s.lang_of(seg)) for seg, r in zip(rep, batch.rollouts)])
+        cost["sec_score"] += time.time() - t0
+        cost["attempts"] += 1
+        cost["rollout_tokens"] += int(batch.attention_mask.sum())
+        cost["metricx_tokens"] += s.scorer.n_tokens - mx0
+        R = torch.tensor([x["reward"] for x in scores], dtype=torch.float32).view(B, G)
+        adv, live = group_advantages(R)
+        if live.any():
+            break
+        print(f"[rl] step {step} attempt {attempt}: zero reward variance in every group", flush=True)
+    return batch, scores, R, adv, live, cost
+
+
+def train(run) -> None:
+    import torch
+
+    from mtrl.scoring.reward import score_translations
+    from mtrl.train.losses import pg_loss, step_denominator
+    from mtrl.train.masks import NEEDS_ENTROPY, MaskContext, build_mask, content_vocab_mask
+
+    s = start(run, need_scorer=True)
+    t = s.cfg
+    a, sched = t.algorithm, t.schedule
+    G = a["group"]
+    mask_cfg = dict(t.mask)
+    mask_name = mask_cfg.pop("name")
+    vocab_file = mask_cfg.pop("vocab_file", None)
+    ctx_extra = {}
+    if mask_name == "content":
+        ctx_extra["content_mask"] = content_vocab_mask(s.tok).cuda()
+        print(f"[rl] content mask: {int(ctx_extra['content_mask'].sum())} / {len(s.tok)} vocabulary entries", flush=True)
+    if mask_name == "vocab":
+        ids = [x["id"] for x in json.load(open(vocab_file))["tokens"]]
+        vm = torch.zeros(len(s.tok), dtype=torch.bool)
+        vm[torch.tensor(ids)] = True
+        ctx_extra["vocab_mask"] = vm.cuda()
+    if t.reward["mode"] == "ref":
+        print("[rl] reward.mode=ref: reference-based MetricX reward, results/ym reproduction / ablation only "
+              "(the proposal never trains on it)", flush=True)
+    mb = s.micro_batch()
+    n_params = t.model["n_params"]
+    n_params_scorer = float(t.reward["scorer_n_params"])
+    gen = torch.Generator().manual_seed(t.seed)
+    if "mask_rng" in s.extra:                      # resume the random masks where they stopped
+        gen.set_state(s.extra["mask_rng"])
+
+    def score_fn(items):
+        return score_translations(items, mode=t.reward["mode"], gate_mode=t.reward["gate"], scorer=s.scorer,
+                                  lid_model=s.lid, copy_ratio_max=t.reward["copy_ratio_max"])
+
+    def save(step):
+        s.extra["mask_rng"] = gen.get_state()
+        checkpoint(s, step)
+
+    step = s.start_step - 1
+    try:
+        for step in range(s.start_step, sched["steps"]):
+            if s.out_of_time():
+                print(f"[rl] max_hours reached at step {step}", flush=True)
+                step -= 1
+                break
+            t_step = time.time()
+            batch, scores, R, adv, live, cost = _sample_until_signal(s, step, score_fn)
+            b_test = forward_flops(cost["rollout_tokens"], n_params) + forward_flops(cost["metricx_tokens"], n_params_scorer)
+            s.extra["gen_tokens"] = s.extra.get("gen_tokens", 0) + cost["rollout_tokens"]
+            rec = {"step": step, "reward": float(R.mean()), "reward_std": float(R.std(1, unbiased=False).mean()),
+                   "attempts": cost["attempts"], "live_groups": int(live.sum()), "B_test_flops": b_test,
+                   "B_back_flops": 0.0, "metricx_tokens": cost["metricx_tokens"],
+                   "sec_gen": round(cost["sec_gen"], 2), "sec_score": round(cost["sec_score"], 2)}
+            if not live.any():
+                rec.update(skipped=True, sec=round(time.time() - t_step, 2))
+                print(f"[rl] step {step}: no reward variance after {cost['attempts']} attempts, no update", flush=True)
+            else:
+                rows = torch.nonzero(live.repeat_interleave(G)).flatten()     # rollouts of groups with signal
+                rcpu = rows.tolist()
+                A = adv.reshape(-1)[rows].cuda()
+                ids, att = batch.input_ids[rows], batch.attention_mask[rows]
+                toks, valid = batch.tokens[rows], batch.valid[rows]
+                N = len(rcpu)
+
+                need_old = mask_name in NEEDS_ENTROPY or a["ppo_epochs"] > 1
+                old = ent_ctx = ref = None
+                n_extra_fwd = 0
+                if need_old or a["kl_coef"]:
+                    with torch.no_grad():
+                        if need_old:
+                            parts = [token_logprobs(s.model, ids[i:i + mb], att[i:i + mb], toks[i:i + mb],
+                                                    want_entropy=mask_name in NEEDS_ENTROPY) for i in range(0, N, mb)]
+                            old = torch.cat([p[0] for p in parts])
+                            ent_ctx = torch.cat([p[1] for p in parts]) if mask_name in NEEDS_ENTROPY else None
+                            n_extra_fwd += 1
+                        if a["kl_coef"]:
+                            with s.model.disable_adapter():                 # the base model is the reference
+                                ref = torch.cat([token_logprobs(s.model, ids[i:i + mb], att[i:i + mb], toks[i:i + mb],
+                                                                want_entropy=False)[0] for i in range(0, N, mb)])
+                            n_extra_fwd += 1
+                tstart = batch.translation_start[rows] if batch.translation_start is not None else None
+                weights = build_mask(mask_name, MaskContext(tokens=toks, valid=valid, generator=gen, entropy=ent_ctx,
+                                                            translation_start=tstart, **ctx_extra), **mask_cfg)
+                denom = step_denominator(weights, a["loss_agg"])
+                n_valid = max(1, int(valid.sum()))
+
+                t0 = time.time()
+                loss_sum = ent_sum = ratio_sum = kl_sum = 0.0
+                n_tok = n_clip = 0
+                gn = 0.0
+                for epoch in range(a["ppo_epochs"]):
+                    s.optimizer.zero_grad(set_to_none=True)
+                    for i in range(0, N, mb):
+                        sl = slice(i, i + mb)
+                        logp, ent = token_logprobs(s.model, ids[sl], att[sl], toks[sl], want_entropy=True)
+                        loss, st = pg_loss(logp, old[sl] if old is not None else logp.detach(), A[sl], weights[sl],
+                                           clip_low=a["clip_low"], clip_high=a["clip_high"], agg=a["loss_agg"],
+                                           denom=denom, logp_ref=ref[sl] if ref is not None else None,
+                                           kl_coef=a["kl_coef"])
+                        if a["ent_coef"]:                 # entropy mean over all valid tokens of the step
+                            loss = loss - a["ent_coef"] * (ent * valid[sl]).sum() / n_valid
+                        s.backward(loss)
+                        if epoch == a["ppo_epochs"] - 1:
+                            loss_sum += float(loss)
+                            ent_sum += float((ent * valid[sl]).sum())
+                            ratio_sum += st["ratio_sum"]
+                            kl_sum += st["kl_sum"]
+                            n_tok += st["n_tokens"]
+                            n_clip += st["n_clipped"]
+                        del logp, ent, loss
+                    gn = s.optimizer_step()
+                n_exec = int(att.sum())                       # prompt + completion tokens, no padding
+                b_back = train_flops(n_exec, n_params) * a["ppo_epochs"] + forward_flops(n_exec, n_params) * n_extra_fwd
+                s.extra["update_tokens"] = s.extra.get("update_tokens", 0) + int((weights > 0).sum()) * a["ppo_epochs"]
+                n_gen = int(valid.sum())
+                reasons = {}
+                for x in scores:
+                    reasons[x["gate_reason"]] = reasons.get(x["gate_reason"], 0) + 1
+                mx = [x["metricx"] for x in scores if x["metricx"] is not None]
+                rec.update({
+                    "loss": loss_sum, "metricx": sum(mx) / len(mx) if mx else None,
+                    "gate_pass": sum(x["gate_ok"] for x in scores) / len(scores), "gate_reasons": reasons,
+                    "entropy": ent_sum / n_valid, "ratio": ratio_sum / max(1, n_tok), "clip_frac": n_clip / max(1, n_tok),
+                    "kl": kl_sum / max(1, n_tok), "grad_norm": gn, "loss_scale": float(s.scaler.get_scale()),
+                    "n_rollouts_updated": N, "n_gen_tokens": n_gen, "n_update_tokens": int((weights > 0).sum()),
+                    "n_exec_tokens": n_exec, "update_weight": denom, "len_mean": n_gen / N,
+                    "truncated": sum(batch.rollouts[r].finish_reason == "length" for r in rcpu) / N,
+                    "B_back_flops": b_back, "sec_update": round(time.time() - t0, 2),
+                    "sec": round(time.time() - t_step, 2), "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+                    "sample": batch.rollouts[rcpu[0]].translation[:200]})
+                del ids, att, toks, valid, weights, old, ent_ctx, ref, A
+            s.log("train_log.jsonl", rec)
+            if step % sched.get("log_every", 1) == 0:
+                print("[rl]", json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in rec.items()
+                                          if k not in ("gate_reasons", "sample")}), flush=True)
+            del batch
+            release_cuda_cache()   # the next step's rewards are scored by the service on this GPU
+            if (step + 1) % sched["ckpt_every"] == 0:
+                save(step)
+            if sched.get("val_every") and (step + 1) % sched["val_every"] == 0:
+                validate(s, step)
+        if step >= s.start_step and (step + 1) % sched["ckpt_every"] != 0:   # not saved in the loop
+            save(step)
+        print(f"[rl] done: {t.run_name} at step {step} ({(time.time() - s.t0) / 3600:.2f} h)", flush=True)
+    finally:
+        s.close()
