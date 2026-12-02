@@ -49,6 +49,7 @@ class Rollout(_Record):
     n_translation_tokens: int
     finish_reason: str     # "stop" / "length" / ...
     parse_ok: bool
+    reasoning_capped: bool = False
     prefix_id: str | None = None   # reasoning-prefix reuse (later); always None now
 
 

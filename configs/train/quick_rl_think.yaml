@@ -1,0 +1,11 @@
+# Smoke test for thinking mode with a reasoning budget: a few RL steps end to end. The budget
+# is short on purpose so that rollouts and greedy eval actually hit the forced </think>.
+base: _base_rl.yaml
+run_name: quick_rl_think
+thinking: true
+data: {directions: [en-is, en-kk], train_limit: 20, val_limit: 4}
+adapter: {targets: attn}
+optim: {lr: 2.0e-5}
+rollout: {max_new_tokens: 256, max_reasoning_tokens: 64}
+schedule: {steps: 6, ckpt_every: 3, val_every: 3}
+eval: {limit: 8, max_new_tokens: 256, max_reasoning_tokens: 64}

@@ -36,6 +36,7 @@ def score_outputs(segs, rollouts, lang_cfgs, *, scorer, lid_model, copy_ratio_ma
                      "hyp": r.translation, "gate_ok": ok, "gate_reason": why,
                      "ym_gate_ok": ym_gate(seg, r.translation, r.parse_ok, lang)[0],
                      "finish_reason": r.finish_reason, "n_tokens": r.n_translation_tokens,
+                     "n_reasoning_tokens": r.n_reasoning_tokens, "reasoning_capped": r.reasoning_capped,
                      "qe": METRICX_WORST, "metricx_ref": METRICX_WORST if seg.ref else None,
                      "chrf": chrf.sentence_score(r.translation, [seg.ref]).score if seg.ref else None})
     idx = [i for i, row in enumerate(rows) if row["hyp"].strip()]
@@ -80,15 +81,16 @@ def summarize(rows: list[dict]) -> dict:
                                                                  [[r["ref"] for r in with_ref]]).score, 2)
                   if with_ref else None,
                   "truncated": m([float(r["finish_reason"] == "length") for r in rs]),
+                  "reasoning_capped": m([float(r["reasoning_capped"]) for r in rs]),
                   "gate_reasons": dict(reasons)}
-    keys = ["gate_pass", "ym_gate_pass", "qe_all", "metricx_ref", "reward", "chrf", "truncated"]
+    keys = ["gate_pass", "ym_gate_pass", "qe_all", "metricx_ref", "reward", "chrf", "truncated", "reasoning_capped"]
     out["all"] = {k: m([v[k] for v in out.values()]) for k in keys}
     out["all"]["n"] = len(rows)
     return out
 
 
 def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens, batch_size,
-             model_name, scorer, lid_model, copy_ratio_max):
+             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None):
     """Greedy outputs, scored. Returns (rollouts, rows, summary). The model is put back in
     training mode even when generation fails (eval mode would also switch off gradient
     checkpointing for the rest of the run)."""
@@ -98,7 +100,8 @@ def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens,
     model.eval()
     try:
         rolls = generate_greedy(model, tok, segs, lang_cfgs, template=template, thinking=thinking,
-                                max_new_tokens=max_new_tokens, batch_size=batch_size, model_name=model_name)
+                                max_new_tokens=max_new_tokens, batch_size=batch_size, model_name=model_name,
+                                max_reasoning_tokens=max_reasoning_tokens)
     finally:
         if was_training:
             model.train()

@@ -185,7 +185,8 @@ def validate(s: Session, step: int) -> dict:
                           template=t.prompt_template, thinking=t.thinking,
                           max_new_tokens=t.eval["max_new_tokens"], batch_size=t.eval["batch_size"],
                           model_name=t.model["name"], scorer=s.scorer, lid_model=s.lid,
-                          copy_ratio_max=t.eval["copy_ratio_max"])
+                          copy_ratio_max=t.eval["copy_ratio_max"],
+                          max_reasoning_tokens=t.eval["max_reasoning_tokens"])
     rec = {"step": step, "sec": round(time.time() - t0, 1), **{f"val_{k}": v for k, v in summary["all"].items()},
            "by_direction": {d: v for d, v in summary.items() if d != "all"}}
     s.log("val_log.jsonl", rec)

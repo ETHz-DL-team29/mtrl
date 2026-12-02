@@ -86,12 +86,13 @@ def block(ctx, q: float, **_):
 
     out = torch.zeros_like(ctx.valid)
     for i in range(ctx.valid.shape[0]):
-        n = int(ctx.valid[i].sum())
+        idx = ctx.valid[i].nonzero().flatten()
+        n = len(idx)
         if n == 0:
             continue
         length = max(1, int(n * q))
         start = int(torch.randint(0, max(1, n - length + 1), (1,), generator=ctx.generator))
-        out[i, start:start + length] = True
+        out[i, idx[start:start + length]] = True
     return out
 
 

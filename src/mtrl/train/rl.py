@@ -35,6 +35,17 @@ from mtrl.common.flops_accounting import forward_flops, train_flops
 from mtrl.train.common import Session, checkpoint, release_cuda_cache, start, validate
 
 
+def sampled_mask(valid, translation_start, reasoning_capped):
+    """Exclude artificially injected `</think>` tokens from the policy-sampled mask so they
+    do not enter token masks (including entropy quantiles), the entropy bonus, or logged entropy."""
+    capped = reasoning_capped.to(valid.device)
+    if not capped.any():
+        return valid
+    out = valid.clone()
+    out[capped, translation_start[capped].to(valid.device) - 1] = False
+    return out
+
+
 def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bool):
     """log p(token) for the T completion tokens, and optionally the entropy per position."""
     import torch
@@ -66,7 +77,7 @@ def _sample_until_signal(s: Session, step: int, score_fn):
         batch = sample_group(s.model, s.tok, segs, [s.lang_of(x) for x in segs], template=t.prompt_template,
                              thinking=t.thinking, group=G, temperature=ro["temperature"], top_p=ro["top_p"],
                              rep_penalty=ro["rep_penalty"], max_new_tokens=ro["max_new_tokens"],
-                             model_name=t.model["name"])
+                             model_name=t.model["name"], max_reasoning_tokens=ro["max_reasoning_tokens"])
         cost["sec_gen"] += time.time() - t0
         s.model.train()
         t0 = time.time()
@@ -141,6 +152,8 @@ def train(run) -> None:
                    "attempts": cost["attempts"], "live_groups": int(live.sum()), "B_test_flops": b_test,
                    "B_back_flops": 0.0, "metricx_tokens": cost["metricx_tokens"],
                    "sec_gen": round(cost["sec_gen"], 2), "sec_score": round(cost["sec_score"], 2)}
+            if batch.reasoning_capped is not None:
+                rec["reasoning_capped"] = float(batch.reasoning_capped.float().mean())
             if not live.any():
                 rec.update(skipped=True, sec=round(time.time() - t_step, 2))
                 print(f"[rl] step {step}: no reward variance after {cost['attempts']} attempts, no update", flush=True)
@@ -169,10 +182,12 @@ def train(run) -> None:
                                                                 want_entropy=False)[0] for i in range(0, N, mb)])
                             n_extra_fwd += 1
                 tstart = batch.translation_start[rows] if batch.translation_start is not None else None
-                weights = build_mask(mask_name, MaskContext(tokens=toks, valid=valid, generator=gen, entropy=ent_ctx,
+                sampled = (sampled_mask(valid, tstart, batch.reasoning_capped[rows])
+                           if batch.reasoning_capped is not None else valid)
+                weights = build_mask(mask_name, MaskContext(tokens=toks, valid=sampled, generator=gen, entropy=ent_ctx,
                                                             translation_start=tstart, **ctx_extra), **mask_cfg)
                 denom = step_denominator(weights, a["loss_agg"])
-                n_valid = max(1, int(valid.sum()))
+                n_sampled = max(1, int(sampled.sum()))
 
                 t0 = time.time()
                 loss_sum = ent_sum = ratio_sum = kl_sum = 0.0
@@ -187,12 +202,12 @@ def train(run) -> None:
                                            clip_low=a["clip_low"], clip_high=a["clip_high"], agg=a["loss_agg"],
                                            denom=denom, logp_ref=ref[sl] if ref is not None else None,
                                            kl_coef=a["kl_coef"])
-                        if a["ent_coef"]:                 # entropy mean over all valid tokens of the step
-                            loss = loss - a["ent_coef"] * (ent * valid[sl]).sum() / n_valid
+                        if a["ent_coef"]:                 # entropy mean over all policy-sampled tokens of the step
+                            loss = loss - a["ent_coef"] * (ent * sampled[sl]).sum() / n_sampled
                         s.backward(loss)
                         if epoch == a["ppo_epochs"] - 1:
                             loss_sum += float(loss)
-                            ent_sum += float((ent * valid[sl]).sum())
+                            ent_sum += float((ent * sampled[sl]).sum())
                             ratio_sum += st["ratio_sum"]
                             kl_sum += st["kl_sum"]
                             n_tok += st["n_tokens"]
@@ -210,7 +225,7 @@ def train(run) -> None:
                 rec.update({
                     "loss": loss_sum, "metricx": sum(mx) / len(mx) if mx else None,
                     "gate_pass": sum(x["gate_ok"] for x in scores) / len(scores), "gate_reasons": reasons,
-                    "entropy": ent_sum / n_valid, "ratio": ratio_sum / max(1, n_tok), "clip_frac": n_clip / max(1, n_tok),
+                    "entropy": ent_sum / n_sampled, "ratio": ratio_sum / max(1, n_tok), "clip_frac": n_clip / max(1, n_tok),
                     "kl": kl_sum / max(1, n_tok), "grad_norm": gn, "loss_scale": float(s.scaler.get_scale()),
                     "n_rollouts_updated": N, "n_gen_tokens": n_gen, "n_update_tokens": int((weights > 0).sum()),
                     "n_exec_tokens": n_exec, "update_weight": denom, "len_mean": n_gen / N,
