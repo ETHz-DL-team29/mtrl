@@ -45,7 +45,8 @@ def test_validation_errors(tmp_path):
     good = read_train_yaml(ROOT / "configs/train/quick_rl.yaml")
     for patch, msg in [({"method": "ppo"}, "method"), ({"reward": {"mode": "bleu"}}, "reward.mode"),
                        ({"adapter": {"targets": "embed"}}, "adapter.targets"),
-                       ({"algorithm": {"group": 1}}, "group")]:
+                       ({"algorithm": {"group": 1}}, "group"),
+                       ({"init": {"from": "ym_sft_full"}, "algorithm": {"kl_coef": 0.05}}, "kl_coef")]:
         with pytest.raises(ValueError, match=msg):
             load_train_config(_write(tmp_path, deep_merge(good, patch)), "local_4070S_12G")
     bad = deep_merge(good, {})
