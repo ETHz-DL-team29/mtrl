@@ -81,7 +81,7 @@ def summarize(rows: list[dict]) -> dict:
                                                                  [[r["ref"] for r in with_ref]]).score, 2)
                   if with_ref else None,
                   "truncated": m([float(r["finish_reason"] == "length") for r in rs]),
-                  "reasoning_capped": m([float(r.get("reasoning_capped", False)) for r in rs]),
+                  "reasoning_capped": m([float(r["reasoning_capped"]) for r in rs]),
                   "gate_reasons": dict(reasons)}
     keys = ["gate_pass", "ym_gate_pass", "qe_all", "metricx_ref", "reward", "chrf", "truncated", "reasoning_capped"]
     out["all"] = {k: m([v[k] for v in out.values()]) for k in keys}

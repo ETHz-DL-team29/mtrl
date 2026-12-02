@@ -10,7 +10,7 @@ from mtrl.common.records import Segment   # noqa: E402
 from mtrl.generation.hf_generate import (ReasoningBudgetProcessor, generate_greedy,   # noqa: E402
                                          sample_group)
 from mtrl.train.masks import MaskContext, build_mask   # noqa: E402
-from mtrl.train.rl import mask_forced_close   # noqa: E402
+from mtrl.train.rl import sampled_mask   # noqa: E402
 
 PAD, EOS, CLOSE, UNK = 0, 1, 2, 3
 R1, R2, T1, T2 = 4, 5, 6, 7
@@ -144,17 +144,29 @@ def test_sample_group_mixed_budget_alignment_and_masking():
         ones = row.nonzero().flatten()
         assert int(ones[-1] - ones[0] + 1) == len(ones)
 
-    # mask_forced_close zeroes ONLY the forced </think> token on capped rows
-    ctx = MaskContext(tokens=batch.tokens, valid=batch.valid, translation_start=batch.translation_start)
-    w_full = mask_forced_close(build_mask("full", ctx), batch.translation_start, batch.reasoning_capped)
+    # sampled_mask drops ONLY the forced </think> token on capped rows, before any mask or entropy quantile
+    sampled = sampled_mask(batch.valid, batch.translation_start, batch.reasoning_capped)
+    assert sampled[0, 1].item() is True        # natural </think> stays sampled
+    assert sampled[1, 3].item() is False       # forced </think> excluded
+    assert batch.valid[1, 3].item() is True    # original valid / attention_mask still keeps it
+
+    ctx = MaskContext(tokens=batch.tokens, valid=sampled, translation_start=batch.translation_start)
+    w_full = build_mask("full", ctx)
     assert w_full[0, 1].item() == 1.0          # natural </think> kept under full mask
     assert w_full[1, 3].item() == 0.0          # forced </think> zeroed
     assert w_full[1, 2].item() == 1.0          # sampled reasoning kept
     assert w_full[1, 4].item() == 1.0          # translation token kept
 
-    w_tr = mask_forced_close(build_mask("translation", ctx), batch.translation_start, batch.reasoning_capped)
+    w_tr = build_mask("translation", ctx)
     assert (w_tr[1, :4] == 0.0).all() and (w_tr[1, 4:7] == 1.0).all()
     assert (w_tr[2] == 0.0).all()
+
+    # Entropy-based masks must not let the forced </think> consume a quantile slot
+    ent = torch.linspace(0.1, 0.7, T).unsqueeze(0).repeat(3, 1)
+    ent[1, 3] = 99.0                           # extreme entropy on the forced </think>
+    w_hi = build_mask("highent", MaskContext(tokens=batch.tokens, valid=sampled, entropy=ent), q=0.5)
+    assert w_hi[1, 3].item() == 0.0
+    assert int(w_hi[1].sum()) == 3             # top 50% of the 6 sampled tokens in row 1 (not 2)
 
 
 def test_sample_group_all_finish_before_budget():
@@ -188,18 +200,6 @@ def test_generate_greedy_respects_budget_and_original_order():
     assert all(r.parse_ok for r in rolls)
 
 
-def test_budget_argument_validation():
-    tok = _FakeTokenizer()
-    seg = Segment(seg_id="en-is/dev/0", direction="en-is", src="hi", ref="hæ")
-    model = _ScriptedModel([[T1, EOS]])
-    with pytest.raises(ValueError, match="thinking=True"):
-        generate_greedy(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=False,
-                        max_new_tokens=8, batch_size=1, model_name="fake", max_reasoning_tokens=3)
-    with pytest.raises(ValueError, match="leave room"):
-        generate_greedy(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=True,
-                        max_new_tokens=4, batch_size=1, model_name="fake", max_reasoning_tokens=3)
-
-
 def test_evaluate_summarize_tracks_reasoning_capped():
     pytest.importorskip("sacrebleu")
     from mtrl.train.evaluate import summarize
@@ -209,7 +209,8 @@ def test_evaluate_summarize_tracks_reasoning_capped():
          "ym_gate_ok": True, "finish_reason": "stop", "qe": 2.0, "metricx_ref": 1.0, "reward": 0.92,
          "reasoning_capped": True},
         {"direction": "en-is", "ref": "heimur", "hyp": "heimur", "gate_ok": True, "gate_reason": "ok",
-         "ym_gate_ok": True, "finish_reason": "stop", "qe": 3.0, "metricx_ref": 2.0, "reward": 0.88},
+         "ym_gate_ok": True, "finish_reason": "stop", "qe": 3.0, "metricx_ref": 2.0, "reward": 0.88,
+         "reasoning_capped": False},
     ]
     s = summarize(rows)
     assert s["en-is"]["reasoning_capped"] == 0.5 and s["all"]["reasoning_capped"] == 0.5

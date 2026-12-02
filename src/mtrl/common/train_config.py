@@ -30,7 +30,7 @@ INIT_BASE = "base"
 REQUIRED = {
     "rl": {"algorithm": ["group", "prompts_per_step", "ppo_epochs", "clip_low", "clip_high",
                          "zero_var_retries", "ent_coef", "loss_agg", "kl_coef"],
-           "rollout": ["temperature", "top_p", "rep_penalty", "max_new_tokens"],
+           "rollout": ["temperature", "top_p", "rep_penalty", "max_new_tokens", "max_reasoning_tokens"],
            "reward": ["mode", "gate", "copy_ratio_max", "scorer_n_params"],
            "mask": ["name"]},
     "sft": {"sft": ["batch_size", "grad_accum", "max_len"]},
@@ -114,8 +114,10 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError("algorithm.group must be >= 2 (advantages are relative within a group)")
         if cfg.algorithm["ppo_epochs"] < 1:
             raise ValueError("algorithm.ppo_epochs must be >= 1")
+    if "max_reasoning_tokens" not in cfg.eval:
+        raise ValueError("eval is missing ['max_reasoning_tokens']")
     for name, sec in ([("rollout", cfg.rollout)] if cfg.method == "rl" else []) + [("eval", cfg.eval)]:
-        budget = sec.get("max_reasoning_tokens")
+        budget = sec["max_reasoning_tokens"]
         if budget is not None:
             if not cfg.thinking:
                 raise ValueError(f"{name}.max_reasoning_tokens requires thinking: true")

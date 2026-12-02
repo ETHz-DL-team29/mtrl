@@ -68,14 +68,14 @@ def main():
                                         model_name=t.model["name"], scorer=scorer,
                                         lid_model=load_lid(run.env.path("fasttext_lid")),
                                         copy_ratio_max=t.eval["copy_ratio_max"],
-                                        max_reasoning_tokens=t.eval.get("max_reasoning_tokens"))
+                                        max_reasoning_tokens=t.eval["max_reasoning_tokens"])
     finally:
         if proc is not None:
             stop_server(proc)
     write_jsonl(out_dir / f"{split}_segments.jsonl", rows)
     summary["_meta"] = {"adapter": str(adapter) if adapter else None, "split": split, "limit": limit,
                         "config": args.config, "max_new_tokens": t.eval["max_new_tokens"],
-                        "max_reasoning_tokens": t.eval.get("max_reasoning_tokens")}
+                        "max_reasoning_tokens": t.eval["max_reasoning_tokens"]}
     (out_dir / f"{split}_summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
     score_dir = write_for_score(run, name, split, rolls)
     print(json.dumps({k: v for k, v in summary.items() if k != "_meta"}, indent=1, ensure_ascii=False))

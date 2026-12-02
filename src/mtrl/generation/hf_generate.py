@@ -76,22 +76,6 @@ class ReasoningBudgetProcessor:
         return scores
 
 
-def _budget_processor(tok, prompt_len: int, thinking: bool, max_new_tokens: int,
-                      max_reasoning_tokens: int | None, eos: list[int]):
-    if max_reasoning_tokens is None:
-        return None
-    if not thinking:
-        raise ValueError("max_reasoning_tokens requires thinking=True")
-    if isinstance(max_reasoning_tokens, bool) or not isinstance(max_reasoning_tokens, int) or max_reasoning_tokens < 1:
-        raise ValueError(f"max_reasoning_tokens must be a positive int, got {max_reasoning_tokens!r}")
-    if max_reasoning_tokens + 1 >= max_new_tokens:
-        raise ValueError(
-            f"max_reasoning_tokens ({max_reasoning_tokens}) must be <= max_new_tokens - 2 "
-            f"({max_new_tokens - 2}) to leave room for {THINK_CLOSE} and a translation"
-        )
-    return ReasoningBudgetProcessor(prompt_len, max_reasoning_tokens, _think_close_id(tok), eos)
-
-
 def translation_starts(tok, tokens):
     """[N] index of the first token after </think> in each completion; T when there is none
     (a rollout cut off by max_new_tokens inside its reasoning has no translation tokens)."""
@@ -140,7 +124,8 @@ def sample_group(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, temp
               padding=True, add_special_tokens=False).to(model.device)   # the chat template has its specials
     P = enc.input_ids.shape[1]
     eos = eos_ids(tok, model)
-    proc = _budget_processor(tok, P, thinking, max_new_tokens, max_reasoning_tokens, eos)
+    proc = (ReasoningBudgetProcessor(P, max_reasoning_tokens, _think_close_id(tok), eos)
+            if max_reasoning_tokens is not None else None)
     extra = {"logits_processor": [proc]} if proc is not None else {}
     with torch.no_grad():   # not inference_mode: the sequences feed the loss forward afterwards
         seqs = model.generate(**enc, do_sample=True, temperature=temperature, top_p=top_p, top_k=0,
@@ -180,7 +165,8 @@ def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, t
         enc = tok(chat_prompts(tok, bs, [lang_cfgs[i] for i in idx], template, thinking),
                   return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
         P = enc.input_ids.shape[1]
-        proc = _budget_processor(tok, P, thinking, max_new_tokens, max_reasoning_tokens, eos)
+        proc = (ReasoningBudgetProcessor(P, max_reasoning_tokens, _think_close_id(tok), eos)
+                if max_reasoning_tokens is not None else None)
         extra = {"logits_processor": [proc]} if proc is not None else {}
         with torch.inference_mode():
             seqs = model.generate(**enc, do_sample=False, max_new_tokens=max_new_tokens,
