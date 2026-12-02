@@ -71,6 +71,7 @@ gradient norms as in bf16).
 conda activate mtrl
 python scripts/prepare_train_data.py                                 # configs/train_data.yaml -> data/processed (once)
 python scripts/train.py configs/train/quick_rl.yaml                   # 6-step smoke test
+python scripts/train.py configs/train/quick_rl_think.yaml             # same, thinking on with a 64-token reasoning budget
 python scripts/train.py configs/train/ym/wide_all_ref.yaml            # a real run; re-run to resume
 python scripts/eval_adapter.py configs/train/ym/wide_all_ref.yaml     # latest checkpoint on NTREX-128 (ntrex_dev)
 python scripts/eval_adapter.py configs/train/quick_rl.yaml --base     # base model, same data and prompt
