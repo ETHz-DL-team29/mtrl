@@ -9,9 +9,7 @@ Compute-efficient reinforcement learning (GRPO-style) for low-resource English-t
 3. When sampling G = 8 translations per segment at T = 1.0, how much does the reward vary within a group? Near-zero variance means GRPO gets no learning signal.
 4. How often do outputs fail the rule-based gate (parse failure, empty output, copied source, wrong language, abnormal length), and for which reasons?
 
-Training code (SFT, GRPO) exists only as documented placeholder modules.
-
-**Post-training data:** WMT26 mtdata corpora for en-hy, en-kk, en-be, en-is and en-cs (control), NTREX-128 for development, WMT26 for the final test; directions and datasets, with reasons: [docs/data.md](docs/data.md); the pilots behind the language choice: [docs/language_selection.md](docs/language_selection.md).
+**Post-training:** LoRA SFT and group policy-gradient RL (GRPO / DAPO) on the MetricX-QE reward with Qwen3.5-2B, trained on WMT26 mtdata corpora (en-hy, en-kk, en-be, en-is, en-cs control) and developed on NTREX-128; WMT26 stays the untouched test set. Directions and data, with reasons: [docs/data.md](docs/data.md). Usage, outputs and platforms: [docs/training.md](docs/training.md). The migration from the `results/ym` scripts and the exploration results: [docs/train_merge_plan.md](docs/train_merge_plan.md).
 
 **Core data convention:** every model output is split into a *reasoning* part and a *translation* part, and the tokens of each part are counted separately (`Rollout.reasoning`, `Rollout.translation`). Both planned methods, selective token updates and reasoning-prefix reuse, depend on this split.
 
@@ -26,7 +24,8 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `configs/zeroshot.yaml` | Experiment config: directions, models, thinking settings, sampling, prompt template, metrics |
 | `configs/quick.yaml` | Quick end-to-end check: en-is only, Qwen3.5-0.8B, thinking off, 5 documents; results go to `runs/quick/` |
 | `configs/env/local_4070S_12G.yaml` | Hardware and paths: dtype, vLLM memory settings, scoring batch size |
-| `configs/env/euler_1080Ti_11G.yaml` | Placeholder (comments only) for the Euler cluster; not used yet |
+| `configs/env/dinfk_1080Ti_11G.yaml` | D-INFK student cluster (GTX 1080 Ti, fp16, no vLLM); written, not yet tested |
+| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `quick_*` smoke tests, `ym/` presets with the results/ym settings |
 | `configs/train_data.yaml` | Training / development / test data definition (`scripts/prepare_train_data.py`) |
 | `configs/languages.yaml` | Per target language: English name, fastText label, allowed length ratio, WMT26 language code |
 | `src/mtrl/common/` | Shared foundation used by every stage |
@@ -36,9 +35,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `src/mtrl/common/jsonl_io.py` | jsonl read/write, crash-safe append, set of completed keys for resuming |
 | `src/mtrl/common/flops_accounting.py` | FLOPs accounting from token counts (pure functions) |
 | `src/mtrl/data/segment_loader.py` | `load_segments()`: reads processed `Segment` files |
-| `src/mtrl/data/wmt26_converter.py` | WMT26 test set -> `Segment` rows; HTML-to-text cleanup; PseudoRef synthetic references |
-| `src/mtrl/data/parallel_corpus.py`, `ntrex_converter.py` | Training pairs from mtdata (cleaning, deduplication, decontamination, cap); NTREX-128 development splits |
-| `src/mtrl/data/flores_converter.py` | FLORES+ reader (decontamination list) |
+| `src/mtrl/data/wmt26_converter.py` | WMT26 test set -> `Segment` rows; HTML-to-text cleanup |
 | `src/mtrl/generation/` | Producing model outputs |
 | `src/mtrl/generation/prompting.py` | `build_messages()` and `parse_output()` (reasoning/translation split, wrapper stripping) |
 | `src/mtrl/generation/vllm_generate.py` | Generation with vLLM |
@@ -47,9 +44,16 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `src/mtrl/scoring/metrics.py` | MetricX-24 (QE and reference-based), CometKiwi22, chrF++, COMET-22 behind one signature |
 | `src/mtrl/scoring/reward.py` | `reward = gate * (1 - MetricX_QE / 25)` |
 | `src/mtrl/analysis/zeroshot_stats.py` | Summary tables and figures |
-| `src/mtrl/train/` | Placeholders: `sft.py`, `grpo.py`, `masks.py`, `prefixes.py` |
-| `scripts/prepare_train_data.py` | Builds the training / development / test data from `configs/train_data.yaml` |
-| `scripts/pilots/`, `configs/pilots/` | The language-selection pilots behind docs/language_selection.md |
+| `src/mtrl/train/` | Training: `policy` (LoRA), `advantage`, `losses`, `masks`, `rl`, `sft`, `checkpoint`, `evaluate`; `prefixes.py` is still a placeholder (see docs/training.md) |
+| `src/mtrl/common/train_config.py` | Training config loader and validation |
+| `src/mtrl/data/parallel_corpus.py`, `ntrex_converter.py` | Training pairs from mtdata (cleaning, deduplication, decontamination, cap); NTREX-128 development splits |
+| `src/mtrl/data/flores_converter.py` | FLORES+ reader (decontamination list; the first exploration trained on it) |
+| `src/mtrl/generation/hf_generate.py` | HF generation for training rollouts and adapter evaluation |
+| `src/mtrl/scoring/server.py`, `client.py` | MetricX HTTP service (scoring env) and its client (training env) |
+| `scripts/train.py`, `eval_adapter.py`, `compare_runs.py` | Train a config, evaluate adapters / the base model, tabulate runs |
+| `scripts/prepare_train_data.py`, `scorer_server.py`, `convert_ym_ckpt.py` | training / dev / test data (`configs/train_data.yaml`, rationale in `docs/data.md`), scoring service, results/ym checkpoint conversion |
+| `scripts/check_rollout_logprobs.py` | Diagnostic: sampling and training forward agree on token log-probs |
+| `scripts/pilots/`, `configs/pilots/` | One-off measurements behind the docs: language-selection pilots, FLORES+-era drift check |
 | `scripts/run.py` | **Main entry point**: runs all stages for one config |
 | `scripts/` (others) | One script per stage: `download.py`, `prepare_data.py`, `generate.py`, `score.py`, `analyze.py` |
 | `scripts/verify_metricx.py` | One-off check that our MetricX scores match the official implementation (Section 3.7) |

@@ -6,6 +6,7 @@ The env name defaults to MTRL_ENV (set once per machine in the git-ignored .env)
 """
 from __future__ import annotations
 
+import copy
 import datetime as _dt
 import os
 import re
@@ -33,23 +34,25 @@ class EnvConfig:
     name: str
     n_gpus: int
     gpu: dict              # {match: str, mem_gb: int}
-    paths: dict            # hf_home, data_dir, runs_dir, fasttext_lid (+ optional torch_home, pip_cache)
+    paths: dict            # hf_home, data_dir, runs_dir, fasttext_lid (+ optional torch_home, pip_cache, ckpt_dir)
     dtype: str             # bf16 / fp16 / fp32
     attn_impl: str
     use_vllm: bool
     vllm: dict
     scoring: dict
     python: dict = field(default_factory=dict)   # {generate, score}: interpreter per env; empty = one env
+    train: dict = field(default_factory=dict)    # training memory knobs: micro_batch (rollouts per RL
+                                                 # forward/backward), grad_checkpointing
 
     def path(self, key: str) -> Path:
-        p = Path(self.paths[key]).expanduser()
+        p = Path(os.path.expandvars(str(self.paths[key]))).expanduser()   # ${USER} etc.
         return p if p.is_absolute() else (REPO_ROOT / p).resolve()
 
     def python_for(self, group: str, default: str) -> str:
         """Interpreter for a stage group ("generate" or "score"); `default` if not configured."""
         if group not in self.python:
             return default
-        exe = Path(self.python[group]).expanduser()
+        exe = Path(os.path.expandvars(str(self.python[group]))).expanduser()
         if not exe.exists():
             raise FileNotFoundError(f"env {self.name}: python.{group} = {exe} does not exist "
                                     f"(create the env with the setup/ install script)")
@@ -88,10 +91,7 @@ class Config:
         return self.env.path("runs_dir") / self.exp.run_name
 
     def lang(self, direction: str) -> dict:
-        tgt = direction.split("-", 1)[1]
-        if tgt not in self.languages:
-            raise KeyError(f"target language {tgt!r} missing from configs/languages.yaml")
-        return {"code": tgt, **self.languages[tgt]}
+        return lang_config(self.languages, direction)
 
     def n_params(self, model_name: str) -> float:
         for m in self.exp.models:
@@ -100,17 +100,61 @@ class Config:
         raise KeyError(model_name)
 
 
+def lang_config(languages: dict, direction: str) -> dict:
+    """configs/languages.yaml entry of the target language of "en-xx", plus its code."""
+    tgt = direction.split("-", 1)[1]
+    if tgt not in languages:
+        raise KeyError(f"target language {tgt!r} missing from configs/languages.yaml")
+    return {"code": tgt, **languages[tgt]}
+
+
+def write_resolved(run_dir: Path, payload: dict) -> Path:
+    """runs/{run}/config.resolved.yaml: the merged config plus git commit and time."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    out = {**payload, "git_commit": _git_commit(), "time": _dt.datetime.now().isoformat(timespec="seconds")}
+    path = run_dir / "config.resolved.yaml"
+    with open(path, "w", encoding="utf-8") as f:
+        yaml.safe_dump(out, f, sort_keys=False, allow_unicode=True)
+    return path
+
+
 def _read_yaml(path: Path) -> dict:
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 
+def deep_merge(base: dict, child: dict) -> dict:
+    """Recursive dict merge; the child wins."""
+    out = copy.deepcopy(base)
+    for k, v in child.items():
+        out[k] = deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def read_yaml_with_base(path, _seen=()) -> dict:
+    """Read a YAML that may name a parent with `base: <file>` (relative to its own directory)."""
+    path = Path(path).resolve()
+    if path in _seen:
+        raise ValueError(f"cyclic `base:` chain at {path}")
+    d = _read_yaml(path)
+    parent = d.pop("base", None)
+    if parent:
+        d = deep_merge(read_yaml_with_base(path.parent / parent, _seen + (path,)), d)
+    return d
+
+
+def env_config_path(env_name: str) -> Path:
+    return REPO_ROOT / "configs" / "env" / f"{env_name}.yaml"
+
+
 def load_env(env_name: str) -> EnvConfig:
-    path = REPO_ROOT / "configs" / "env" / f"{env_name}.yaml"
+    """configs/env/{env_name}.yaml. Files starting with `_` are shared bases (`base: _<name>.yaml`),
+    not envs of their own."""
+    path = env_config_path(env_name)
     m = ENV_NAME_RE.match(env_name)
     if not m:
         raise ValueError(f"env name {env_name!r} does not follow [provider]_[gpu]_[gdram]G")
-    d = _read_yaml(path)
+    d = read_yaml_with_base(path)
     if d.get("name") != env_name:
         raise ValueError(f"{path.name}: name field {d.get('name')!r} != file name {env_name!r}")
     env = EnvConfig(**d)
@@ -144,7 +188,7 @@ def resolve_env_name(env_name: str | None) -> str:
 def load_config(exp_path: str, env_name: str | None = None) -> Config:
     env_name = resolve_env_name(env_name)
     exp_d = _read_yaml(Path(exp_path))
-    env_d = _read_yaml(REPO_ROOT / "configs" / "env" / f"{env_name}.yaml")
+    env_d = read_yaml_with_base(env_config_path(env_name))
     clash = set(exp_d) & set(env_d)
     if clash:
         raise ValueError(f"keys defined in both experiment and env config: {sorted(clash)}")
@@ -164,15 +208,5 @@ def _git_commit() -> str:
 
 
 def save_resolved(config: Config, run_dir: Path) -> Path:
-    run_dir.mkdir(parents=True, exist_ok=True)
-    out = {
-        "exp": asdict(config.exp),
-        "env": asdict(config.env),
-        "languages": config.languages,
-        "git_commit": _git_commit(),
-        "time": _dt.datetime.now().isoformat(timespec="seconds"),
-    }
-    path = run_dir / "config.resolved.yaml"
-    with open(path, "w", encoding="utf-8") as f:
-        yaml.safe_dump(out, f, sort_keys=False, allow_unicode=True)
-    return path
+    return write_resolved(run_dir, {"exp": asdict(config.exp), "env": asdict(config.env),
+                                    "languages": config.languages})

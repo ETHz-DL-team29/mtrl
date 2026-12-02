@@ -1,0 +1,135 @@
+# Post-training: how to run it
+
+This is the training half of mtrl (the zero-shot half is in the main README). The design
+and the migration from `results/ym` are described in [train_merge_plan.md](train_merge_plan.md).
+
+## 1. The flow
+
+![Post-training flow: data, optional SFT, RL loop (rollout, reward, advantage, mask, update), checkpoints, evaluation](figures/training_flow.png)
+
+(Figure source: `docs/figures/make_training_flow.py`.)
+
+Every box is chosen in the training YAML; a new method is usually one registered
+function plus one YAML.
+
+| Knob (YAML) | Options | Code |
+|---|---|---|
+| `method` | `rl`, `sft` | `train/rl.py`, `train/sft.py` |
+| `init.from` | `base`, a run name, an adapter dir | `train/common.py` |
+| `adapter` | LoRA `targets: all/attn/mlp`, `layers: all` or a subset, `r`, `alpha` | `train/policy.py` |
+| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `ent_coef`, `loss_agg: token/sequence`, `kl_coef` | `train/rl.py`, `train/losses.py` |
+| `reward` | `mode: qe` (`ref`: results/ym reproduction / ablation only), `gate: main/ym_compat`, `scorer_n_params` | `scoring/reward.py`, `scoring/rule_gate.py` |
+| `mask` | `full`, `randpos`, `semi`, `block`, `vocab`, `content`, `highent`, `lowent`; with `thinking: true` also `translation` (regime ii) and `translation_q` (regime iii) | `train/masks.py` |
+
+- **On-policy by default.** `ppo_epochs: 1` makes the importance ratio exactly 1, so the clip
+  never acts: that is what `results/ym` ran under the name "DAPO". `ppo_epochs > 1` reuses each
+  batch of rollouts for several updates with the clip active.
+- **DAPO vs GRPO.** `loss_agg: token` averages over all weighted tokens of the step (DAPO);
+  `sequence` averages within each rollout, then over rollouts (GRPO). `kl_coef > 0` adds GRPO's
+  KL to the base model (k3 estimator; the reference is the same model with the LoRA adapter
+  disabled). Groups whose rewards have no variance are dropped from the update;
+  `zero_var_retries` resamples a step in which no group has variance (DAPO dynamic sampling),
+  then skips it (`skipped: true` in the log). Dropped groups are not refilled.
+- **Masks are loss masks.** The thinking-mode masks get the first token after `</think>` per
+  rollout (a rollout cut off inside its reasoning has no translation tokens). Encoding the
+  reasoning prefix without gradient, which would actually cut $B_{\text{back}}$, is not
+  implemented yet (`train/prefixes.py`).
+- **Memory knobs live in the env config** (`train.micro_batch`, `train.grad_checkpointing`):
+  the micro-batch size never changes the objective, because every normaliser is computed once
+  per step.
+
+**Compute** (`train_log.jsonl`, per step; proposal section 2):
+
+| Field | Counts |
+|---|---|
+| `B_test_flops` | $2N$ per prompt + completion token of every rollout attempt (skipped steps included), plus $2N_{\text{MetricX}}$ per MetricX input token (`reward.scorer_n_params`) |
+| `B_back_flops` | $6N$ per executed token (prompt + completion of the updated rollouts) per epoch, plus $2N$ per token of each extra no-grad forward (old log-probs, KL reference). SFT: $6N$ per prompt + target token |
+
+$6N$ holds with LoRA and gradient checkpointing: $2N$ forward, $2N$ recompute, $2N$ activation
+backward (frozen base weights get no weight gradient).
+
+## 2. Two processes, two envs
+
+Training and evaluation run in the `mtrl` env (transformers 5.x, peft). MetricX needs
+the `mtrl-score` env (transformers 4.x), so it runs as a small HTTP service
+(`scripts/scorer_server.py`). Each training or evaluation process starts its own service on a
+free port; to share one, start it by hand and export `MTRL_SCORER_PORT` (a fixed, implicitly
+shared port could reach another job's service on a shared node). Both share the GPU: Qwen3.5-2B + LoRA training and MetricX-24-large fit in
+12 GB with G = 8 and 224 new tokens (about 5.4 GB for training).
+
+With `dtype: fp16` (1080 Ti, T4) a gradient scaler is active (`loss_scale` in the log): the
+LoRA weights are fp32, but activation gradients of the fp16 base would underflow. It starts at
+128: for Qwen3.5-2B the fp16 backward stays finite up to a scale of 128 and overflows at 512
+(measured 2026-12-02), so torch's default start of 65536 would skip the first nine steps. The
+fp16 path was tested on the 4070 SUPER with a temporary fp16 env (SFT and RL update normally,
+gradient norms as in bf16).
+
+## 3. Commands
+
+```bash
+conda activate mtrl
+python scripts/prepare_train_data.py                                 # configs/train_data.yaml -> data/processed (once)
+python scripts/train.py configs/train/quick_rl.yaml                   # 6-step smoke test
+python scripts/train.py configs/train/ym/wide_all_ref.yaml            # a real run; re-run to resume
+python scripts/eval_adapter.py configs/train/ym/wide_all_ref.yaml     # latest checkpoint on NTREX-128 (ntrex_dev)
+python scripts/eval_adapter.py configs/train/quick_rl.yaml --base     # base model, same data and prompt
+python scripts/compare_runs.py --split ntrex_dev                      # table over runs/*/eval
+```
+
+`scripts/prepare_train_data.py` needs the `mtdata` tool (env config `python.mtdata`, e.g. a
+conda env with `pip install mtdata==0.5.1`).
+
+**Full evaluation.** `eval_adapter.py` also writes the outputs as `Rollout` records to
+`runs/{name}/eval/{split}/` with a `score.yaml`; in the scoring env,
+`python scripts/score.py --config runs/{name}/eval/{split}/score.yaml` adds COMET-22,
+COMETKiwi22 and the MetricX variants with the zero-shot pipeline's scorer.
+
+`scripts/pilots/` holds the one-off measurements behind the docs: the two language-selection
+pilots and the FLORES+-era Italian-drift check.
+
+`scripts/convert_ym_ckpt.py` turns a `results/ym` checkpoint (`latest.pt`) into an adapter
+directory for `eval_adapter.py --adapter` or `init.from`.
+
+## 4. Outputs
+
+`runs/{run_name}/`:
+
+| File | Content |
+|---|---|
+| `config.resolved.yaml` | merged config, env, git commit |
+| `train_log.jsonl` | one line per step: reward, MetricX, gate pass and reasons, entropy, ratio, clip fraction, KL, grad norm, loss scale, token counts, B_test / B_back FLOPs, MetricX tokens, timings, VRAM, one sample; `skipped: true` rows had no group with reward variance |
+| `val_log.jsonl` | in-training greedy validation (`data.val_limit` per direction) |
+| `ckpt/step_NNNNNN/` | `adapter/` (PEFT) + `trainer_state.pt`; `ckpt/latest` names the newest |
+| `eval/{split}_summary.json` | per direction: chrF++, reference MetricX, QE on all outputs (empty output = 25), reward, gate pass (main and ym gate), truncation rate, gate reasons |
+| `eval/{split}_segments.jsonl` | every output with its scores |
+| `eval/{split}/` | the same outputs as `Rollout` records and `score.yaml`, for `scripts/score.py` |
+
+## 5. Platforms
+
+One env config per machine (`configs/env/`); the training YAML never changes. Env configs
+may share a parent with `base:` (files starting with `_` are bases). Training checks at start
+that the GPU matches the env (name, memory within 15%, bf16 support).
+
+| Env | GPU | dtype | vLLM | Status |
+|---|---|---|---|---|
+| `local_4070S_12G` | RTX 4070 SUPER | bf16 | yes | tested |
+| `dinfk_1080Ti_11G` | GTX 1080 Ti (D-INFK student cluster) | fp16 | no | written, not tested; no install recipe yet |
+
+Set `max_hours` in `schedule` below the job limit (12 h on the cluster); the run stops
+with a checkpoint and the same command resumes it.
+
+## 6. Data
+
+Which directions and datasets, and why: [data.md](data.md) (pilot behind it:
+[language_selection.md](language_selection.md)). Built by `scripts/prepare_train_data.py`
+from `configs/train_data.yaml`.
+
+| Split | Source | Use |
+|---|---|---|
+| `wmt_train` | WMT26 mtdata recipe corpora (TED2020, QED, Wikimedia, Tatoeba, News Commentary), cleaned with the reward gate, deduplicated, decontaminated, 20k pairs per direction | training (SFT targets, RL sources) |
+| `ntrex_val` | NTREX-128, 200 sentences | validation during training |
+| `ntrex_dev` | NTREX-128, 1797 sentences | model selection, development evaluation |
+| `wmt26_test` | WMT26 General MT, 198 documents per direction; human reference (is, cs) or PseudoRef (hy, kk, be) | final evaluation only |
+
+Default directions: en-hy, en-kk, en-be, en-is (low-resource) and en-cs (mid-resource
+control); default model Qwen3.5-2B. The `ym/` presets keep ym's Qwen3.5-0.8B.

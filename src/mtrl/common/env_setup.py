@@ -19,6 +19,21 @@ def setup_env(env_cfg: EnvConfig) -> None:
         if key in env_cfg.paths:
             os.environ[var] = str(env_cfg.path(key))
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    # Training and the MetricX service share one GPU; expandable segments let freed
+    # memory be returned and reused instead of fragmenting.
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+
+def _visible_handle(pynvml):
+    """NVML handle of the first GPU this process sees. NVML numbers physical cards, so the
+    first entry of CUDA_VISIBLE_DEVICES (set by Slurm on shared nodes) is mapped to it: an
+    index, or a GPU-/MIG- UUID."""
+    first = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0].strip()
+    if not first:
+        return pynvml.nvmlDeviceGetHandleByIndex(0)
+    if first.isdigit():
+        return pynvml.nvmlDeviceGetHandleByIndex(int(first))
+    return pynvml.nvmlDeviceGetHandleByUUID(first)
 
 
 def check_capabilities(env_cfg: EnvConfig) -> dict:
@@ -30,7 +45,7 @@ def check_capabilities(env_cfg: EnvConfig) -> dict:
         n = pynvml.nvmlDeviceGetCount()
         if n < env_cfg.n_gpus:
             raise RuntimeError(f"env {env_cfg.name} wants {env_cfg.n_gpus} GPU(s), found {n}")
-        h = pynvml.nvmlDeviceGetHandleByIndex(0)
+        h = _visible_handle(pynvml)
         name = pynvml.nvmlDeviceGetName(h)
         name = name.decode() if isinstance(name, bytes) else name
         mem_gb = pynvml.nvmlDeviceGetMemoryInfo(h).total / 1e9
@@ -58,7 +73,7 @@ def gpu_mem_used_gb() -> float:
 
     pynvml.nvmlInit()
     try:
-        used = pynvml.nvmlDeviceGetMemoryInfo(pynvml.nvmlDeviceGetHandleByIndex(0)).used
+        used = pynvml.nvmlDeviceGetMemoryInfo(_visible_handle(pynvml)).used
     finally:
         pynvml.nvmlShutdown()
     return round(used / 1e9, 3)
