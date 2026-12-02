@@ -2,7 +2,7 @@
 
 Compute-efficient reinforcement learning (GRPO-style) for low-resource English-to-xx machine translation with small language models.
 
-**Current stage: zero-shot evaluation.** No training yet. Off-the-shelf Qwen3.5-0.8B and Qwen3.5-2B translate a fixed set of segments; the outputs are checked, scored and summarised to decide whether, and how, RL training is worthwhile. The stage answers four questions:
+**Zero-shot evaluation:** off-the-shelf `Qwen3.5-0.8B` and `Qwen3.5-2B` translate a fixed set of segments; outputs are gated, scored, and summarised to choose directions and verify signal (pilot results: [docs/language_selection.md](docs/language_selection.md)):
 
 1. How good are the models zero-shot on each direction, and how much headroom is left?
 2. With thinking enabled, what share of the generated tokens is reasoning, and does it improve quality?
