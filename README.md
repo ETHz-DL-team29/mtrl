@@ -11,6 +11,8 @@ Compute-efficient reinforcement learning (GRPO-style) for low-resource English-t
 
 Training code (SFT, GRPO) exists only as documented placeholder modules.
 
+**Post-training data:** WMT26 mtdata corpora for en-hy, en-kk, en-be, en-is and en-cs (control), NTREX-128 for development, WMT26 for the final test; directions and datasets, with reasons: [docs/data.md](docs/data.md); the pilots behind the language choice: [docs/language_selection.md](docs/language_selection.md).
+
 **Core data convention:** every model output is split into a *reasoning* part and a *translation* part, and the tokens of each part are counted separately (`Rollout.reasoning`, `Rollout.translation`). Both planned methods, selective token updates and reasoning-prefix reuse, depend on this split.
 
 Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX 4070 Super, 12 GB).
@@ -25,6 +27,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `configs/quick.yaml` | Quick end-to-end check: en-is only, Qwen3.5-0.8B, thinking off, 5 documents; results go to `runs/quick/` |
 | `configs/env/local_4070S_12G.yaml` | Hardware and paths: dtype, vLLM memory settings, scoring batch size |
 | `configs/env/euler_1080Ti_11G.yaml` | Placeholder (comments only) for the Euler cluster; not used yet |
+| `configs/train_data.yaml` | Training / development / test data definition (`scripts/prepare_train_data.py`) |
 | `configs/languages.yaml` | Per target language: English name, fastText label, allowed length ratio, WMT26 language code |
 | `src/mtrl/common/` | Shared foundation used by every stage |
 | `src/mtrl/common/config.py` | Loads and merges the experiment and env configs; writes `config.resolved.yaml` |
@@ -33,7 +36,9 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `src/mtrl/common/jsonl_io.py` | jsonl read/write, crash-safe append, set of completed keys for resuming |
 | `src/mtrl/common/flops_accounting.py` | FLOPs accounting from token counts (pure functions) |
 | `src/mtrl/data/segment_loader.py` | `load_segments()`: reads processed `Segment` files |
-| `src/mtrl/data/wmt26_converter.py` | WMT26 test set -> `Segment` rows; HTML-to-text cleanup |
+| `src/mtrl/data/wmt26_converter.py` | WMT26 test set -> `Segment` rows; HTML-to-text cleanup; PseudoRef synthetic references |
+| `src/mtrl/data/parallel_corpus.py`, `ntrex_converter.py` | Training pairs from mtdata (cleaning, deduplication, decontamination, cap); NTREX-128 development splits |
+| `src/mtrl/data/flores_converter.py` | FLORES+ reader (decontamination list) |
 | `src/mtrl/generation/` | Producing model outputs |
 | `src/mtrl/generation/prompting.py` | `build_messages()` and `parse_output()` (reasoning/translation split, wrapper stripping) |
 | `src/mtrl/generation/vllm_generate.py` | Generation with vLLM |
@@ -43,6 +48,8 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `src/mtrl/scoring/reward.py` | `reward = gate * (1 - MetricX_QE / 25)` |
 | `src/mtrl/analysis/zeroshot_stats.py` | Summary tables and figures |
 | `src/mtrl/train/` | Placeholders: `sft.py`, `grpo.py`, `masks.py`, `prefixes.py` |
+| `scripts/prepare_train_data.py` | Builds the training / development / test data from `configs/train_data.yaml` |
+| `scripts/pilots/`, `configs/pilots/` | The language-selection pilots behind docs/language_selection.md |
 | `scripts/run.py` | **Main entry point**: runs all stages for one config |
 | `scripts/` (others) | One script per stage: `download.py`, `prepare_data.py`, `generate.py`, `score.py`, `analyze.py` |
 | `scripts/verify_metricx.py` | One-off check that our MetricX scores match the official implementation (Section 3.7) |
