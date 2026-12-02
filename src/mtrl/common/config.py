@@ -148,7 +148,7 @@ def env_config_path(env_name: str) -> Path:
 
 
 def load_env(env_name: str) -> EnvConfig:
-    """configs/env/{env_name}.yaml. Files starting with `_` are shared bases (`base: _<name>.yaml`),
+    """configs/env/{env_name}.yaml. Files starting with `_` are shared bases (`base: _colab.yaml`),
     not envs of their own."""
     path = env_config_path(env_name)
     m = ENV_NAME_RE.match(env_name)
