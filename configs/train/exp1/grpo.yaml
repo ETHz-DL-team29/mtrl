@@ -1,0 +1,21 @@
+# Experiment I (Proposal Sec. 5): standard GRPO on Qwen3.5-2B with fixed MetricX-QE reward.
+# Sequence-level loss aggregation, symmetric clip [0.8, 1.2], k3 KL to base (0.04),
+# no dynamic sampling (zero_var_retries: 0), 2 PPO epochs per rollout batch so clipping acts.
+base: ../_base_rl.yaml
+run_name: exp1_grpo
+optim: {lr: 2.0e-5}
+algorithm:
+  loss_agg: sequence
+  ppo_epochs: 2
+  clip_low: 0.2
+  clip_high: 0.2
+  kl_coef: 0.04
+  zero_var_retries: 0
+reward:
+  mode: qe
+schedule:
+  steps: 1000
+  ckpt_every: 200
+  keep_ckpts: 5
+  val_every: 100
+notes: "Experiment I: GRPO (2B, all LoRA, QE reward, sequence agg, sym clip, k3 KL)"

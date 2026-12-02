@@ -1,0 +1,21 @@
+# Experiment I (Proposal Sec. 5): DAPO on Qwen3.5-2B with fixed MetricX-QE reward.
+# Token-level loss aggregation, asymmetric clip-higher [0.8, 1.28], no KL penalty,
+# dynamic sampling (zero_var_retries: 2), 2 PPO epochs per rollout batch so clipping acts.
+base: ../_base_rl.yaml
+run_name: exp1_dapo
+optim: {lr: 2.0e-5}
+algorithm:
+  loss_agg: token
+  ppo_epochs: 2
+  clip_low: 0.2
+  clip_high: 0.28
+  kl_coef: 0.0
+  zero_var_retries: 2
+reward:
+  mode: qe
+schedule:
+  steps: 1000
+  ckpt_every: 200
+  keep_ckpts: 5
+  val_every: 100
+notes: "Experiment I: DAPO (2B, all LoRA, QE reward, token agg, clip-higher, dynamic sampling)"
