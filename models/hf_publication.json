@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-24",
+  "date": "2026-12-02",
   "github_pushed": false,
   "models": [
     {
@@ -139,6 +139,51 @@
       },
       "initial_upload_revision": "d284792e5ffa1880ae96dd7f26ac6935f158357d",
       "anonymous_metadata_and_config_verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-g64-step32",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-g64-step32",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-g64-step32",
+      "revision": "da3ffb68a39637f88c6d144242bb8d20d36b15c8",
+      "private": false,
+      "remote_weight_SHA256": "bd98e428b4ddf861e592d7b5a88b2174f1f86c37d1a73fdf2c10f39bf4f23b09",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-p64",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-p64",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-p64",
+      "revision": "1a7e3aa2d5557c372c613b3efdde9323cd9aa1a3",
+      "private": false,
+      "remote_weight_SHA256": "44c4460abce0373bae10563887e9ea237c9b60666a7010c2af08f9f85f59a615",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-p88",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-p88",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-p88",
+      "revision": "89a23ea9d6f7b2c129cabd5ebfa9d3a7ed6faa23",
+      "private": false,
+      "remote_weight_SHA256": "b50e6ff4cd7cf73d463a9a5a15fc1dfbd7027f54f830018b9bae19fa72fa3c99",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-p96",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-p96",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-p96",
+      "revision": "cc865ba84dc3bde0639960aff4f3df9a02150f22",
+      "private": false,
+      "remote_weight_SHA256": "a8733e2c3fbec0a2d5795044180057ec121744c4507f9fb45e51484fae7e9919",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-kl60",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-kl60",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-kl60",
+      "revision": "4ca2d50b8a92c6cb83f227288abf6f6e975dcb48",
+      "private": false,
+      "remote_weight_SHA256": "c309b21b06cf08a15dbb37173721e865540d221355f0b427287701381391955d",
+      "verified": true
     }
   ]
 }

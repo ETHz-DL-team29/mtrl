@@ -1,0 +1,235 @@
+{
+  "UTC": "2026-11-28T15:36:29.204247+00:00",
+  "passed": true,
+  "n": 240,
+  "candidate_tag": "R2_end",
+  "selection_role": "experimental_evaluation_only",
+  "qualification_gate_passed": false,
+  "no_selection_changed": true,
+  "source_reference_and_strata_verified": true,
+  "corpus_scores_independently_recomputed": true,
+  "reported_repetition_flags_not_semantic_gold": true,
+  "live_completed_copy": false,
+  "results": {
+    "R0": {
+      "overall": {
+        "n": 240,
+        "bleu": 21.541297704272452,
+        "chrfpp": 44.23444708752769,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "general": {
+        "n": 168,
+        "bleu": 18.45467010842473,
+        "chrfpp": 40.66340710196402,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical": {
+        "n": 72,
+        "bleu": 25.399776811220832,
+        "chrfpp": 47.88571052391166,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "general_short": {
+        "n": 120,
+        "bleu": 21.2371762263178,
+        "chrfpp": 41.67191005791262,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "general_medium": {
+        "n": 48,
+        "bleu": 15.117153005253758,
+        "chrfpp": 39.409200670050346,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical_short": {
+        "n": 36,
+        "bleu": 22.46647876277698,
+        "chrfpp": 43.838693223562736,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "technical_medium": {
+        "n": 36,
+        "bleu": 26.554438020745174,
+        "chrfpp": 49.68221983602187,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      }
+    },
+    "KL60": {
+      "overall": {
+        "n": 240,
+        "bleu": 20.903127416476295,
+        "chrfpp": 43.27301869056247,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "general": {
+        "n": 168,
+        "bleu": 17.7867808454387,
+        "chrfpp": 39.62079704862684,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical": {
+        "n": 72,
+        "bleu": 24.803573814038014,
+        "chrfpp": 46.999068208395336,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "general_short": {
+        "n": 120,
+        "bleu": 20.32638692452036,
+        "chrfpp": 39.9201216920502,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "general_medium": {
+        "n": 48,
+        "bleu": 14.557081914112985,
+        "chrfpp": 39.257311830809876,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical_short": {
+        "n": 36,
+        "bleu": 27.9411310070473,
+        "chrfpp": 47.029327749490406,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical_medium": {
+        "n": 36,
+        "bleu": 23.762459852048764,
+        "chrfpp": 46.989920507741886,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      }
+    },
+    "candidate": {
+      "overall": {
+        "n": 240,
+        "bleu": 20.682529506188363,
+        "chrfpp": 43.15844817612768,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "general": {
+        "n": 168,
+        "bleu": 17.83828660678019,
+        "chrfpp": 39.620105937329214,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical": {
+        "n": 72,
+        "bleu": 24.205332887158953,
+        "chrfpp": 46.73770980527735,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      },
+      "general_short": {
+        "n": 120,
+        "bleu": 20.54917963859365,
+        "chrfpp": 40.00910023272449,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "general_medium": {
+        "n": 48,
+        "bleu": 14.402383728428493,
+        "chrfpp": 39.14271901157376,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical_short": {
+        "n": 36,
+        "bleu": 27.77265284568464,
+        "chrfpp": 46.97809491136417,
+        "truncated": 0,
+        "reported_severe_repetition": 0
+      },
+      "technical_medium": {
+        "n": 36,
+        "bleu": 23.00686744590808,
+        "chrfpp": 46.65042168955424,
+        "truncated": 1,
+        "reported_severe_repetition": 1
+      }
+    }
+  },
+  "comparisons": {
+    "candidate_vs_R0": {
+      "overall": {
+        "bleu": -0.8587681980840891,
+        "chrfpp": -1.0759989114000135
+      },
+      "general": {
+        "bleu": -0.6163835016445383,
+        "chrfpp": -1.043301164634805
+      },
+      "technical": {
+        "bleu": -1.1944439240618792,
+        "chrfpp": -1.1480007186343144
+      },
+      "general_short": {
+        "bleu": -0.6879965877241503,
+        "chrfpp": -1.662809825188127
+      },
+      "general_medium": {
+        "bleu": -0.7147692768252654,
+        "chrfpp": -0.2664816584765859
+      },
+      "technical_short": {
+        "bleu": 5.30617408290766,
+        "chrfpp": 3.1394016878014313
+      },
+      "technical_medium": {
+        "bleu": -3.547570574837092,
+        "chrfpp": -3.0317981464676294
+      }
+    },
+    "candidate_vs_KL60": {
+      "overall": {
+        "bleu": -0.22059791028793185,
+        "chrfpp": -0.11457051443479571
+      },
+      "general": {
+        "bleu": 0.05150576134149176,
+        "chrfpp": -0.0006911112976268896
+      },
+      "technical": {
+        "bleu": -0.5982409268790612,
+        "chrfpp": -0.2613584031179883
+      },
+      "general_short": {
+        "bleu": 0.2227927140732895,
+        "chrfpp": 0.08897854067429023
+      },
+      "general_medium": {
+        "bleu": -0.15469818568449156,
+        "chrfpp": -0.11459281923611542
+      },
+      "technical_short": {
+        "bleu": -0.16847816136266047,
+        "chrfpp": -0.051232838126239244
+      },
+      "technical_medium": {
+        "bleu": -0.755592406140682,
+        "chrfpp": -0.3394988181876428
+      }
+    }
+  },
+  "signatures": {
+    "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "chrfpp": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+  },
+  "confidence_intervals_not_computed": true
+}

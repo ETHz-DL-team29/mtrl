@@ -1,0 +1,16 @@
+{
+  "completed_batches": 16,
+  "maximum_batches": 24,
+  "new_updates": 32,
+  "cumulative_step": 120,
+  "G": 16,
+  "source_batch": 32,
+  "accepted_unique_sources": 512,
+  "attempted_unique_sources": 517,
+  "generated_tokens": 261546,
+  "target_generated_tokens": 400000,
+  "stop_reason": "extension_requires_new_best_development_BLEU_by_0.10_and_all_retention_guards",
+  "no_quality_dip_early_stop": true,
+  "globally_new_attempted_sources": 174,
+  "previously_attempted_revisited_sources": 343
+}

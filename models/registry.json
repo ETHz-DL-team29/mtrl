@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "date": "2026-11-24",
+  "date": "2026-12-02",
   "task": "English to Icelandic",
   "default_sft_3b": "qwen25-3b-sft-r0",
   "default_sft_08b": "qwen35-08b-sft-r0",
-  "dapo_candidate": "qwen25-3b-dapo-shortmid",
+  "dapo_candidate": "qwen25-3b-dapo-p96",
   "base_weights_bundled": false,
   "local_only": false,
   "models": [
@@ -448,6 +448,186 @@
       "hub_repo_id": null,
       "uploaded": false,
       "optimizer_state_bundled": false
+    },
+    {
+      "id": "qwen25-3b-dapo-g64-step32",
+      "role": "continuation_parent",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-02/qwen25-3b-dapo-g64-step32",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "bd98e428b4ddf861e592d7b5a88b2174f1f86c37d1a73fdf2c10f39bf4f23b09"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "2789936316311987a199a481e6ed22ad67e1d3eab52b4ae5ddd201ceaa419497"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "dapo_largegroup_night_resume_2026-11-28",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-g64-step32",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "da3ffb68a39637f88c6d144242bb8d20d36b15c8",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "online_batch_16"
+    },
+    {
+      "id": "qwen25-3b-dapo-p64",
+      "role": "continuation_parent",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-02/qwen25-3b-dapo-p64",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "44c4460abce0373bae10563887e9ea237c9b60666a7010c2af08f9f85f59a615"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "715c435d94bc55a65c0c1a82b1fe34df4b269396c0805591b61fa9109689e256"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "dapo_g16_coverage_continuation_2026-11-29",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-p64",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "1a7e3aa2d5557c372c613b3efdde9323cd9aa1a3",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "g16_step_064"
+    },
+    {
+      "id": "qwen25-3b-dapo-p88",
+      "role": "continuation_parent",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-02/qwen25-3b-dapo-p88",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "b50e6ff4cd7cf73d463a9a5a15fc1dfbd7027f54f830018b9bae19fa72fa3c99"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "8ec4b2a046dc9207b05dfbcb550c6850dc223de483c47b41984600af0ff6d730"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "p64_overall_2026-12-01",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-p88",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "89a23ea9d6f7b2c129cabd5ebfa9d3a7ed6faa23",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "retention_step_088"
+    },
+    {
+      "id": "qwen25-3b-dapo-p96",
+      "role": "dapo_comparator",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-02/qwen25-3b-dapo-p96",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "a8733e2c3fbec0a2d5795044180057ec121744c4507f9fb45e51484fae7e9919"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "cac2e312c2ac91a7dda2ac8e0cc0e097cb041b32cf65c14970f9d9b99ea5b39c"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "p88_overnight_2026-12-01",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-p96",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "cc865ba84dc3bde0639960aff4f3df9a02150f22",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "retention_step_096"
+    },
+    {
+      "id": "qwen25-3b-dapo-kl60",
+      "role": "continuation_parent",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-02/qwen25-3b-dapo-kl60",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "c309b21b06cf08a15dbb37173721e865540d221355f0b427287701381391955d"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "38fd69c221e319d4e07d3db682dd01b312336892d544984e65e7e964bdb7fb71"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "dapo_shortmid_kl_15h_2026-11-25",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-kl60",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "4ca2d50b8a92c6cb83f227288abf6f6e975dcb48",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "kl_step_060"
     }
   ],
   "github_code_pushed": false

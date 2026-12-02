@@ -1,0 +1,634 @@
+{
+  "UTC": "2026-11-26T05:37:41.432773+00:00",
+  "replicates": 10000,
+  "seed": 2026112530,
+  "bootstrap_unit": "Original document stratified within domain",
+  "selection_frozen_before_WMT": true,
+  "selected_model": "KL60_anchor",
+  "single_training_trajectory": true,
+  "seed_uncertainty_not_measured": true,
+  "WMT_previously_inspected": true,
+  "comparisons": {
+    "KL60_anchor_vs_R0": {
+      "primary_short_medium": {
+        "n": 153,
+        "domains": {
+          "news": 3,
+          "social": 18,
+          "speech": 132
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 17.329282554426904,
+            "after": 17.761913504898526,
+            "delta": 0.4326309504716228,
+            "delta95CI": [
+              -1.9947108046153554,
+              2.8846762528868686
+            ]
+          },
+          "chrfpp": {
+            "before": 40.41964639023854,
+            "after": 40.58815962531337,
+            "delta": 0.16851323507482618,
+            "delta95CI": [
+              -1.1911330406076681,
+              1.562133927405964
+            ]
+          }
+        }
+      },
+      "full": {
+        "n": 198,
+        "domains": {
+          "news": 14,
+          "social": 44,
+          "software": 7,
+          "speech": 133
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 19.757162284647453,
+            "after": 21.197446634992215,
+            "delta": 1.4402843503447613,
+            "delta95CI": [
+              -1.051203624285148,
+              4.417728078279344
+            ]
+          },
+          "chrfpp": {
+            "before": 39.718915382450255,
+            "after": 39.90927258630817,
+            "delta": 0.19035720385791421,
+            "delta95CI": [
+              -1.2125675508558842,
+              1.9026281969269219
+            ]
+          }
+        }
+      },
+      "all_units_short": {
+        "n": 55,
+        "domains": {
+          "speech": 55
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 21.461884621015923,
+            "after": 20.96171978158116,
+            "delta": -0.5001648394347633,
+            "delta95CI": [
+              -1.4345226904419843,
+              0.4047138155507018
+            ]
+          },
+          "chrfpp": {
+            "before": 43.663353636228614,
+            "after": 43.240670626974364,
+            "delta": -0.42268300925424995,
+            "delta95CI": [
+              -1.083338469878322,
+              0.24563784677204842
+            ]
+          }
+        }
+      },
+      "news": {
+        "n": 14,
+        "domains": {
+          "news": 14
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 19.12873247016357,
+            "after": 18.873628573817214,
+            "delta": -0.25510389634635544,
+            "delta95CI": [
+              -1.5008704217110835,
+              1.6001511844316725
+            ]
+          },
+          "chrfpp": {
+            "before": 41.77819185305422,
+            "after": 41.15680340991779,
+            "delta": -0.6213884431364249,
+            "delta95CI": [
+              -2.353761242680484,
+              1.343456884385489
+            ]
+          }
+        }
+      },
+      "social": {
+        "n": 44,
+        "domains": {
+          "social": 44
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 17.21667095007361,
+            "after": 17.155261172230894,
+            "delta": -0.06140977784271584,
+            "delta95CI": [
+              -3.0267598200636243,
+              2.7129129189083208
+            ]
+          },
+          "chrfpp": {
+            "before": 38.48644895228668,
+            "after": 38.884279898178754,
+            "delta": 0.3978309458920748,
+            "delta95CI": [
+              -1.3635385442871173,
+              2.110638584633213
+            ]
+          }
+        }
+      },
+      "software": {
+        "n": 7,
+        "domains": {
+          "software": 7
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 25.77751309799614,
+            "after": 30.323016654285976,
+            "delta": 4.545503556289834,
+            "delta95CI": [
+              -7.063126973390931,
+              27.208581867956443
+            ]
+          },
+          "chrfpp": {
+            "before": 32.82341840199642,
+            "after": 35.19867036469616,
+            "delta": 2.3752519626997426,
+            "delta95CI": [
+              -8.09504619406951,
+              16.609666253472145
+            ]
+          }
+        }
+      },
+      "speech": {
+        "n": 133,
+        "domains": {
+          "speech": 133
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 18.98072604506742,
+            "after": 18.47665931126403,
+            "delta": -0.5040667338033913,
+            "delta95CI": [
+              -1.0365112023603698,
+              -0.004027524908353684
+            ]
+          },
+          "chrfpp": {
+            "before": 42.54462434956653,
+            "after": 42.06765450494181,
+            "delta": -0.47696984462472614,
+            "delta95CI": [
+              -0.8823561131499001,
+              -0.0619868116502171
+            ]
+          }
+        }
+      }
+    },
+    "selected_vs_R0": {
+      "primary_short_medium": {
+        "n": 153,
+        "domains": {
+          "news": 3,
+          "social": 18,
+          "speech": 132
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 17.329282554426904,
+            "after": 17.761913504898526,
+            "delta": 0.4326309504716228,
+            "delta95CI": [
+              -1.9947108046153554,
+              2.8846762528868686
+            ]
+          },
+          "chrfpp": {
+            "before": 40.41964639023854,
+            "after": 40.58815962531337,
+            "delta": 0.16851323507482618,
+            "delta95CI": [
+              -1.1911330406076681,
+              1.562133927405964
+            ]
+          }
+        }
+      },
+      "full": {
+        "n": 198,
+        "domains": {
+          "news": 14,
+          "social": 44,
+          "software": 7,
+          "speech": 133
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 19.757162284647453,
+            "after": 21.197446634992215,
+            "delta": 1.4402843503447613,
+            "delta95CI": [
+              -1.051203624285148,
+              4.417728078279344
+            ]
+          },
+          "chrfpp": {
+            "before": 39.718915382450255,
+            "after": 39.90927258630817,
+            "delta": 0.19035720385791421,
+            "delta95CI": [
+              -1.2125675508558842,
+              1.9026281969269219
+            ]
+          }
+        }
+      },
+      "all_units_short": {
+        "n": 55,
+        "domains": {
+          "speech": 55
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 21.461884621015923,
+            "after": 20.96171978158116,
+            "delta": -0.5001648394347633,
+            "delta95CI": [
+              -1.4345226904419843,
+              0.4047138155507018
+            ]
+          },
+          "chrfpp": {
+            "before": 43.663353636228614,
+            "after": 43.240670626974364,
+            "delta": -0.42268300925424995,
+            "delta95CI": [
+              -1.083338469878322,
+              0.24563784677204842
+            ]
+          }
+        }
+      },
+      "news": {
+        "n": 14,
+        "domains": {
+          "news": 14
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 19.12873247016357,
+            "after": 18.873628573817214,
+            "delta": -0.25510389634635544,
+            "delta95CI": [
+              -1.5008704217110835,
+              1.6001511844316725
+            ]
+          },
+          "chrfpp": {
+            "before": 41.77819185305422,
+            "after": 41.15680340991779,
+            "delta": -0.6213884431364249,
+            "delta95CI": [
+              -2.353761242680484,
+              1.343456884385489
+            ]
+          }
+        }
+      },
+      "social": {
+        "n": 44,
+        "domains": {
+          "social": 44
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 17.21667095007361,
+            "after": 17.155261172230894,
+            "delta": -0.06140977784271584,
+            "delta95CI": [
+              -3.0267598200636243,
+              2.7129129189083208
+            ]
+          },
+          "chrfpp": {
+            "before": 38.48644895228668,
+            "after": 38.884279898178754,
+            "delta": 0.3978309458920748,
+            "delta95CI": [
+              -1.3635385442871173,
+              2.110638584633213
+            ]
+          }
+        }
+      },
+      "software": {
+        "n": 7,
+        "domains": {
+          "software": 7
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 25.77751309799614,
+            "after": 30.323016654285976,
+            "delta": 4.545503556289834,
+            "delta95CI": [
+              -7.063126973390931,
+              27.208581867956443
+            ]
+          },
+          "chrfpp": {
+            "before": 32.82341840199642,
+            "after": 35.19867036469616,
+            "delta": 2.3752519626997426,
+            "delta95CI": [
+              -8.09504619406951,
+              16.609666253472145
+            ]
+          }
+        }
+      },
+      "speech": {
+        "n": 133,
+        "domains": {
+          "speech": 133
+        },
+        "before_model": "R0",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 18.98072604506742,
+            "after": 18.47665931126403,
+            "delta": -0.5040667338033913,
+            "delta95CI": [
+              -1.0365112023603698,
+              -0.004027524908353684
+            ]
+          },
+          "chrfpp": {
+            "before": 42.54462434956653,
+            "after": 42.06765450494181,
+            "delta": -0.47696984462472614,
+            "delta95CI": [
+              -0.8823561131499001,
+              -0.0619868116502171
+            ]
+          }
+        }
+      }
+    },
+    "selected_vs_KL60": {
+      "primary_short_medium": {
+        "n": 153,
+        "domains": {
+          "news": 3,
+          "social": 18,
+          "speech": 132
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 17.761913504898526,
+            "after": 17.761913504898526,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 40.58815962531337,
+            "after": 40.58815962531337,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "full": {
+        "n": 198,
+        "domains": {
+          "news": 14,
+          "social": 44,
+          "software": 7,
+          "speech": 133
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 21.197446634992215,
+            "after": 21.197446634992215,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 39.90927258630817,
+            "after": 39.90927258630817,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "all_units_short": {
+        "n": 55,
+        "domains": {
+          "speech": 55
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 20.96171978158116,
+            "after": 20.96171978158116,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 43.240670626974364,
+            "after": 43.240670626974364,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "news": {
+        "n": 14,
+        "domains": {
+          "news": 14
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 18.873628573817214,
+            "after": 18.873628573817214,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 41.15680340991779,
+            "after": 41.15680340991779,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "social": {
+        "n": 44,
+        "domains": {
+          "social": 44
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 17.155261172230894,
+            "after": 17.155261172230894,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 38.884279898178754,
+            "after": 38.884279898178754,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "software": {
+        "n": 7,
+        "domains": {
+          "software": 7
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 30.323016654285976,
+            "after": 30.323016654285976,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 35.19867036469616,
+            "after": 35.19867036469616,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "speech": {
+        "n": 133,
+        "domains": {
+          "speech": 133
+        },
+        "before_model": "KL60_anchor",
+        "after_model": "KL60_anchor",
+        "metrics": {
+          "bleu": {
+            "before": 18.47665931126403,
+            "after": 18.47665931126403,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          },
+          "chrfpp": {
+            "before": 42.06765450494181,
+            "after": 42.06765450494181,
+            "delta": 0.0,
+            "delta95CI": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "bindings": [
+    {
+      "model": "KL60_anchor",
+      "documents": 198,
+      "segments": 2551,
+      "truncated_segments": 16
+    }
+  ],
+  "signatures": {
+    "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "chrfpp": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+  }
+}

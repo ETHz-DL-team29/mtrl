@@ -1,0 +1,173 @@
+{
+  "UTC": "2026-11-30T04:15:33.192902+00:00",
+  "posthoc_diagnostic_only": true,
+  "no_new_neural_computation_or_training": true,
+  "no_model_reselection": true,
+  "scope": "The same55 predeclared all-units-short original WMT documents; all speech; do not generalize to every short sentence.",
+  "selected_candidate": "retention_step_096",
+  "all_units_short_documents": 55,
+  "all_units_short_source_segments": 649,
+  "scores_and_lengths": {
+    "candidate": {
+      "BLEU": 20.586552640412776,
+      "chrFpp": 43.65279124679656,
+      "brevity_penalty": 1.0,
+      "system_token_length": 3766,
+      "reference_token_length": 3538,
+      "system_reference_length_ratio": 1.0644431882419445,
+      "ngram_precisions": [
+        52.81465746149761,
+        26.62355160334142,
+        14.934354485776804,
+        8.553179672313247
+      ],
+      "matched_ngram_counts": [
+        1989,
+        988,
+        546,
+        308
+      ],
+      "total_ngram_counts": [
+        3766,
+        3711,
+        3656,
+        3601
+      ],
+      "segments": 649,
+      "generated_completion_tokens": 8234,
+      "truncated_segments": 0,
+      "severe_repetition_segments": 0,
+      "empty_segments": 0
+    },
+    "R0": {
+      "BLEU": 21.461884621015923,
+      "chrFpp": 43.663353636228614,
+      "brevity_penalty": 1.0,
+      "system_token_length": 3717,
+      "reference_token_length": 3538,
+      "system_reference_length_ratio": 1.0505935556811759,
+      "ngram_precisions": [
+        53.43018563357546,
+        27.307482250136538,
+        15.747158303299141,
+        9.234234234234235
+      ],
+      "matched_ngram_counts": [
+        1986,
+        1000,
+        568,
+        328
+      ],
+      "total_ngram_counts": [
+        3717,
+        3662,
+        3607,
+        3552
+      ],
+      "segments": 649,
+      "generated_completion_tokens": 8126,
+      "truncated_segments": 0,
+      "severe_repetition_segments": 0,
+      "empty_segments": 0
+    },
+    "P64": {
+      "BLEU": 21.281351582850444,
+      "chrFpp": 43.93421579345673,
+      "brevity_penalty": 1.0,
+      "system_token_length": 3760,
+      "reference_token_length": 3538,
+      "system_reference_length_ratio": 1.0627473148671567,
+      "ngram_precisions": [
+        53.03191489361702,
+        27.206477732793523,
+        15.534246575342467,
+        9.151599443671767
+      ],
+      "matched_ngram_counts": [
+        1994,
+        1008,
+        567,
+        329
+      ],
+      "total_ngram_counts": [
+        3760,
+        3705,
+        3650,
+        3595
+      ],
+      "segments": 649,
+      "generated_completion_tokens": 8223,
+      "truncated_segments": 0,
+      "severe_repetition_segments": 0,
+      "empty_segments": 0
+    }
+  },
+  "exact_BLEU_log_decomposition": {
+    "candidate_vs_R0": {
+      "log_BLEU_ratio": -0.041640475331383354,
+      "log_brevity_penalty_ratio": 0.0,
+      "quarter_weighted_log_precision_ratios": [
+        -0.0028967761677478054,
+        -0.006341129265102681,
+        -0.01324892366168702,
+        -0.019153646236845942
+      ],
+      "sum_of_terms": -0.04164047533138345,
+      "exact_accounting_verified": true,
+      "causal_training_attribution": false
+    },
+    "candidate_vs_P64": {
+      "log_BLEU_ratio": -0.03319309849517543,
+      "log_brevity_penalty_ratio": 0.0,
+      "quarter_weighted_log_precision_ratios": [
+        -0.0010262861252422373,
+        -0.005414718553464104,
+        -0.009845703495087638,
+        -0.0169063903213814
+      ],
+      "sum_of_terms": -0.033193098495175384,
+      "exact_accounting_verified": true,
+      "causal_training_attribution": false
+    }
+  },
+  "surface_changes": {
+    "candidate_vs_R0": {
+      "changed_segments": 189,
+      "case_or_punctuation_only": 1,
+      "other_lexical_inflection_or_order_changes": 188,
+      "semantic_correctness_not_judged": true
+    },
+    "candidate_vs_P64": {
+      "changed_segments": 97,
+      "case_or_punctuation_only": 1,
+      "other_lexical_inflection_or_order_changes": 96,
+      "semantic_correctness_not_judged": true
+    }
+  },
+  "primary_WMT_domain_documents": {
+    "news": 3,
+    "social": 18,
+    "speech": 132
+  },
+  "primary_WMT_domain_source_units": {
+    "news": 74,
+    "social": 355,
+    "speech": 1413
+  },
+  "source_files_SHA256": {
+    "candidate": {
+      "documents": "2328006c2fa63078c61bceaf4812e4270830da3f8ceb10d9dde940a906ca499d",
+      "segments": "4a0bc18d296fdb1ebd6f3a2d0dea4b37c56df98074d640e6fb2e953fdfffa8d0"
+    },
+    "R0": {
+      "documents": "00291b8097053a86b9cd8184f906b08961a541594f5e48b7a3cb69a4103e42c8",
+      "segments": "a89a028d7442614d4873298e08ce21fefddf988b5a42c0b74e879da2fc6cc2a7"
+    },
+    "P64": {
+      "documents": "b78accbf1210753e7aef2c461db5ba523b30941dac931a25e2d9d335682a3005",
+      "segments": "0a76ae64fda810c18e03f08eaaaa45041fcd7207e80cd255620584ac1157e9b4"
+    }
+  },
+  "BLEU_decomposition_is_score_mechanics_not_semantic_or_causal_proof": true,
+  "secondary_intervals_not_multiplicity_adjusted": true
+}

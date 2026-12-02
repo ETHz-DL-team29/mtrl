@@ -1,0 +1,3207 @@
+{
+  "UTC": "2026-11-30T14:38:26.887018+00:00",
+  "selected_recipe": "MetricX_only",
+  "selected_weights": {
+    "MetricX_quality": 1.0,
+    "chrF_fraction": 0.0,
+    "COMET_raw": 0.0
+  },
+  "cohorts": {
+    "calibration_natural_noncopy_strict": {
+      "pairs": 17,
+      "sources": 17,
+      "strata": {
+        "general_short": 9,
+        "general_medium": 5,
+        "technical_short": 1,
+        "technical_medium": 2
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 17,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.8156818649911483,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.11764705882352941,
+          "delta95CI": [
+            0.0,
+            0.29411764705882354
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 0.6470588235294118,
+          "pair_correct": 11,
+          "pair_incorrect": 6,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.4117647058823529,
+            0.8823529411764706
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.41300363485218694,
+            0.8269027960275627
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.23529411764705882,
+          "delta95CI": [
+            -0.47058823529411764,
+            -0.058823529411764705
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 0.8823529411764706,
+          "pair_correct": 15,
+          "pair_incorrect": 2,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7058823529411765,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6566364940511412,
+            0.9671202262362074
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 0.9411764705882353,
+          "pair_correct": 16,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8235294117647058,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7301796936242461,
+            0.9895395990150025
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.058823529411764705,
+          "delta95CI": [
+            0.0,
+            0.17647058823529413
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 0.9411764705882353,
+          "pair_correct": 16,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8235294117647058,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7301796936242461,
+            0.9895395990150025
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.058823529411764705,
+          "delta95CI": [
+            0.0,
+            0.17647058823529413
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.8235294117647058,
+          "pair_correct": 14,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.6470588235294118,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.058823529411764705,
+          "delta95CI": [
+            -0.17647058823529413,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 0.8235294117647058,
+          "pair_correct": 14,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.6470588235294118,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.058823529411764705,
+          "delta95CI": [
+            -0.17647058823529413,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 0.7647058823529411,
+          "pair_correct": 13,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.5294117647058824,
+            0.9411764705882353
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5273820188043501,
+            0.9044495567791988
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.11764705882352941,
+          "delta95CI": [
+            -0.29411764705882354,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.8823529411764706,
+          "pair_correct": 15,
+          "pair_incorrect": 2,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7058823529411765,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6566364940511412,
+            0.9671202262362074
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            -0.17647058823529413,
+            0.17647058823529413
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.8823529411764706,
+          "pair_correct": 15,
+          "pair_incorrect": 2,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7058823529411765,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6566364940511412,
+            0.9671202262362074
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            -0.17647058823529413,
+            0.17647058823529413
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.8235294117647058,
+          "pair_correct": 14,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.6470588235294118,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.058823529411764705,
+          "delta95CI": [
+            -0.17647058823529413,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 17,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.8156818649911483,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.11764705882352941,
+          "delta95CI": [
+            0.0,
+            0.29411764705882354
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 17,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.8156818649911483,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.11764705882352941,
+          "delta95CI": [
+            0.0,
+            0.29411764705882354
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.8235294117647058,
+          "pair_correct": 14,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.6470588235294118,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5897054143116588,
+            0.9380887336237901
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.058823529411764705,
+          "delta95CI": [
+            -0.17647058823529413,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 17,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.8156818649911483,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.11764705882352941,
+          "delta95CI": [
+            0.0,
+            0.29411764705882354
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 14,
+        "total_pairs": 17,
+        "coverage": 0.8235294117647058,
+        "retained_sources": 14,
+        "correct_retained": 14,
+        "incorrect_retained": 0,
+        "retained_pair_accuracy": 1.0,
+        "baseline_source_accuracy_on_same_retained_subset": 1.0,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "validation_natural_noncopy_strict": {
+      "pairs": 13,
+      "sources": 13,
+      "strata": {
+        "general_short": 6,
+        "general_medium": 3,
+        "technical_short": 2,
+        "technical_medium": 2
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.9230769230769231,
+          "pair_correct": 12,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7692307692307693,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6668604907890041,
+            0.9862895787574435
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.07692307692307693,
+          "delta95CI": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.9230769230769231,
+          "pair_correct": 12,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7692307692307693,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6668604907890041,
+            0.9862895787574435
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.07692307692307693,
+          "delta95CI": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.9230769230769231,
+          "pair_correct": 12,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7692307692307693,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6668604907890041,
+            0.9862895787574435
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.07692307692307693,
+          "delta95CI": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.9230769230769231,
+          "pair_correct": 12,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7692307692307693,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6668604907890041,
+            0.9862895787574435
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.07692307692307693,
+          "delta95CI": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.9230769230769231,
+          "pair_correct": 12,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.7692307692307693,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6668604907890041,
+            0.9862895787574435
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.07692307692307693,
+          "delta95CI": [
+            -0.23076923076923078,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 13,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 12,
+        "total_pairs": 13,
+        "coverage": 0.9230769230769231,
+        "retained_sources": 12,
+        "correct_retained": 12,
+        "incorrect_retained": 0,
+        "retained_pair_accuracy": 1.0,
+        "baseline_source_accuracy_on_same_retained_subset": 1.0,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "validation_all_natural_strict": {
+      "pairs": 15,
+      "sources": 15,
+      "strata": {
+        "general_short": 8,
+        "general_medium": 3,
+        "technical_short": 2,
+        "technical_medium": 2
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.9333333333333333,
+          "pair_correct": 14,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7018347012621998,
+            0.9881331045067315
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.06666666666666667,
+          "delta95CI": [
+            -0.2,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.9333333333333333,
+          "pair_correct": 14,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7018347012621998,
+            0.9881331045067315
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.06666666666666667,
+          "delta95CI": [
+            -0.2,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.9333333333333333,
+          "pair_correct": 14,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7018347012621998,
+            0.9881331045067315
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.06666666666666667,
+          "delta95CI": [
+            -0.2,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.9333333333333333,
+          "pair_correct": 14,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7018347012621998,
+            0.9881331045067315
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.06666666666666667,
+          "delta95CI": [
+            -0.2,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.9333333333333333,
+          "pair_correct": 14,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.8,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7018347012621998,
+            0.9881331045067315
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.06666666666666667,
+          "delta95CI": [
+            -0.2,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 15,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.7961166989641515,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 14,
+        "total_pairs": 15,
+        "coverage": 0.9333333333333333,
+        "retained_sources": 14,
+        "correct_retained": 14,
+        "incorrect_retained": 0,
+        "retained_pair_accuracy": 1.0,
+        "baseline_source_accuracy_on_same_retained_subset": 1.0,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "validation_relative_only": {
+      "pairs": 2,
+      "sources": 2,
+      "strata": {
+        "technical_medium": 2
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 2,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.34238022750665303,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.5,
+          "delta95CI": [
+            0.0,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 1,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.09453120573423074,
+            0.9054687942657693
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 2,
+        "total_pairs": 2,
+        "coverage": 1.0,
+        "retained_sources": 2,
+        "correct_retained": 1,
+        "incorrect_retained": 1,
+        "retained_pair_accuracy": 0.5,
+        "baseline_source_accuracy_on_same_retained_subset": 0.5,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "validation_reference_edit_controls": {
+      "pairs": 21,
+      "sources": 18,
+      "strata": {
+        "general_short": 4,
+        "general_medium": 9,
+        "technical_short": 1,
+        "technical_medium": 7
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 21,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 20,
+        "total_pairs": 21,
+        "coverage": 0.9523809523809523,
+        "retained_sources": 18,
+        "correct_retained": 20,
+        "incorrect_retained": 0,
+        "retained_pair_accuracy": 1.0,
+        "baseline_source_accuracy_on_same_retained_subset": 1.0,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "validation_actual_hypothesis_edit_controls": {
+      "pairs": 6,
+      "sources": 5,
+      "strata": {
+        "general_short": 3,
+        "technical_short": 2,
+        "technical_medium": 1
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 6,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": null,
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 2
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 4,
+        "total_pairs": 6,
+        "coverage": 0.6666666666666666,
+        "retained_sources": 3,
+        "correct_retained": 4,
+        "incorrect_retained": 0,
+        "retained_pair_accuracy": 1.0,
+        "baseline_source_accuracy_on_same_retained_subset": 1.0,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "legacy_four_known_errors": {
+      "pairs": 4,
+      "sources": 4,
+      "strata": {
+        "legacy_technical": 4
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 1,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.04558726080970055,
+            0.6993581574175981
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.75
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 0.0,
+          "pair_correct": 0,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.0,
+            0.4898908364545973
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 0.0,
+          "pair_correct": 0,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.0,
+            0.4898908364545973
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 1,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.04558726080970055,
+            0.6993581574175981
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.75
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 1,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.04558726080970055,
+            0.6993581574175981
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.75
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 1,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.04558726080970055,
+            0.6993581574175981
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.75
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 1,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.04558726080970055,
+            0.6993581574175981
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.75
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 3,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30064184258240184,
+            0.9544127391902995
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.75,
+          "delta95CI": [
+            0.25,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 1,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.04558726080970055,
+            0.6993581574175981
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.75
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 2,
+        "total_pairs": 4,
+        "coverage": 0.5,
+        "retained_sources": 2,
+        "correct_retained": 1,
+        "incorrect_retained": 1,
+        "retained_pair_accuracy": 0.5,
+        "baseline_source_accuracy_on_same_retained_subset": 0.0,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "cross_surface_calibration": {
+      "pairs": 7,
+      "sources": 7,
+      "strata": {
+        "technical_short": 2,
+        "technical_medium": 1,
+        "general_short": 3,
+        "general_medium": 1
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 7,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6456695649333126,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.7142857142857143,
+          "delta95CI": [
+            0.2857142857142857,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 0.0,
+          "pair_correct": 0,
+          "pair_incorrect": 7,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            5.551115123125783e-17,
+            0.35433043506668743
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": -0.2857142857142857,
+          "delta95CI": [
+            -0.7142857142857143,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 0.2857142857142857,
+          "pair_correct": 2,
+          "pair_incorrect": 5,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.7142857142857143
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.08221892400405678,
+            0.6410655481673808
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 0.5714285714285714,
+          "pair_correct": 4,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.2504583645276572,
+            0.8417801447485302
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.2857142857142857,
+          "delta95CI": [
+            0.0,
+            0.5714285714285714
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 0.2857142857142857,
+          "pair_correct": 2,
+          "pair_incorrect": 5,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.7142857142857143
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.08221892400405678,
+            0.6410655481673808
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.42857142857142855,
+          "pair_correct": 3,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.15821985525146975,
+            0.7495416354723428
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.14285714285714285,
+          "delta95CI": [
+            0.0,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 0.42857142857142855,
+          "pair_correct": 3,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.15821985525146975,
+            0.7495416354723428
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.14285714285714285,
+          "delta95CI": [
+            0.0,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 0.2857142857142857,
+          "pair_correct": 2,
+          "pair_incorrect": 5,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.5714285714285714
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.08221892400405678,
+            0.6410655481673808
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            -0.42857142857142855,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.42857142857142855,
+          "pair_correct": 3,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.15821985525146975,
+            0.7495416354723428
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.14285714285714285,
+          "delta95CI": [
+            0.0,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.42857142857142855,
+          "pair_correct": 3,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.15821985525146975,
+            0.7495416354723428
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.14285714285714285,
+          "delta95CI": [
+            0.0,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.42857142857142855,
+          "pair_correct": 3,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.15821985525146975,
+            0.7495416354723428
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.14285714285714285,
+          "delta95CI": [
+            0.0,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 7,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6456695649333126,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.7142857142857143,
+          "delta95CI": [
+            0.2857142857142857,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 7,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6456695649333126,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.7142857142857143,
+          "delta95CI": [
+            0.2857142857142857,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.42857142857142855,
+          "pair_correct": 3,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.14285714285714285,
+            0.8571428571428571
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.15821985525146975,
+            0.7495416354723428
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.14285714285714285,
+          "delta95CI": [
+            0.0,
+            0.42857142857142855
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 1.0,
+          "pair_correct": 7,
+          "pair_incorrect": 0,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            1.0,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.6456695649333126,
+            1.0
+          ],
+          "empirical_bootstrap_degenerate": true,
+          "delta_vs_original_mix": 0.7142857142857143,
+          "delta95CI": [
+            0.2857142857142857,
+            1.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 2,
+        "total_pairs": 7,
+        "coverage": 0.2857142857142857,
+        "retained_sources": 2,
+        "correct_retained": 2,
+        "incorrect_retained": 0,
+        "retained_pair_accuracy": 1.0,
+        "baseline_source_accuracy_on_same_retained_subset": 0.5,
+        "not_a_full_coverage_gain": true
+      }
+    },
+    "cross_surface_validation": {
+      "pairs": 8,
+      "sources": 8,
+      "strata": {
+        "technical_medium": 1,
+        "technical_short": 4,
+        "general_short": 3
+      },
+      "methods": {
+        "MetricX_only": {
+          "source_balanced_accuracy": 0.875,
+          "pair_correct": 7,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.625,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.625
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "chrF_only": {
+          "source_balanced_accuracy": 0.25,
+          "pair_correct": 2,
+          "pair_incorrect": 6,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.0,
+            0.625
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.071479212752109,
+            0.5907245696898311
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.375,
+          "delta95CI": [
+            -0.75,
+            -0.125
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "original_MetricX50_chrF50": {
+          "source_balanced_accuracy": 0.625,
+          "pair_correct": 5,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            0.875
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            0.0,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX90_chrF10": {
+          "source_balanced_accuracy": 0.875,
+          "pair_correct": 7,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.625,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.625
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX75_chrF25": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 6,
+          "pair_incorrect": 2,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.375,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.40927543031016883,
+            0.9285207872478909
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.125,
+          "delta95CI": [
+            0.0,
+            0.375
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_only": {
+          "source_balanced_accuracy": 0.375,
+          "pair_correct": 3,
+          "pair_incorrect": 5,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.125,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.25,
+          "delta95CI": [
+            -0.625,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_chrF10": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 4,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.125,
+            0.875
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.125,
+          "delta95CI": [
+            -0.375,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_chrF25": {
+          "source_balanced_accuracy": 0.5,
+          "pair_correct": 4,
+          "pair_incorrect": 4,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.125,
+            0.875
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.21521606221387757,
+            0.7847839377861224
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.125,
+          "delta95CI": [
+            -0.375,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET50_MetricX50": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 6,
+          "pair_incorrect": 2,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.49687500000000284,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.40927543031016883,
+            0.9285207872478909
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.125,
+          "delta95CI": [
+            -0.25,
+            0.5
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET75_MetricX25": {
+          "source_balanced_accuracy": 0.75,
+          "pair_correct": 6,
+          "pair_incorrect": 2,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.49687500000000284,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.40927543031016883,
+            0.9285207872478909
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.125,
+          "delta95CI": [
+            -0.25,
+            0.5
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET90_MetricX10": {
+          "source_balanced_accuracy": 0.625,
+          "pair_correct": 5,
+          "pair_incorrect": 3,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.25,
+            0.875
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.30574239460262737,
+            0.8631557141764026
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.0,
+          "delta95CI": [
+            -0.375,
+            0.375
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar": {
+          "source_balanced_accuracy": 0.875,
+          "pair_correct": 7,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.625,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.625
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "selected_scalar_guard": {
+          "source_balanced_accuracy": 0.875,
+          "pair_correct": 7,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.625,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.625
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "COMET_guard": {
+          "source_balanced_accuracy": 0.375,
+          "pair_correct": 3,
+          "pair_incorrect": 5,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.125,
+            0.75
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.13684428582359742,
+            0.6942576053973727
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": -0.25,
+          "delta95CI": [
+            -0.625,
+            0.0
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        },
+        "MetricX_guard": {
+          "source_balanced_accuracy": 0.875,
+          "pair_correct": 7,
+          "pair_incorrect": 1,
+          "pair_tied": 0,
+          "accuracy95CI": [
+            0.625,
+            1.0
+          ],
+          "binomial_Wilson95CI_if_one_pair_per_source": [
+            0.5291118177871464,
+            0.9775825085499433
+          ],
+          "empirical_bootstrap_degenerate": false,
+          "delta_vs_original_mix": 0.25,
+          "delta95CI": [
+            0.0,
+            0.625
+          ],
+          "guard_flags_on_better_pair_entries": 0,
+          "guard_flags_on_worse_pair_entries": 0
+        }
+      },
+      "agreement_abstention": {
+        "retained_pairs": 4,
+        "total_pairs": 8,
+        "coverage": 0.5,
+        "retained_sources": 4,
+        "correct_retained": 3,
+        "incorrect_retained": 1,
+        "retained_pair_accuracy": 0.75,
+        "baseline_source_accuracy_on_same_retained_subset": 0.75,
+        "not_a_full_coverage_gain": true
+      }
+    }
+  },
+  "inputs": {
+    "items": 1902,
+    "main_items": 1889,
+    "main_pairs": 246,
+    "cross_surface_pairs": 15
+  },
+  "model_pins": {
+    "metricx": "51e875ba5c525c81627cfd135ee10f43c87dce00",
+    "tokenizer": "63fc6450d80515b48e026b69ef2fbbd426433e84",
+    "comet": "2760a223ac957f30acfb18c8aa649b01cf1d75f2",
+    "xlmr": "c23d21b0620b635a76227c604d44e43a9f0ee389",
+    "metricx_official_commit": "fc4978eb064670f7cc33e93ea4f52d38396b8ae6"
+  },
+  "sacrebleu_version": "2.6.0",
+  "chrF_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "analysis_registration_SHA256": "1d4b2bb03697eaf1e83b0404addd8a90399fb19c817c7659fe8da0b03faf2272",
+  "labels_locked_SHA256": "d2549ca1610852f9bbdbc06ed88202dc82275e790ffcf8544a6f88037cecb562",
+  "primary_input_hashes_verified": true,
+  "repeated_score_checks": [
+    {
+      "id": "a4d3905e691f5c912a5f3ba09c9c67b77a6dc54db65c956c04514281bc8a0151",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 1.1920928955078125e-07
+    },
+    {
+      "id": "07a20af57f06668946cf361c44cb307dafa73670598f002740c017a5f70ab3b7",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "ee05465d24d8d54a54860ffcac5a76327ee7f9420d1acdabfb2348ce0ac198c5",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 2.384185791015625e-07
+    },
+    {
+      "id": "02226d559200069311aabab785d323474f7058b76563587b096dcb2e56f5ceab",
+      "metricx_error_difference": 1.7881393432617188e-07,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "a462ea27bd627749c0cb9866d638be42200cc26497d02f7aa1030f967beca860",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "b52b9911bcd7950a7db9b5bab9520c2226aa0a2dde735d2af8e3c72e92fbef9f",
+      "metricx_error_difference": 2.9802322387695312e-08,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "fc37c7ca989b2b97a071fbc810a086bd525bb06289079dbb2292d6a5f2dcbe50",
+      "metricx_error_difference": 5.960464477539063e-08,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "d4bd4e8a5e37c3d0f908904749b6053bd8e7af20ea6dc9610db8d6fab0c8a4c7",
+      "metricx_error_difference": 2.980232238769531e-07,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "c3d151271adf89fb00595555e7d566a6ed0a9a9846a1ead0bc85ef0a62b820cd",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "ce0c24c2e86534e4ce446d5ccd0c0096d0a90674fedf18f996d713401dfa9590",
+      "metricx_error_difference": 1.043081283569336e-06,
+      "comet_difference": 1.1920928955078125e-07
+    },
+    {
+      "id": "3373342b20543cffdbb7fd1bc87cd671697f4489c85c4c716bf8e9229b457646",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "01580c52570e0acc652bc7ffcef86043d2baa50c833c8d25885ce8838d8c70c5",
+      "metricx_error_difference": 1.1920928955078125e-07,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "328010f2a4d4f12ac075b8c353e3f4ce0d9873a310973ce09544911d732d8c9d",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "822fbe04109b2d5008b95919dc6e72fa500f8f4815b76848b0714df06c10569d",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 0.0
+    },
+    {
+      "id": "7b37523eff838fc08cd360b1b9bf9b3a88313e7d00540a1a18661cd66afd085b",
+      "metricx_error_difference": 0.0,
+      "comet_difference": 4.76837158203125e-07
+    },
+    {
+      "id": "c67c0600c8b2e3247cfb2fb6c0e3326bfe3b03f8cfce26b5d8b7780fdb19035c",
+      "metricx_error_difference": 1.1920928955078125e-07,
+      "comet_difference": 1.1920928955078125e-07
+    },
+    {
+      "id": "f07cb1f82be744fd81e01a41a16351a2ced6d11b3c6b73db3b4a63cc05e51a91",
+      "metricx_error_difference": 1.2516975402832031e-06,
+      "comet_difference": 1.7881393432617188e-07
+    }
+  ],
+  "primary_is_locked_source_validation": true,
+  "no_validation_refit": true,
+  "no_actor_or_DAPO_training": true,
+  "absolute_uncertainty_amendment": "After observing all-success binary samples, add Wilson intervals without changing any method, label or outcome. Empirical bootstrap1-to1 at13/13 is not a population certainty statement; paired all-zero differences do not prove equivalence.",
+  "limits": [
+    "Assistant reference-assisted approximate labels, not native-human/clinical gold.",
+    "Only13 natural noncopy validation sources; source-bootstrap uncertainty does not include annotation errors or TED talk correlation.",
+    "Synthetic controls and lexical-conflict challenges are separate from natural candidate ranking.",
+    "Cross-surface challenge reuses source splits and is not additional independent data.",
+    "No policy translation quality or WMT improvement follows from offline reward ranking.",
+    "Intervals for many descriptive alternatives are not multiplicity-adjusted."
+  ]
+}

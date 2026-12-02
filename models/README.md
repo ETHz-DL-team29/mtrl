@@ -2,11 +2,11 @@
 
 # Models and research handoff
 
-Three core adapters are public on HF; Code and reports are maintained on the huaq branch.**
+Eight adapters are public on Hugging Face. The current DAPO comparator is P96.
 
 [Public links and downloads](HUGGING_FACE.md)
 
-Start here:
+For a fresh clone, follow the public download instructions above. For the November 24 recipient bundle:
 
 Extract the recipient ZIP, enter its `mtrl` directory, then list and verify adapters without neural dependencies or network access. Install a GPU-compatible PyTorch and the listed inference requirements. The first explicit generation downloads the pinned public base unless an appropriate local base is supplied. The ZIP contains LoRA deltas, not full base weights.
 
@@ -17,7 +17,12 @@ Extract the recipient ZIP, enter its `mtrl` directory, then list and verify adap
 | `qwen25-3b-sft-r0` | shared 3B baseline | SFT |
 | `qwen35-08b-sft-r0` | preserved 0.8B R0 | SFT |
 | `qwen35-08b-sft-technical` | technical candidate | SFT |
-| `qwen25-3b-dapo-shortmid` | current dev-selected step120 | DAPO |
+| `qwen25-3b-dapo-p96` | recommended full-corpus comparator | DAPO |
+| `qwen25-3b-dapo-p88` | direct P96 parent | DAPO |
+| `qwen25-3b-dapo-p64` | prior full-corpus comparator | DAPO |
+| `qwen25-3b-dapo-g64-step32` | large-group ancestor of P64 | DAPO |
+| `qwen25-3b-dapo-kl60` | historical KL control | DAPO |
+| `qwen25-3b-dapo-shortmid` | November 23 short/medium candidate | DAPO |
 | `qwen25-3b-dapo-reference` | previous comparison | DAPO |
 
 Historical SFT adapters with explicit inference folders are also preserved below. These are not every intermediate training snapshot and are not ranked by quality. Original files remain unchanged.

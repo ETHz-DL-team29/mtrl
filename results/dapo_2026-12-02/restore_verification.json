@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "step": 88,
+  "own_Adam_and_RNG_restored": true,
+  "optimizer_parameter_names_verified": true,
+  "parent_weights_SHA256": "b50e6ff4cd7cf73d463a9a5a15fc1dfbd7027f54f830018b9bae19fa72fa3c99",
+  "reference_SHA256": "7f7a4914c5f403e757fdb882c3576ac68f2b0fa6edc00e537087716b28ddb07e",
+  "original_optimizer_origin": "own_step64_Adam_and_RNG_continuation"
+}

@@ -1,0 +1,278 @@
+[
+  {
+    "tag": "retention_step_096",
+    "step": 96,
+    "G": 16,
+    "source_batch": 32,
+    "path": "/content/p88_night/run/checkpoints/retention_step_096",
+    "metrics": {
+      "step": 96,
+      "subsets": {
+        "overall": {
+          "n": 96,
+          "chrfpp": 41.96871020197046,
+          "bleu": 19.86973098065205,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general": {
+          "n": 62,
+          "chrfpp": 36.58760032478063,
+          "bleu": 14.069877710993573,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical": {
+          "n": 34,
+          "chrfpp": 51.3803101191076,
+          "bleu": 30.111223252534383,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_short": {
+          "n": 29,
+          "chrfpp": 36.88742580705625,
+          "bleu": 16.110358794012484,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_medium": {
+          "n": 33,
+          "chrfpp": 36.46468840234889,
+          "bleu": 13.299662540174708,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_short": {
+          "n": 22,
+          "chrfpp": 45.5119322312361,
+          "bleu": 28.230731634953568,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_medium": {
+          "n": 12,
+          "chrfpp": 55.824212741178656,
+          "bleu": 31.49114957374774,
+          "truncated": 0,
+          "severe_repetition": 0
+        }
+      },
+      "guards": {
+        "dialogue_bleu": 16.250295232496036,
+        "technical_chrf": 52.71360069878275
+      }
+    },
+    "order": 0,
+    "promising": true,
+    "retention_failures": []
+  },
+  {
+    "tag": "retention_step_104",
+    "step": 104,
+    "G": 16,
+    "source_batch": 32,
+    "path": "/content/p88_night/run/checkpoints/retention_step_104",
+    "metrics": {
+      "step": 104,
+      "subsets": {
+        "overall": {
+          "n": 96,
+          "chrfpp": 42.03006180417474,
+          "bleu": 19.740217640021207,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general": {
+          "n": 62,
+          "chrfpp": 36.53411988671325,
+          "bleu": 14.033317940915639,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical": {
+          "n": 34,
+          "chrfpp": 51.618619027733715,
+          "bleu": 29.855166126262507,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_short": {
+          "n": 29,
+          "chrfpp": 36.88722552263206,
+          "bleu": 16.097892323180552,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_medium": {
+          "n": 33,
+          "chrfpp": 36.3908948640621,
+          "bleu": 13.245369417200378,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_short": {
+          "n": 22,
+          "chrfpp": 46.33302465436371,
+          "bleu": 28.43089923250271,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_medium": {
+          "n": 12,
+          "chrfpp": 55.62935393071437,
+          "bleu": 30.90846238553458,
+          "truncated": 0,
+          "severe_repetition": 0
+        }
+      },
+      "guards": {
+        "dialogue_bleu": 16.071308775855584,
+        "technical_chrf": 52.969878144303884
+      }
+    },
+    "order": 1,
+    "promising": false,
+    "retention_failures": []
+  },
+  {
+    "tag": "retention_step_112",
+    "step": 112,
+    "G": 16,
+    "source_batch": 32,
+    "path": "/content/p88_night/run/checkpoints/retention_step_112",
+    "metrics": {
+      "step": 112,
+      "subsets": {
+        "overall": {
+          "n": 96,
+          "chrfpp": 41.70749446024953,
+          "bleu": 19.630609142370364,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general": {
+          "n": 62,
+          "chrfpp": 36.903331105085854,
+          "bleu": 14.222498631890204,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical": {
+          "n": 34,
+          "chrfpp": 50.11304325639306,
+          "bleu": 29.183267007114573,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_short": {
+          "n": 29,
+          "chrfpp": 37.33310276511076,
+          "bleu": 16.73548353028699,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_medium": {
+          "n": 33,
+          "chrfpp": 36.73174668940606,
+          "bleu": 13.272335417181157,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_short": {
+          "n": 22,
+          "chrfpp": 46.1809046610989,
+          "bleu": 28.38805799018233,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_medium": {
+          "n": 12,
+          "chrfpp": 53.09724319806921,
+          "bleu": 29.83432656180614,
+          "truncated": 0,
+          "severe_repetition": 0
+        }
+      },
+      "guards": {
+        "dialogue_bleu": 15.948827350211369,
+        "technical_chrf": 51.359779262751836
+      }
+    },
+    "order": 2,
+    "promising": false,
+    "retention_failures": [
+      "technical_chrf"
+    ]
+  },
+  {
+    "tag": "retention_step_120",
+    "step": 120,
+    "G": 16,
+    "source_batch": 32,
+    "path": "/content/p88_night/run/checkpoints/retention_step_120",
+    "metrics": {
+      "step": 120,
+      "subsets": {
+        "overall": {
+          "n": 96,
+          "chrfpp": 41.57507506465462,
+          "bleu": 19.47689896279325,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general": {
+          "n": 62,
+          "chrfpp": 37.07422060852675,
+          "bleu": 14.492959079516481,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical": {
+          "n": 34,
+          "chrfpp": 49.41961740013972,
+          "bleu": 28.29479201571857,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_short": {
+          "n": 29,
+          "chrfpp": 37.34317254663536,
+          "bleu": 16.748211883724505,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "general_medium": {
+          "n": 33,
+          "chrfpp": 36.9632097176568,
+          "bleu": 13.64545497609631,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_short": {
+          "n": 22,
+          "chrfpp": 45.426224943951475,
+          "bleu": 28.162623221738713,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "technical_medium": {
+          "n": 12,
+          "chrfpp": 52.449393790623624,
+          "bleu": 28.49499491600656,
+          "truncated": 0,
+          "severe_repetition": 0
+        }
+      },
+      "guards": {
+        "dialogue_bleu": 15.994879175411072,
+        "technical_chrf": 50.82931272001655
+      }
+    },
+    "order": 3,
+    "promising": false,
+    "retention_failures": [
+      "technical_chrf"
+    ]
+  }
+]

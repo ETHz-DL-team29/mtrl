@@ -1,41 +1,32 @@
-# Latest experiment results
+# Latest results · December 2, 2026
 
-**2026-11-23–24 · P25 short/medium DAPO · Latest completed run**
+**P96 is the recommended DAPO checkpoint for efficiency comparisons with the original 3B SFT R0.** English to Icelandic, WMT26, 198 original documents reconstructed from 2,551 independently decoded segments. All four models use the same references and corpus scoring.
 
-Original R0 is the P18 Qwen2.5-3B-Instruct SFT adapter. The latest arm starts from it, completes240updates and selects step120 using dev only. Original R0 is preserved and no new SFT was performed.
+| Checkpoint | BLEU | chrF++ |
+|---|---:|---:|
+| SFT R0 | 19.757 | 39.719 |
+| P64 | 22.003 | 41.223 |
+| P88 | 21.606 | 40.831 |
+| **P96** | **22.319** | **41.727** |
 
-## Primary WMT26 comparison
+| P96 compared with | BLEU difference [95% CI] | chrF++ difference [95% CI] |
+|---|---|---|
+| R0 | +2.562 [+0.411, +5.523] | +2.008 [+0.722, +3.458] |
+| P64 | +0.317 [-0.439, +1.549] | +0.504 [-0.297, +1.394] |
+| P88 | +0.713 [-0.022, +1.702] | +0.896 [+0.044, +1.863] |
 
-198 official English-to-Icelandic documents, translated as source units and then reassembled. Official refA is unchanged; all models use the same FP32/greedy protocol. These are automatic scores, not the official competition's human ranking.
+Intervals use 2,000 paired document bootstrap resamples stratified by domain. The WMT benchmark was used in historical reporting. P96 was selected on development before its WMT evaluation. Speech BLEU remained 2.07 points below R0. P96's overall lead over P64 remains uncertain.
 
-|Model|Registry ID|chrF++|BLEU|
-|---|---|---:|---:|
-|Original SFT R0|`qwen25-3b-sft-r0`|39.72|19.76|
-|Previous DAPO-120|`qwen25-3b-dapo-reference`|39.91|20.87|
-|**Latest specialized DAPO-120**|**`qwen25-3b-dapo-shortmid`**|**40.83**|**21.70**|
+## Selection and independent evaluation
 
-**Versus SFT R0: chrF++ +1.12, paired 95% CI [-0.06, +2.56]; BLEU +1.94, CI [-0.07, +5.22]. Both intervals include zero, so the predeclared primary gain rule is not met. This is a promising candidate, not a proven universally stronger translation model.**
+Development BLEU / chrF++ on the same 96 examples: P88 19.824 / 41.720; P96 19.870 / 41.969; P104 19.740 / 42.030; P112 19.631 / 41.707; P120 19.477 / 41.575. The predeclared extension gate closed at step 120. On 41 web examples from 24 groups, P88 scored 11.193 / 35.377 and P96 scored 11.268 / 35.264. Both paired web intervals included zero.
 
-## Length subsets and fidelity
+## Efficiency handoff
 
-- 153 complete documents whose source units are all at most 40 words: chrF++40.42→41.88 and BLEU17.33→20.33, with positive paired intervals. This is an exploratory, speech-heavy secondary analysis without multiplicity correction; it does not replace the 198-document primary result.
-- 55 complete documents whose units are all at most 12 words: no reliable improvement. Improved pure-short translation is not established.
-- The same assistant audited 24 presampled source units under blinding: 19 substantive items changed from P4 to P5; five formatting/counter items are reported separately. This is neither native-expert certification nor a population correctness estimate.
+The whole overnight sweep from P88 through P120 generated 261,546 tokens and made 32 updates in 16 batches. Sampling/scoring took 101.9 minutes, updates took 123.7 minutes, and peak optimizer allocation was 17.01 GiB. Those are sweep costs. A comparison starting from P88 measures only the final eight updates to P96. A claim about the entire R0-to-P96 gap must account for the earlier G64 and G16 stages. Short general and technical groups showed about 49% repeated completion-prefix edges, a reuse opportunity requiring an actual timed implementation.
 
-The153-document short/medium secondary subset is positive but exploratory; the55all-short documents show no reliable gain. A small same-assistant audit gives limited semantic evidence and is not native-expert certification. All difficult cases remain in the primary benchmark.
-
-## Open the evidence
-
-- [Full English HTML report](results/local_translation_release_2026-11-24/project_snapshot/reports/wmt26_shortmid_night_2026-11-23/WMT26_AND_SHORTMID_DAPO_RESULTS_2026-11-23.html)
-- [Full Markdown report](results/local_translation_release_2026-11-24/project_snapshot/reports/wmt26_shortmid_night_2026-11-23/WMT26_AND_SHORTMID_DAPO_RESULTS_2026-11-23.md)
-- [Conclusions, resources and next steps](results/local_translation_release_2026-11-24/project_snapshot/reports/wmt26_shortmid_night_2026-11-23/CONCLUSIONS_AND_NEXT_STEP_2026-11-24.html)
-- [Complete case-by-case audit](results/local_translation_release_2026-11-24/project_snapshot/reports/wmt26_shortmid_night_2026-11-23/WMT26_SEMANTIC_CASEBOOK_2026-11-24.html)
-- [Execution and reproducibility](results/local_translation_release_2026-11-24/project_snapshot/reports/wmt26_shortmid_night_2026-11-23/EXECUTION_REPRODUCIBILITY_2026-11-24.html)
-- [Results figure](results/local_translation_release_2026-11-24/project_snapshot/reports/wmt26_shortmid_night_2026-11-23/results_overview.png)
-- [Machine-readable primary metrics](results/local_translation_release_2026-11-24/project_snapshot/runs/wmt26_shortmid_night_2026-11-23/wmt_shortmid/paired_metrics.json)
-- [All SFT and historical results](results/local_translation_release_2026-11-24/README.md)
-- [Use the models](models/README.md)
-
-The proposed next step is an independent-seed replication of this fixed recipe, followed by selective-token or prefix-reuse efficiency comparisons. Replication has not started. Baseline comparisons must continue to share the same original SFT R0.
-
-Public model downloads: [Hugging Face guide](models/HUGGING_FACE.md). Repository publication is managed by the owner.
+- [Download the adapters](models/HUGGING_FACE.md)
+- [Reproduce the scores and inspect the code](experiments/dapo_2026-12-02/README.md)
+- [Earlier experiments and external-system comparison](results/dapo_2026-12-02/historical/README.md)
+- [Paired overall and domain scores](results/dapo_2026-12-02/p96_paired.json) · [Development points](results/dapo_2026-12-02/development_points.json) · [Timing and prefix observations](results/dapo_2026-12-02/efficiency_observations.json)
+- [November 24 report](RESULTS_2026-11-24.md)

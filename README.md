@@ -1,22 +1,16 @@
 > English-only documentation and report edition: [scope and original-data recovery](results/local_translation_release_2026-11-24/ENGLISH_EDITION.md).
 
-> **Latest result — P25 · 2026-11-23–24**
->
-> | WMT26: 198 documents | chrF++ | BLEU |
-> | --- | ---: | ---: |
-> | Original 3B SFT R0 | 39.72 | 19.76 |
-> | Previous DAPO-120 | 39.91 | 20.87 |
-> | **Latest short/medium DAPO-120** | **40.83** | **21.70** |
->
-> Positive point estimates; both full-test 95% intervals include zero. The 153-document short/medium result is exploratory, and pure-short improvement is not established. Preserve original R0 and the latest candidate.
->
-> **[Latest results and evidence](LATEST_RESULTS.md)** · **[Model loading](models/README.md)** · **[Public Hugging Face downloads](models/HUGGING_FACE.md)**
+# December 2 translation checkpoint
+
+**P96** achieves **22.319 BLEU / 41.727 chrF++** on all 198 WMT26 English-to-Icelandic documents. The same 3B SFT R0 scores 19.757 / 39.719. Both paired intervals for the improvement over R0 exclude zero.
+
+[Full results](LATEST_RESULTS.md) · [Download and load P96](models/HUGGING_FACE.md) · [Recompute scores on CPU](experiments/dapo_2026-12-02/README.md) · [Earlier experiments](results/dapo_2026-12-02/historical/README.md)
 
 > **Checkpoint and experiment delivery — 2026-11-24**
 >
-> This branch adds 14 saved 0.8B/3B SFT/DAPO adapters, portable loading/download tools and archived experimental evidence. Large weights are Git-ignored: download the three public core adapters from HF or use the complete local bundle for historical versions.
+> The November 24 delivery included 14 saved 0.8B/3B SFT/DAPO adapters, portable loading/download tools and archived experimental evidence. Large weights are Git-ignored: use the current eight-entry [public download list](models/HUGGING_FACE.md) or the original local bundle for historical versions.
 >
-> Start with `python scripts/models.py list`. Download hosted adapters with `python scripts/download_models.py --model all-hosted`; the downloader verifies their hashes. `python scripts/models.py verify` checks all 14 adapters and therefore requires the complete local bundle.
+> Start with `python scripts/models.py list`. Download hosted adapters with `python scripts/download_models.py --model all-hosted`; the downloader verifies their hashes. `python scripts/models.py verify` checks every registered adapter. For a fresh clone, verify only the downloaded model with `--model ID`.
 >
 > The collaborator's original training/scoring implementation is preserved. Executed historical training scripts are archived under `results/local_translation_release_2026-11-24/project_snapshot/experiments/`; the existing `src/mtrl/train/` placeholders were not replaced.
 

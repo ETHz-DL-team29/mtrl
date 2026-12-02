@@ -1,0 +1,27 @@
+{
+  "UTC": "2026-11-30T14:38:26.681721+00:00",
+  "selected_recipe": "MetricX_only",
+  "weights": {
+    "MetricX_quality": 1.0,
+    "chrF_fraction": 0.0,
+    "COMET_raw": 0.0
+  },
+  "calibration_primary_sources": 17,
+  "all_calibration_accuracies": {
+    "MetricX_only": 1.0,
+    "chrF_only": 0.6470588235294118,
+    "original_MetricX50_chrF50": 0.8823529411764706,
+    "MetricX90_chrF10": 0.9411764705882353,
+    "MetricX75_chrF25": 0.9411764705882353,
+    "COMET_only": 0.8235294117647058,
+    "COMET90_chrF10": 0.8235294117647058,
+    "COMET75_chrF25": 0.7647058823529411,
+    "COMET50_MetricX50": 0.8823529411764706,
+    "COMET75_MetricX25": 0.8823529411764706,
+    "COMET90_MetricX10": 0.8235294117647058
+  },
+  "validation_not_used_for_selection": true,
+  "chrF_only_diagnostic_not_eligible": true,
+  "tie_breaking": "Maximize source-balanced calibration natural noncopy strict-pair correctness. Ties: fewer neural scorers, lower chrF weight, then declared recipe order. No validation refit.",
+  "method_source_SHA256": "b23f7c2244a5200c84f0a33dbff183a13e827feb253514ec6a85d37c65979e5e"
+}

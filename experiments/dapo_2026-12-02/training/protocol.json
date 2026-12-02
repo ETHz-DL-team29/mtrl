@@ -1,0 +1,65 @@
+{
+  "seed": 2026120119,
+  "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "parent_SHA256": "7f7a4914c5f403e757fdb882c3576ac68f2b0fa6edc00e537087716b28ddb07e",
+  "actor_start_SHA256": "b50e6ff4cd7cf73d463a9a5a15fc1dfbd7027f54f830018b9bae19fa72fa3c99",
+  "target_all_generated_tokens": 400000,
+  "fixed": {
+    "LR": 1e-06,
+    "KL_beta": 0.02,
+    "clip_low": 0.2,
+    "clip_high": 0.28,
+    "temperature": 0.7,
+    "top_p": 1,
+    "top_k": 0,
+    "max_completion_tokens": 512,
+    "actor_precision": "FP32",
+    "reward_precision": "BF16",
+    "TF32": false,
+    "reward": "0.5*(1-clamp(MetricX_error,0,25)/25)+0.5*sentence_chrFpp/100",
+    "soft_length_shaping": false
+  },
+  "stage": "P88_overnight_dec01",
+  "parent_cumulative_step": 88,
+  "reference": "P18 SFT R0",
+  "full_Adam_RNG": true,
+  "maximum_new_batches": 16,
+  "maximum_new_updates": 32,
+  "checkpoint_cumulative_steps": [
+    96,
+    104,
+    112,
+    120,
+    128,
+    136
+  ],
+  "source_quota_per_batch": {
+    "lecture": 4,
+    "film": 4,
+    "general_short": 10,
+    "general_medium": 4,
+    "technical_short": 5,
+    "technical_medium": 5
+  },
+  "queue_counts": {
+    "general_medium": 174,
+    "technical_medium": 123,
+    "general_short": 427,
+    "technical_short": 112,
+    "film": 905,
+    "lecture": 75
+  },
+  "selection": "Highest overall development BLEU strictly above P88, nondecreasing chrF++, dialogue BLEU and technical chrF++ within 0.5 of P88. Lock once. Stop after 3 nonqualifying points. Do not use WMT for choices.",
+  "preparation_and_backup_included": true,
+  "daytime_WMT": false,
+  "efficiency_observation_only": true,
+  "optional_extension_rule": "After step 120 or 128, only proceed four more batches if this point qualifies and improves dev BLEU over all earlier qualifying points including P88 by >=0.10. Absolute maximum 136. No WMT or held-out results used.",
+  "extension_source_quota": {
+    "general_short": 10,
+    "general_medium": 5,
+    "technical_short": 3,
+    "technical_medium": 4,
+    "lecture": 1,
+    "film": 9
+  }
+}

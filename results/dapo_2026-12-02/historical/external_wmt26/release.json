@@ -1,0 +1,35 @@
+{
+  "commit": "63aa5d24311a7e7e3e8173528f3771c7e8b4be78",
+  "files": {
+    "official_test": {
+      "path": "data/wmt26-genmt.jsonl",
+      "sha256": "de286ce336f10367bedfe0611764b2569b538a9c57db20467fc8c1fa84838291",
+      "matched": 198
+    },
+    "AMI": {
+      "path": "data/systems/AMI.jsonl",
+      "sha256": "116361652d439cdc9fbe28da83c4b27e1cde2a474c9fc2730db6fea82efde6c2",
+      "matched": 198
+    },
+    "Gemma 4 - 4B": {
+      "path": "data/systems/Gemma 4 - 4B.jsonl",
+      "sha256": "e46a9d05018615b29dcee2f7d3aeafff41cce14bf274deb23ddb1bdddb3860bc",
+      "matched": 198
+    },
+    "Gemma 4 - 31B": {
+      "path": "data/systems/Gemma 4 - 31B.jsonl",
+      "sha256": "b90b27cc5d954013773da3ef8d6ec80eda7d51567b0d57f3ad1bcbccafe14733",
+      "matched": 198
+    },
+    "Qwen 3.6 - 27b": {
+      "path": "data/systems/Qwen 3.6 - 27b.jsonl",
+      "sha256": "39034c3dc912436d49a62924d34f58b3f52a9d58c40327c7a2f6c292d2f993b3",
+      "matched": 198
+    },
+    "GPT OSS 120B": {
+      "path": "data/systems/GPT OSS 120B.jsonl",
+      "sha256": "a057de7251c56da1fb60d7ae79c55fd1550287c71268b95c904e0c5e41d23016",
+      "matched": 198
+    }
+  }
+}
