@@ -17,19 +17,23 @@ function plus one YAML.
 | `method` | `rl`, `sft` | `train/rl.py`, `train/sft.py` |
 | `init.from` | `base`, a run name, an adapter dir | `train/common.py` |
 | `adapter` | LoRA `targets: all/attn/mlp`, `layers: all` or a subset, `r`, `alpha` | `train/policy.py` |
-| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `ent_coef`, `loss_agg: token/sequence`, `kl_coef` | `train/rl.py`, `train/losses.py` |
+| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `zero_var_eps`, `normalize_std`, `ent_coef`, `loss_agg: token/sequence/constant`, `kl_coef` | `train/rl.py`, `train/advantage.py`, `train/losses.py` |
 | `reward` | `mode: qe` (`ref`: results/ym reproduction / ablation only), `gate: main/ym_compat`, `scorer_n_params` | `scoring/reward.py`, `scoring/rule_gate.py` |
 | `mask` | `full`, `randpos`, `semi`, `block`, `vocab`, `content`, `highent`, `lowent`; with `thinking: true` also `translation` (regime ii) and `translation_q` (regime iii) | `train/masks.py` |
 
 - **On-policy by default.** `ppo_epochs: 1` makes the importance ratio exactly 1, so the clip
   never acts: that is what `results/ym` ran under the name "DAPO". `ppo_epochs > 1` reuses each
   batch of rollouts for several updates with the clip active.
-- **DAPO vs GRPO.** `loss_agg: token` averages over all weighted tokens of the step (DAPO);
-  `sequence` averages within each rollout, then over rollouts (GRPO). `kl_coef > 0` adds GRPO's
-  KL to the base model (k3 estimator; the reference is the same model with the LoRA adapter
-  disabled). Groups whose rewards have no variance are dropped from the update;
-  `zero_var_retries` resamples a step in which no group has variance (DAPO dynamic sampling),
-  then skips it (`skipped: true` in the log). Dropped groups are not refilled.
+- **DAPO vs GRPO vs Dr. GRPO.** `loss_agg: token` averages over all weighted tokens of the step
+  (DAPO); `sequence` averages within each rollout, then over rollouts (GRPO); `constant` divides
+  by `prompts_per_step * group * max_new_tokens`, fixed per step (Dr. GRPO, paired with `normalize_std: false` to drop
+  per-group std scaling). `kl_coef > 0` adds GRPO's KL to the base model (k3 estimator; the
+  reference is the same model with the LoRA adapter disabled). Groups with reward std `<= zero_var_eps`
+  (default `0.02`, matching the pilot) are dropped from the update; `zero_var_retries` resamples
+  a step in which no group is live (DAPO dynamic sampling), then skips it (`skipped: true` in the
+  log). Dropped groups are not refilled. Each prompt in `prompts_per_step` is generated and
+  forwarded in its own group of `G` rollouts (no left padding across prompts; peak VRAM stays
+  constant in `B`), accumulating gradients across all live groups before one optimizer step.
 - **Masks are loss masks.** The thinking-mode masks get the first token after `</think>` per
   rollout (a rollout cut off inside its reasoning has no translation tokens). Encoding the
   reasoning prefix without gradient, which would actually cut $B_{\text{back}}$, is not

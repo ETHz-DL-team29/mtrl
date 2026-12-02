@@ -8,20 +8,23 @@ sampling resamples when no group in the step has signal.
 """
 from __future__ import annotations
 
-ZERO_VAR_EPS = 1e-6
+ZERO_VAR_EPS = 0.02
 
 
-def group_advantages(rewards, eps: float = 1e-8):
+def group_advantages(rewards, *, zero_var_eps: float = ZERO_VAR_EPS, normalize_std: bool = True, eps: float = 1e-8):
     """rewards [B, G] -> (advantages [B, G], live [B] bool).
 
-    A = (r - mean_g) / (std_g + eps) with the population std (unbiased=False), as in
-    results/ym; groups with std <= ZERO_VAR_EPS get A = 0 and live = False.
+    Standard GRPO / DAPO (normalize_std=True): A = (r - mean_g) / (std_g + eps) with population
+    std (unbiased=False), as in results/ym. Dr. GRPO (normalize_std=False): A = r - mean_g,
+    removing per-group std scaling. Groups with std <= zero_var_eps get A = 0 and live = False.
     """
     import torch
 
     r = rewards.float()
     mean = r.mean(dim=1, keepdim=True)
     std = r.std(dim=1, unbiased=False, keepdim=True)
-    live = std.squeeze(1) > ZERO_VAR_EPS
-    adv = torch.where(live[:, None], (r - mean) / (std + eps), torch.zeros_like(r))
+    live = std.squeeze(1) > zero_var_eps
+    centered = r - mean
+    raw = centered / (std + eps) if normalize_std else centered
+    adv = torch.where(live[:, None], raw, torch.zeros_like(r))
     return adv, live

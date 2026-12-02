@@ -12,6 +12,8 @@ clip-higher), minus an optional KL penalty to the reference policy:
 Aggregation (`agg`):
     token     sum_i sum_t w_it j_it / denom,  denom = total weight of the step (DAPO)
     sequence  sum_i (sum_t w_it j_it / sum_t w_it) / denom,  denom = rollouts with any weight (GRPO)
+    constant  sum_i sum_t w_it j_it / denom,  denom = B * G * max_new_tokens, all sampled rollouts of
+              the step (Dr. GRPO): fixed, so dropped groups or masks do not rescale the gradient
 `denom` is computed once for the whole step, so the losses of the micro-batches add up to
 the loss of the full batch whatever the micro-batch size.
 
@@ -21,14 +23,18 @@ group-normalised advantages. That is what results/ym ran under the name "DAPO".
 """
 from __future__ import annotations
 
-AGGREGATIONS = ("token", "sequence")
+AGGREGATIONS = ("token", "sequence", "constant")
 
 
-def step_denominator(weights, agg: str) -> float:
-    """The global normaliser of one step from its full [N, T] weights."""
+def step_denominator(weights, agg: str, n_rollouts: int | None = None, max_len: int | None = None) -> float:
+    """Global normaliser of one step from its [N, T] weights (or list of per-prompt weights).
+    `constant` ignores the weights: n_rollouts (all sampled, B * G) * max_len."""
+    if agg == "constant":
+        return float(n_rollouts * max_len)
+    ws = weights if isinstance(weights, (list, tuple)) else [weights]
     if agg == "token":
-        return max(float(weights.sum()), 1.0)
-    return max(float((weights.sum(1) > 0).sum()), 1.0)
+        return max(sum(float(w.sum()) for w in ws), 1.0)
+    return max(sum(float((w.sum(1) > 0).sum()) for w in ws), 1.0)
 
 
 def pg_loss(logp_new, logp_old, adv, weights, *, clip_low: float, clip_high: float, agg: str, denom: float,
@@ -45,7 +51,7 @@ def pg_loss(logp_new, logp_old, adv, weights, *, clip_low: float, clip_high: flo
         kl = torch.exp(d) - d - 1
         j = j - kl_coef * kl
     wj = j * weights
-    if agg == "token":
+    if agg in ("token", "constant"):
         loss = -wj.sum() / denom
     else:
         per_seq = wj.sum(1) / weights.sum(1).clamp(min=1e-12)

@@ -46,6 +46,11 @@ def test_validation_errors(tmp_path):
     for patch, msg in [({"method": "ppo"}, "method"), ({"reward": {"mode": "bleu"}}, "reward.mode"),
                        ({"adapter": {"targets": "embed"}}, "adapter.targets"),
                        ({"algorithm": {"group": 1}}, "group"),
+                       ({"algorithm": {"prompts_per_step": 0}}, "prompts_per_step"),
+                       ({"algorithm": {"zero_var_eps": -0.01}}, "zero_var_eps"),
+                       ({"algorithm": {"zero_var_eps": True}}, "zero_var_eps"),
+                       ({"algorithm": {"normalize_std": "yes"}}, "normalize_std"),
+                       ({"algorithm": {"loss_agg": "sum"}}, "loss_agg"),
                        ({"init": {"from": "ym_sft_full"}, "algorithm": {"kl_coef": 0.05}}, "kl_coef"),
                        ({"rollout": {"max_reasoning_tokens": 64}}, "thinking: true"),
                        ({"eval": {"max_reasoning_tokens": 64}}, "thinking: true"),
@@ -57,6 +62,15 @@ def test_validation_errors(tmp_path):
                         "leave room")]:
         with pytest.raises(ValueError, match=msg):
             load_train_config(_write(tmp_path, deep_merge(good, patch)), "local_4070S_12G")
+    base_rl = load_train_config(ROOT / "configs/train/quick_rl.yaml", "local_4070S_12G").train
+    assert base_rl.algorithm["zero_var_eps"] == 0.02 and base_rl.algorithm["normalize_std"] is True
+    drgrpo = load_train_config(
+        _write(tmp_path, deep_merge(good, {"algorithm": {"prompts_per_step": 8, "zero_var_eps": "1e-6",
+                                                         "normalize_std": False, "loss_agg": "constant"}})),
+        "local_4070S_12G",
+    ).train
+    assert drgrpo.algorithm["prompts_per_step"] == 8 and drgrpo.algorithm["zero_var_eps"] == 1e-6
+    assert drgrpo.algorithm["normalize_std"] is False and drgrpo.algorithm["loss_agg"] == "constant"
     ok = load_train_config(
         _write(tmp_path, deep_merge(good, {"thinking": True, "rollout": {"max_new_tokens": 384, "max_reasoning_tokens": 128},
                                            "eval": {"max_new_tokens": 384, "max_reasoning_tokens": 128}})),
