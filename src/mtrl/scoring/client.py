@@ -3,8 +3,8 @@
 Ports: every process that needs MetricX starts its own service on a free port. Reusing
 whatever answers on a fixed port is unsafe on shared nodes (another user's or another
 job's service, possibly with another model or about to be terminated). A service shared
-on purpose (started by hand for several runs) is named by the MTRL_SCORER_PORT
-environment variable.
+on purpose (scripts/run_experiments.py starts one for all its steps) is named by the
+MTRL_SCORER_PORT environment variable.
 """
 from __future__ import annotations
 

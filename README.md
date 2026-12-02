@@ -53,7 +53,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `scripts/train.py`, `eval_adapter.py`, `compare_runs.py` | Train a config, evaluate adapters / the base model, tabulate runs |
 | `scripts/prepare_train_data.py`, `scorer_server.py`, `convert_ym_ckpt.py` | training / dev / test data (`configs/train_data.yaml`, rationale in `docs/data.md`), scoring service, results/ym checkpoint conversion |
 | `scripts/check_rollout_logprobs.py` | Diagnostic: sampling and training forward agree on token log-probs |
-| `scripts/pilots/`, `configs/pilots/` | One-off measurements behind the docs: language-selection pilots, FLORES+-era drift check |
+| `scripts/pilots/`, `configs/pilots/` | One-off measurements behind the docs: language-selection pilots, platform speed, FLORES+-era drift check |
 | `scripts/run.py` | **Main entry point**: runs all stages for one config |
 | `scripts/` (others) | One script per stage: `download.py`, `prepare_data.py`, `generate.py`, `score.py`, `analyze.py` |
 | `scripts/verify_metricx.py` | One-off check that our MetricX scores match the official implementation (Section 3.7) |
