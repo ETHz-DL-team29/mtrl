@@ -26,7 +26,7 @@ function plus one YAML.
   batch of rollouts for several updates with the clip active.
 - **DAPO vs GRPO vs Dr. GRPO.** `loss_agg: token` averages over all weighted tokens of the step
   (DAPO); `sequence` averages within each rollout, then over rollouts (GRPO); `constant` divides
-  by `active_rollouts * max_new_tokens` (Dr. GRPO, paired with `normalize_std: false` to drop
+  by `prompts_per_step * group * max_new_tokens`, fixed per step (Dr. GRPO, paired with `normalize_std: false` to drop
   per-group std scaling). `kl_coef > 0` adds GRPO's KL to the base model (k3 estimator; the
   reference is the same model with the LoRA adapter disabled). Groups with reward std `<= zero_var_eps`
   (default `0.02`, matching the pilot) are dropped from the update; `zero_var_retries` resamples

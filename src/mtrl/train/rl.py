@@ -188,7 +188,8 @@ def train(run) -> None:
                                          **mask_cfg)
                     groups.append((batch, adv[b].cuda(), old, ref, sampled, weights))
                 N = len(groups) * G
-                denom = step_denominator([g[5] for g in groups], a["loss_agg"], max_len=t.rollout["max_new_tokens"])
+                denom = step_denominator([g[5] for g in groups], a["loss_agg"], n_rollouts=a["prompts_per_step"] * G,
+                                         max_len=t.rollout["max_new_tokens"])
                 n_sampled = max(1, sum(int(g[4].sum()) for g in groups))
 
                 t0 = time.time()

@@ -22,7 +22,7 @@ METHODS = ("rl", "sft")
 ADAPTER_TARGETS = ("all", "attn", "mlp")
 REWARD_MODES = ("qe", "ref")    # ref: results/ym reproduction and ablation only; the proposal
                                  # never trains on reference-based MetricX (it is a diagnostic)
-LOSS_AGG = ("token", "sequence", "constant")   # DAPO token mean / GRPO per-sequence mean / Dr. GRPO N*max_new_tokens
+LOSS_AGG = ("token", "sequence", "constant")   # DAPO token mean / GRPO per-sequence mean / Dr. GRPO B*G*max_new_tokens
 GATE_MODES = ("main", "ym_compat")
 INIT_BASE = "base"
 
