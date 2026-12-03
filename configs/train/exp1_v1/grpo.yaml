@@ -1,0 +1,6 @@
+# Experiment I v1: GRPO from the base model, lr 5e-6, k3 KL 0.04 to base, else as ../exp1/grpo.yaml.
+base: ../exp1/grpo.yaml
+run_name: v1_grpo
+optim: {lr: 5.0e-6}
+schedule: {steps: 1000, ckpt_every: 100, keep_ckpts: 20, val_every: 100}
+notes: "Exp I v1: GRPO from base, lr 5e-6"
