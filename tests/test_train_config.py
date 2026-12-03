@@ -32,7 +32,7 @@ def test_ym_presets_match_original_json():
     semi = load_train_config(ROOT / "configs/train/ym/ref_semi.yaml", "local_4070S_12G").train
     assert semi.mask == {"name": "semi", "q": 0.2, "lam": 0.3} and semi.reward["mode"] == "ref"
     sft = load_train_config(ROOT / "configs/train/ym/sft_full.yaml", "local_4070S_12G").train
-    assert sft.adapter["targets"] == "all" and sft.sft["grad_accum"] == 8 and sft.sft["max_len"] == 1024
+    assert sft.adapter["targets"] == "all" and sft.sft["batch_size"] * sft.sft["grad_accum"] == 8 and sft.sft["max_len"] == 1024
 
 
 def _write(tmp_path, d, name="x.yaml"):
