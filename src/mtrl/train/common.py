@@ -12,6 +12,7 @@ from mtrl.common.jsonl_io import append_jsonl
 from mtrl.common.train_config import INIT_BASE, TrainRunConfig, save_resolved
 
 FP16_INIT_SCALE = 128.0
+REF_ADAPTER = "ref"     # frozen copy of the init adapter: the KL reference when RL starts from an adapter
 
 
 @dataclass
@@ -29,6 +30,7 @@ class Session:
     scorer: object = None
     scorer_proc: object = None
     lid: object = None
+    ref_adapter: str | None = None                  # None: KL reference is the base model (adapter disabled)
     t0: float = field(default_factory=time.time)
 
     @property
@@ -128,6 +130,9 @@ def start(run: TrainRunConfig, *, need_scorer: bool) -> Session:
             model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
             model.enable_input_require_grads()
         model = load_adapter(model, path, trainable=True)
+        if t.method == "rl" and t.algorithm["kl_coef"]:
+            model.load_adapter(str(path), adapter_name=REF_ADAPTER, is_trainable=False)
+            print(f"[train] KL reference: frozen init adapter {path}", flush=True)
     model.train()
     params = [p for p in model.parameters() if p.requires_grad]
     o = t.optim
@@ -149,7 +154,8 @@ def start(run: TrainRunConfig, *, need_scorer: bool) -> Session:
         print(f"[train] resumed from {last} -> step {start_step}", flush=True)
 
     s = Session(run=run, tok=tok, model=model, optimizer=optimizer, params=params, start_step=start_step,
-                train_segs=train_segs, val_segs=val_segs, extra=extra, scaler=scaler)
+                train_segs=train_segs, val_segs=val_segs, extra=extra, scaler=scaler,
+                ref_adapter=REF_ADAPTER if REF_ADAPTER in getattr(model, "peft_config", {}) else None)
     if need_scorer or t.schedule.get("val_every"):
         from mtrl.scoring.client import ensure_server
         from mtrl.scoring.rule_gate import load_lid

@@ -51,7 +51,6 @@ def test_validation_errors(tmp_path):
                        ({"algorithm": {"zero_var_eps": True}}, "zero_var_eps"),
                        ({"algorithm": {"normalize_std": "yes"}}, "normalize_std"),
                        ({"algorithm": {"loss_agg": "sum"}}, "loss_agg"),
-                       ({"init": {"from": "ym_sft_full"}, "algorithm": {"kl_coef": 0.05}}, "kl_coef"),
                        ({"rollout": {"max_reasoning_tokens": 64}}, "thinking: true"),
                        ({"eval": {"max_reasoning_tokens": 64}}, "thinking: true"),
                        ({"thinking": True, "rollout": {"max_reasoning_tokens": 0}}, "positive int"),
