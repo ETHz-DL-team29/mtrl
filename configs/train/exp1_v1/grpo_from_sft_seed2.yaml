@@ -1,0 +1,4 @@
+base: grpo_from_sft.yaml
+run_name: v1_grpo_from_sft_seed2
+seed: 2
+notes: "Exp I v1: GRPO from SFT s11576, lr 5e-6, no KL, seed 2"
