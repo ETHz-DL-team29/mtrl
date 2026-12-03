@@ -1,5 +1,5 @@
 # LoRA SFT on (source, reference) pairs.
 base: _common.yaml
 method: sft
-sft: {batch_size: 1, grad_accum: 8, max_len: 1024}
+sft: {batch_size: 4, grad_accum: 2, max_len: 1024}   # 4 x 2: 1.7x faster than 1 x 8 on a 4070S, same examples per step
 schedule: {steps: 1000}        # optimizer updates (each = batch_size * grad_accum examples)
