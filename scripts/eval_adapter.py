@@ -5,7 +5,9 @@
     python scripts/eval_adapter.py configs/train/quick_rl.yaml --adapter path/to/adapter --name ym_wide_all_ref
 
 Data, prompt and decoding come from the config's `eval` section (split, limit per
-direction, max_new_tokens, batch_size, copy_ratio_max); --split / --limit override them.
+direction, max_new_tokens, batch_size, copy_ratio_max, sampling); --split / --limit override them.
+Decoding is greedy unless eval.sampling ({temperature, top_p, top_k}) is set: then one
+sample per segment, seeded with the config's seed.
 Writes runs/{name}/eval/{split}_segments.jsonl and {split}_summary.json (light metrics,
 mtrl.train.evaluate), and runs/{name}/eval/{split}/ with the outputs as Rollout records
 and a score.yaml for scripts/score.py (COMET-22, COMETKiwi22 in the scoring env). name is
@@ -60,6 +62,10 @@ def main():
     segs = load_split(run, split, limit)
     print(f"[eval] {name}: {len(segs)} segments of {split}, adapter={adapter}", flush=True)
     tok, model = load_policy(t.model["name"], run.env, adapter)
+    if t.eval["sampling"]:
+        import torch
+
+        torch.manual_seed(t.seed)
     scorer, proc = ensure_server(run.env, log_path=out_dir / "scorer.log")
     try:
         rolls, rows, summary = evaluate(model, tok, segs, [run.lang(x.direction) for x in segs],
@@ -68,14 +74,15 @@ def main():
                                         model_name=t.model["name"], scorer=scorer,
                                         lid_model=load_lid(run.env.path("fasttext_lid")),
                                         copy_ratio_max=t.eval["copy_ratio_max"],
-                                        max_reasoning_tokens=t.eval["max_reasoning_tokens"])
+                                        max_reasoning_tokens=t.eval["max_reasoning_tokens"],
+                                        sampling=t.eval["sampling"])
     finally:
         if proc is not None:
             stop_server(proc)
     write_jsonl(out_dir / f"{split}_segments.jsonl", rows)
     summary["_meta"] = {"adapter": str(adapter) if adapter else None, "split": split, "limit": limit,
                         "config": args.config, "max_new_tokens": t.eval["max_new_tokens"],
-                        "max_reasoning_tokens": t.eval["max_reasoning_tokens"]}
+                        "max_reasoning_tokens": t.eval["max_reasoning_tokens"], "sampling": t.eval["sampling"]}
     (out_dir / f"{split}_summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
     score_dir = write_for_score(run, name, split, rolls)
     print(json.dumps({k: v for k, v in summary.items() if k != "_meta"}, indent=1, ensure_ascii=False))
@@ -83,7 +90,7 @@ def main():
 
 
 def write_for_score(run, name: str, split: str, rolls) -> Path:
-    """runs/{name}/eval/{split}/: the greedy outputs as Rollout records plus a zero-shot-style
+    """runs/{name}/eval/{split}/: the outputs as Rollout records plus a zero-shot-style
     config, so scripts/score.py scores them with the full metric set (run_name is the
     path below runs_dir, which is where score.py looks for rollouts.jsonl)."""
     from mtrl.common.jsonl_io import write_jsonl
@@ -95,7 +102,8 @@ def write_for_score(run, name: str, split: str, rolls) -> Path:
     write_jsonl(d / "rollouts.jsonl", [r.to_dict() for r in rolls])
     cfg = {"run_name": run_name, "seed": t.seed, "directions": t.data["directions"], "split": split,
            "n_per_direction": None, "limit": None, "models": [t.model], "thinking": [t.thinking],
-           "greedy": True, "sampling": {"n": 0, "temperature": 0.0, "top_p": 1.0},
+           "greedy": not t.eval["sampling"],
+           "sampling": {"n": 1, **t.eval["sampling"]} if t.eval["sampling"] else {"n": 0, "temperature": 0.0, "top_p": 1.0},
            "max_tokens": {"thinking_off": t.eval["max_new_tokens"], "thinking_on": t.eval["max_new_tokens"]},
            "chunk_size": 50, "prompt_template": t.prompt_template,
            "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf"],

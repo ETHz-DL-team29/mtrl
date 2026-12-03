@@ -59,7 +59,9 @@ def test_validation_errors(tmp_path):
                        ({"thinking": True, "rollout": {"max_new_tokens": 64, "max_reasoning_tokens": 63}},
                         "leave room"),
                        ({"thinking": True, "eval": {"max_new_tokens": 64, "max_reasoning_tokens": 33}},
-                        "leave room")]:
+                        "leave room"),
+                       ({"eval": {"sampling": {"temperature": 0.0, "top_p": 1.0, "top_k": 0}}}, "eval.sampling"),
+                       ({"eval": {"sampling": {"temperature": 1.0}}}, "eval.sampling")]:
         with pytest.raises(ValueError, match=msg):
             load_train_config(_write(tmp_path, deep_merge(good, patch)), "local_4070S_12G")
     base_rl = load_train_config(ROOT / "configs/train/quick_rl.yaml", "local_4070S_12G").train

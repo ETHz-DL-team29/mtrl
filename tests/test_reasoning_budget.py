@@ -74,6 +74,7 @@ class _ScriptedModel:
 
     def generate(self, *, input_ids, attention_mask, max_new_tokens, num_return_sequences=1,
                  pad_token_id=PAD, logits_processor=None, **kwargs):
+        self.kwargs = kwargs
         seqs = input_ids.repeat_interleave(num_return_sequences, dim=0)
         N = seqs.shape[0]
         assert len(self.plans) == N
@@ -219,6 +220,18 @@ def test_generate_greedy_respects_budget_and_original_order():
     assert [r.translation for r in rolls] == ["hola", "mundo"]
     assert all(r.parse_ok for r in rolls)
     assert rolls[1].reasoning == "think1 think2 wrap wrap"
+
+
+def test_generate_greedy_sampling_passes_settings_and_marks_sample():
+    tok = _FakeTokenizer()
+    seg = Segment(seg_id="en-is/dev/0", direction="en-is", src="short", ref="stutt")
+    model = _ScriptedModel([[R1, CLOSE, T1, EOS]])
+    sampling = {"temperature": 1.0, "top_p": 0.95, "top_k": 20}
+    rolls = generate_greedy(model, tok, [seg], [{"name": "Icelandic"}], template="{src}", thinking=True,
+                            max_new_tokens=10, batch_size=1, model_name="fake", max_reasoning_tokens=2,
+                            sampling=sampling)
+    assert model.kwargs["do_sample"] is True and {k: model.kwargs[k] for k in sampling} == sampling
+    assert rolls[0].sample_idx == 0 and rolls[0].temperature == 1.0 and rolls[0].translation == "hola"
 
 
 def test_evaluate_summarize_tracks_reasoning_capped():

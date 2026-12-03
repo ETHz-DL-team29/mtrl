@@ -180,8 +180,9 @@ def split_groups(batch: Batch, group: int) -> list[Batch]:
 
 def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, template: str,
                     thinking: bool, max_new_tokens: int, batch_size: int, model_name: str,
-                    max_reasoning_tokens: int | None = None) -> list[Rollout]:
-    """Greedy decoding (sample_idx = -1), longest prompts first to surface OOM early."""
+                    max_reasoning_tokens: int | None = None, sampling: dict | None = None) -> list[Rollout]:
+    """One output per segment, longest prompts first to surface OOM early. Greedy (sample_idx = -1)
+    unless `sampling` ({temperature, top_p, top_k}) is given: then one sample (sample_idx = 0)."""
     import torch
 
     order = sorted(range(len(segs)), key=lambda i: len(segs[i].src), reverse=True)
@@ -197,16 +198,18 @@ def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, t
                 if max_reasoning_tokens is not None else None)
         extra = {"logits_processor": [proc]} if proc is not None else {}
         with torch.inference_mode():
-            seqs = model.generate(**enc, do_sample=False, max_new_tokens=max_new_tokens,
-                                  pad_token_id=tok.pad_token_id, eos_token_id=eos, **extra)
+            seqs = model.generate(**enc, max_new_tokens=max_new_tokens, pad_token_id=tok.pad_token_id, eos_token_id=eos,
+                                  **({"do_sample": True, **sampling} if sampling else {"do_sample": False}), **extra)
         tokens = seqs[:, P:]
         valid, stopped = completion_mask(tokens, eos)
         capped = None
         if proc is not None:
             capped = proc.capped.tolist() if proc.capped is not None else [False] * len(bs)
         texts = tok.batch_decode(torch.where(valid, tokens, tok.pad_token_id), skip_special_tokens=True)
-        rolls = _rollouts(tok, bs, texts, valid, stopped, model_name=model_name, thinking=thinking, temperature=0.0,
-                          n_prompt=enc.attention_mask.sum(1).tolist(), sample_idx=lambda i: -1, capped=capped)
+        rolls = _rollouts(tok, bs, texts, valid, stopped, model_name=model_name, thinking=thinking,
+                          temperature=sampling["temperature"] if sampling else 0.0,
+                          n_prompt=enc.attention_mask.sum(1).tolist(), sample_idx=lambda i: 0 if sampling else -1,
+                          capped=capped)
         for i, r in zip(idx, rolls):
             out[i] = r
     return out

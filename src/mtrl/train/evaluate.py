@@ -90,8 +90,8 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens, batch_size,
-             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None):
-    """Greedy outputs, scored. Returns (rollouts, rows, summary). The model is put back in
+             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None, sampling=None):
+    """Greedy outputs (or one sample each with `sampling`), scored. Returns (rollouts, rows, summary). The model is put back in
     training mode even when generation fails (eval mode would also switch off gradient
     checkpointing for the rest of the run)."""
     from mtrl.generation.hf_generate import generate_greedy
@@ -101,7 +101,7 @@ def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens,
     try:
         rolls = generate_greedy(model, tok, segs, lang_cfgs, template=template, thinking=thinking,
                                 max_new_tokens=max_new_tokens, batch_size=batch_size, model_name=model_name,
-                                max_reasoning_tokens=max_reasoning_tokens)
+                                max_reasoning_tokens=max_reasoning_tokens, sampling=sampling)
     finally:
         if was_training:
             model.train()
