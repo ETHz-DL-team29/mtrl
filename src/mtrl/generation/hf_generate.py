@@ -34,6 +34,9 @@ def chat_prompts(tok, segs: list[Segment], lang_cfgs: list[dict], template: str,
 
 
 def eos_ids(tok, model) -> list[int]:
+    """generation_config's EOS ids plus the tokenizer's. Qwen3.5's generation_config has only
+    <|endoftext|>; an SFT adapter trained to end its turn with <|im_end|> never emits it, so
+    generate() must be given both or it decodes every row to max_new_tokens."""
     ids = model.generation_config.eos_token_id
     ids = list(ids) if isinstance(ids, (list, tuple)) else [ids]
     return sorted({i for i in ids + [tok.eos_token_id] if i is not None})
@@ -139,7 +142,7 @@ def sample_group(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, temp
     with torch.no_grad():   # not inference_mode: the sequences feed the loss forward afterwards
         seqs = model.generate(**enc, do_sample=True, temperature=temperature, top_p=top_p, top_k=0,
                               repetition_penalty=rep_penalty, max_new_tokens=max_new_tokens,
-                              num_return_sequences=group, pad_token_id=tok.pad_token_id, **extra)
+                              num_return_sequences=group, pad_token_id=tok.pad_token_id, eos_token_id=eos, **extra)
     tokens = seqs[:, P:]
     valid, stopped = completion_mask(tokens, eos)
     capped = None
@@ -157,6 +160,22 @@ def sample_group(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, temp
                  tokens=tokens, valid=valid, prompt_len=P, rollouts=rolls,
                  translation_start=translation_starts(tok, tokens) if thinking else None,
                  reasoning_capped=capped, forced_span=proc.span if proc is not None else None)
+
+
+def split_groups(batch: Batch, group: int) -> list[Batch]:
+    """One Batch per prompt from a segment-major sample_group over several prompts, each with
+    its prompt's left padding removed: the same tensors a sample_group on that prompt alone gives."""
+    out = []
+    for b in range(len(batch.rollouts) // group):
+        rows = slice(b * group, (b + 1) * group)
+        pad = batch.prompt_len - batch.rollouts[b * group].n_prompt_tokens
+        out.append(Batch(input_ids=batch.input_ids[rows, pad:], attention_mask=batch.attention_mask[rows, pad:],
+                         tokens=batch.tokens[rows], valid=batch.valid[rows], prompt_len=batch.prompt_len - pad,
+                         rollouts=batch.rollouts[rows],
+                         translation_start=None if batch.translation_start is None else batch.translation_start[rows],
+                         reasoning_capped=None if batch.reasoning_capped is None else batch.reasoning_capped[rows],
+                         forced_span=batch.forced_span))
+    return out
 
 
 def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, template: str,
@@ -179,7 +198,7 @@ def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, t
         extra = {"logits_processor": [proc]} if proc is not None else {}
         with torch.inference_mode():
             seqs = model.generate(**enc, do_sample=False, max_new_tokens=max_new_tokens,
-                                  pad_token_id=tok.pad_token_id, **extra)
+                                  pad_token_id=tok.pad_token_id, eos_token_id=eos, **extra)
         tokens = seqs[:, P:]
         valid, stopped = completion_mask(tokens, eos)
         capped = None

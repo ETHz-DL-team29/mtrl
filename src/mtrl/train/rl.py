@@ -21,9 +21,10 @@ Compute (proposal section 2), per step:
   B_back  6N per executed token of the updated rollouts (prompt + completion) per epoch,
           plus 2N per token for each extra no-grad forward (old log-probs when
           ppo_epochs > 1 or an entropy mask, reference log-probs for the KL term)
-Each prompt in a step (`prompts_per_step = B`) is generated and forwarded in its own group
-of G rollouts so every group shares one prompt with no left padding, keeping generation VRAM
-constant in B while accumulating gradients across all live groups before one optimizer step.
+The B prompts of a step (`prompts_per_step`) are sampled in one generate call (B x G rows,
+left-padded), then split into groups of G with each prompt's padding removed
+(hf_generate.split_groups), so every group is forwarded on its own with no left padding and
+gradients accumulate across all live groups before one optimizer step.
 """
 from __future__ import annotations
 
@@ -60,7 +61,7 @@ def _sample_until_signal(s: Session, step: int, score_fn):
     """Rollout + reward with DAPO dynamic sampling. Returns the last attempt and the cost of all."""
     import torch
 
-    from mtrl.generation.hf_generate import sample_group
+    from mtrl.generation.hf_generate import sample_group, split_groups
     from mtrl.train.advantage import group_advantages
 
     t = s.cfg
@@ -72,11 +73,12 @@ def _sample_until_signal(s: Session, step: int, score_fn):
         segs = [s.train_segs[rng.randrange(len(s.train_segs))] for _ in range(B)]
         s.model.eval()
         t0 = time.time()
-        batches = [sample_group(s.model, s.tok, [seg], [s.lang_of(seg)], template=t.prompt_template,
-                                thinking=t.thinking, group=G, temperature=ro["temperature"], top_p=ro["top_p"],
-                                rep_penalty=ro["rep_penalty"], max_new_tokens=ro["max_new_tokens"],
-                                model_name=t.model["name"], max_reasoning_tokens=ro["max_reasoning_tokens"])
-                   for seg in segs]
+        batches = split_groups(sample_group(s.model, s.tok, segs, [s.lang_of(seg) for seg in segs],
+                                            template=t.prompt_template, thinking=t.thinking, group=G,
+                                            temperature=ro["temperature"], top_p=ro["top_p"],
+                                            rep_penalty=ro["rep_penalty"], max_new_tokens=ro["max_new_tokens"],
+                                            model_name=t.model["name"],
+                                            max_reasoning_tokens=ro["max_reasoning_tokens"]), G)
         cost["sec_gen"] += time.time() - t0
         s.model.train()
         t0 = time.time()
