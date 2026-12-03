@@ -27,8 +27,11 @@ function plus one YAML.
 - **DAPO vs GRPO vs Dr. GRPO.** `loss_agg: token` averages over all weighted tokens of the step
   (DAPO); `sequence` averages within each rollout, then over rollouts (GRPO); `constant` divides
   by `prompts_per_step * group * max_new_tokens`, fixed per step (Dr. GRPO, paired with `normalize_std: false` to drop
-  per-group std scaling). `kl_coef > 0` adds GRPO's KL to the base model (k3 estimator; the
-  reference is the same model with the LoRA adapter disabled). Groups with reward std `<= zero_var_eps`
+  per-group std scaling). `kl_coef > 0` adds GRPO's KL to the init policy (k3 estimator): with
+  `init.from: base` the reference is the same model with the LoRA adapter disabled; with an init
+  adapter (SFT -> RL) a frozen copy of that adapter is loaded as a second PEFT adapter `ref` on the
+  same base (no second model) and switched in for the reference forward. Checkpoints save only the
+  trained adapter. Groups with reward std `<= zero_var_eps`
   (default `0.02`, matching the pilot) are dropped from the update; `zero_var_retries` resamples
   a step in which no group is live (DAPO dynamic sampling), then skips it (`skipped: true` in the
   log). Dropped groups are not refilled. Each prompt in `prompts_per_step` is generated and

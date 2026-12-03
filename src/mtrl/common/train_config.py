@@ -109,9 +109,6 @@ def validate(cfg: TrainConfig) -> None:
         if cfg.mask["name"] in ("translation", "translation_q") and not cfg.thinking:
             raise ValueError(f"mask {cfg.mask['name']!r} needs thinking: true (without reasoning every token "
                              f"is a translation token)")
-        if cfg.init["from"] != INIT_BASE and cfg.algorithm["kl_coef"]:
-            raise ValueError("algorithm.kl_coef > 0 requires init.from: base (disabling the adapter uses the base "
-                             "model as reference, not an SFT init adapter)")
         if cfg.algorithm["group"] < 2:
             raise ValueError("algorithm.group must be >= 2 (advantages are relative within a group)")
         if cfg.algorithm["prompts_per_step"] < 1:
