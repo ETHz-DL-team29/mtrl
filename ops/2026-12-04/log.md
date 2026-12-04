@@ -16,8 +16,8 @@ synced to `ops/2026-12-04/queue.log`.
 | 5 | `exp1_v1/dapo` | `v1_dapo` | 05:23 | 06:19 | stable (entropy 1.5–1.8), noisy val chrF++ 29.4–32.1, best MetricX-ref 12.34 (s899) |
 | 6 | `exp2/ppo1` | `exp2_ppo1` | 06:19 | 07:06 | stable (entropy 1.4); 2.5 s/step vs 3.2; val best chrF++ 36.4 (s799), MetricX-ref 10.93 (s999) |
 | 7 | val-best checkpoints on ntrex_dev | | 07:06 | 07:37 | `summary_0740.md` |
-| 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | 07:38 | | |
-| 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | | | |
+| 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | 07:38 | 08:27 | stable; val best chrF++ 37.2 (s899); dev COMET-22 +0.16 [−0.55, +0.90] vs GRPO s0 at B_back 12.4 vs 24.2 PF |
+| 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | 08:33 | | |
 
 ## Check-ins
 - 01:22 run 1 `v1_dapo_from_sft` step 51, entropy 1.76, GPU 47 %, no errors.
@@ -51,3 +51,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 07:52 candidate C step 293, entropy 1.48, val chrF++ 34.2 -> 35.1 (step 199). ETA training 08:26, part 3 ~08:31-09:15.
 - 08:07 candidate C step 608, entropy 1.30, val chrF++ 36.6 / 10.66 (step 599), on par with full G = 8.
 - 08:22 candidate C step 912, entropy 1.55, val chrF++ 37.2 / 10.62 (step 899): best val of the night.
+- 08:37 part 2 ALL DONE 08:32. Candidate C (s899) on dev: COMET-22 0.6987 (+3.30 vs SFT, +0.16 n.s. vs GRPO s0) with B_back 12.4 PF vs 24.2 (total B 17.2 vs 29.0 PF, −41 %). Candidate A: B_back 10.4 PF, −0.40 n.s. Part 3 (A + C) at step ~100.
