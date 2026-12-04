@@ -11,8 +11,8 @@ synced to `ops/2026-12-04/queue.log`.
 |---|---|---|---|---|---|
 | 1 | `exp1_v1/dapo_from_sft` | `v1_dapo_from_sft` | 01:19 | 02:17 | stable (entropy 1.3–1.5); val best chrF++ 36.8 (s599), MetricX-ref 10.26 at s999 |
 | 2 | `exp1_v1/grpo_from_sft_seed1` | `v1_grpo_from_sft_seed1` | 02:17 | 03:15 | stable (entropy 1.2–1.7); val best chrF++ 36.3 (s599), MetricX-ref 10.85 (s799) |
-| 3 | `exp1_v1/grpo_from_sft_seed2` | `v1_grpo_from_sft_seed2` | 03:15 | | |
-| 4 | `exp1_v1/grpo` | `v1_grpo` | | | |
+| 3 | `exp1_v1/grpo_from_sft_seed2` | `v1_grpo_from_sft_seed2` | 03:15 | 04:14 | stable (entropy 1.2–1.5); val best chrF++ 36.6 (s899), MetricX-ref 10.91 (s999) |
+| 4 | `exp1_v1/grpo` | `v1_grpo` | 04:14 | | |
 | 5 | `exp1_v1/dapo` | `v1_dapo` | | | |
 | 6 | `exp2/ppo1` | `exp2_ppo1` | | | |
 | 7 | val-best checkpoints on ntrex_dev | | | | |
@@ -34,3 +34,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 03:52 run 3 step 607, entropy 1.15, val chrF++ 36.2 / 11.08 (step 599).
 - 03:55 queued part 3 (Exp II A + C, ~35 min) to fill the slot after part 2 (~08:25). Server ref `feat/rollout-downsample` now = local `work/2026-12-04`.
 - 04:07 run 3 step 884, entropy 1.17, val chrF++ 36.4 (step 699).
+- 04:22 run 3 done rc=0 (59 min). Run 4 (GRPO from base, KL 0.04 to base) step 111, entropy 1.63, val chrF++ 31.3 (step 99).
