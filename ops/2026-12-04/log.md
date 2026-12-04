@@ -9,8 +9,8 @@ synced to `ops/2026-12-04/queue.log`.
 
 | # | Config | Run | Start | End | Note |
 |---|---|---|---|---|---|
-| 1 | `exp1_v1/dapo_from_sft` | `v1_dapo_from_sft` | 01:19 | | |
-| 2 | `exp1_v1/grpo_from_sft_seed1` | `v1_grpo_from_sft_seed1` | | | |
+| 1 | `exp1_v1/dapo_from_sft` | `v1_dapo_from_sft` | 01:19 | 02:17 | stable (entropy 1.3–1.5); val best chrF++ 36.8 (s599), MetricX-ref 10.26 at s999 |
+| 2 | `exp1_v1/grpo_from_sft_seed1` | `v1_grpo_from_sft_seed1` | 02:17 | | |
 | 3 | `exp1_v1/grpo_from_sft_seed2` | `v1_grpo_from_sft_seed2` | | | |
 | 4 | `exp1_v1/grpo` | `v1_grpo` | | | |
 | 5 | `exp1_v1/dapo` | `v1_dapo` | | | |
@@ -24,3 +24,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 01:37 run 1 step 299, entropy 1.40, val chrF++ 33.7 -> 35.3 (step 199). ~3.3 s/step.
 - 01:52 run 1 step 589, entropy 1.29, val chrF++ 36.7 / MetricX 10.95 (step 299), flat since.
 - 02:07 run 1 step 837, entropy 1.27, val best 36.8 / 10.66 (step 599); MetricX still falling (10.55 at 799).
+- 02:22 run 1 done rc=0 (58 min). Run 2 (GRPO seed 1) step 94, entropy 1.68.
