@@ -25,3 +25,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 01:52 run 1 step 589, entropy 1.29, val chrF++ 36.7 / MetricX 10.95 (step 299), flat since.
 - 02:07 run 1 step 837, entropy 1.27, val best 36.8 / 10.66 (step 599); MetricX still falling (10.55 at 799).
 - 02:22 run 1 done rc=0 (58 min). Run 2 (GRPO seed 1) step 94, entropy 1.68.
+- 02:37 run 2 step 345, entropy 1.42, val chrF++ 34.1 -> 35.2 (step 299).
