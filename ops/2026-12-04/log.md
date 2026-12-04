@@ -48,3 +48,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 07:07 run 6 done rc=0 (47 min). Evaluations started (DAPO from SFT: val-best s599).
 - 07:22 evaluations 3/6 done (DAPO from SFT s599, GRPO seeds 1 s599 and 2 s899); GRPO from base s299 running. ~4.5 min each.
 - 07:40 queue 1 ALL DONE 07:37; part 2 (candidate C) started 07:38 on 81c79ad, 4 of 8 rollouts updated, 1.87 s/step. Dev (COMET-22 vs SFT): GRPO from SFT seeds 0/1/2 +3.14 / +3.04 / +3.59; DAPO from SFT +3.35; ppo_epochs 1 +2.74 (−0.40 vs GRPO s0, n.s.); GRPO / DAPO from base −1.13 / −1.16 (below SFT). Table: `summary_0740.md`.
+- 07:52 candidate C step 293, entropy 1.48, val chrF++ 34.2 -> 35.1 (step 199). ETA training 08:26, part 3 ~08:31-09:15.
