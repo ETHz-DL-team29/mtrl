@@ -17,7 +17,7 @@ synced to `ops/2026-12-04/queue.log`.
 | 6 | `exp2/ppo1` | `exp2_ppo1` | 06:19 | 07:06 | stable (entropy 1.4); 2.5 s/step vs 3.2; val best chrF++ 36.4 (s799), MetricX-ref 10.93 (s999) |
 | 7 | val-best checkpoints on ntrex_dev | | 07:06 | 07:37 | `summary_0740.md` |
 | 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | 07:38 | 08:27 | stable; val best chrF++ 37.2 (s899); dev COMET-22 +0.16 [−0.55, +0.90] vs GRPO s0 at B_back 12.4 vs 24.2 PF |
-| 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | 08:33 | | |
+| 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | 08:33 | 09:15 | stable; val best chrF++ 36.4 (s699); B 10.1 PF |
 
 ## Check-ins
 - 01:22 run 1 `v1_dapo_from_sft` step 51, entropy 1.76, GPU 47 %, no errors.
@@ -53,3 +53,35 @@ synced to `ops/2026-12-04/queue.log`.
 - 08:22 candidate C step 912, entropy 1.55, val chrF++ 37.2 / 10.62 (step 899): best val of the night.
 - 08:37 part 2 ALL DONE 08:32. Candidate C (s899) on dev: COMET-22 0.6987 (+3.30 vs SFT, +0.16 n.s. vs GRPO s0) with B_back 12.4 PF vs 24.2 (total B 17.2 vs 29.0 PF, −41 %). Candidate A: B_back 10.4 PF, −0.40 n.s. Part 3 (A + C) at step ~100.
 - 08:52 A + C step 457, entropy 1.61, val chrF++ 35.8 (step 399). ETA training ~09:10, eval ~09:15.
+- 09:20 part 3 ALL DONE 09:19. GPU idle, all tmux sessions ended. Cron check-ins stopped.
+
+## Final summary
+
+Everything ran without a failure (11 jobs, all rc=0), no run collapsed (entropy stayed 1.2–1.8 in all nine).
+Dev table with paired bootstrap: `summary_final.md`. Compute from the train logs (B = B_test + B_back):
+
+| Run | Start | COMET-22 | vs SFT | vs GRPO s0 | B (PF) | Train h |
+|---|---|---|---|---|---|---|
+| GRPO seed 0 (`rlfix_lr5e-6_v2_s799`) | SFT | 0.6971 | +3.14 [+2.30, +4.01] | – | 29.1 | 0.88 |
+| GRPO seed 1 (s599) | SFT | 0.6962 | +3.04 [+2.23, +3.90] | −0.09 n.s. | 28.8 | 0.87 |
+| GRPO seed 2 (s899) | SFT | 0.7016 | +3.59 [+2.81, +4.46] | +0.45 n.s. | 29.1 | 0.87 |
+| DAPO (s599) | SFT | 0.6992 | +3.35 [+2.46, +4.25] | +0.21 n.s. | 28.7 | 0.85 |
+| GRPO (s299) | base | 0.6545 | −1.13 [−2.26, +0.02] | −4.26 | 34.0 | 1.01 |
+| DAPO (s199) | base | 0.6542 | −1.16 [−2.27, +0.04] | −4.29 | 28.9 | 0.84 |
+| Exp II A: `ppo_epochs: 1` (s799) | SFT | 0.6931 | +2.74 [+2.03, +3.54] | −0.40 [−1.13, +0.28] | 15.2 | 0.65 |
+| Exp II C: down-sample 8 → 4 (s899) | SFT | 0.6987 | +3.30 [+2.50, +4.21] | +0.16 [−0.55, +0.90] | 17.2 | 0.71 |
+| Exp II A + C (s699) | SFT | 0.6945 | +2.88 [+2.18, +3.65] | −0.26 [−0.93, +0.43] | 10.1 | 0.57 |
+
+1. **Exp I v1 (lr 5e-6) is stable everywhere**, including GRPO and DAPO from base, which collapsed at lr 2e-5.
+2. **RL from SFT gains +3.3 COMET-22 over SFT, reproducibly**: GRPO seeds 0 / 1 / 2 give +3.14 / +3.04 / +3.59 (mean
+   0.6983, seed sd 0.003); DAPO is the same (+3.35).
+3. **RL from base stays below SFT** (−1.1, intervals just touching 0) but above the base model (+2.7 over 0.6275).
+   Not an equal-compute comparison yet: RL from base is ~30 PF, the 1-epoch SFT more.
+4. **Exp II: the update can be made much cheaper without a measurable loss.** Down-sampling to 4 of 8 rollouts costs
+   41 % less B (−0.71 of the update) at +0.16 n.s.; one PPO epoch −48 % at −0.40 n.s.; both together −65 % (10.1 vs
+   29.1 PF, 0.57 vs 0.88 h) at −0.26 n.s. All single seed; the seed spread of the full run is about ±0.3 COMET-22,
+   so "no difference" means no difference larger than ~0.7 was detected.
+
+Next: seeds 1–2 for A + C and C (the efficiency claim needs them), quality-vs-cumulative-B curves for the
+report, and Exp II candidate B (prompt prefix without gradient). Code and configs: branch `work/2026-12-04`
+(and `feat/rollout-downsample`), nothing merged into main, nothing pushed to GitHub.
