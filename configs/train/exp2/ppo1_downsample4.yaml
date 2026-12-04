@@ -1,0 +1,5 @@
+# Exp II candidates A + C: GRPO from SFT s11576, one PPO epoch and PODS down-sampling 8 -> 4.
+base: downsample4.yaml
+run_name: exp2_ppo1_downsample4
+algorithm: {ppo_epochs: 1}
+notes: "Exp II candidates A + C: GRPO from SFT, lr 5e-6, ppo_epochs 1, update on 4 of 8 rollouts"
