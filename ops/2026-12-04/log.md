@@ -18,3 +18,4 @@ synced to `ops/2026-12-04/queue.log`.
 | 7 | val-best checkpoints on ntrex_dev | | | | |
 
 ## Check-ins
+- 01:22 run 1 `v1_dapo_from_sft` step 51, entropy 1.76, GPU 47 %, no errors.
