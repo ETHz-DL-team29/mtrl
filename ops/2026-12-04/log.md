@@ -1,0 +1,20 @@
+# Overnight 2026-12-04: run log
+
+Window: 01:17 – ~09:15 (server free for 8 h). Branch `work/2026-12-04` (main + #8 + Exp I v1 configs);
+nothing merged into main. Server checkout `~/mtrl` on `work/2026-12-04`; the uncommitted #8 patch it
+had is in `git stash` (same content as `feat/kl-sft-ref`).
+
+Queue: `ops/2026-12-04/queue.sh`, tmux `v1`, log `runs/_ops/2026-12-04_v1/queue.log` (server),
+synced to `ops/2026-12-04/queue.log`.
+
+| # | Config | Run | Start | End | Note |
+|---|---|---|---|---|---|
+| 1 | `exp1_v1/dapo_from_sft` | `v1_dapo_from_sft` | 01:19 | | |
+| 2 | `exp1_v1/grpo_from_sft_seed1` | `v1_grpo_from_sft_seed1` | | | |
+| 3 | `exp1_v1/grpo_from_sft_seed2` | `v1_grpo_from_sft_seed2` | | | |
+| 4 | `exp1_v1/grpo` | `v1_grpo` | | | |
+| 5 | `exp1_v1/dapo` | `v1_dapo` | | | |
+| 6 | `exp2/ppo1` | `exp2_ppo1` | | | |
+| 7 | val-best checkpoints on ntrex_dev | | | | |
+
+## Check-ins
