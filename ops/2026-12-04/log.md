@@ -40,3 +40,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 05:07 run 4 step 799, entropy 1.56, val MetricX 12.43 (step 699), chrF++ 31.8.
 - 05:22 run 4 at step 999 (final validation running), entropy 1.60, val chrF++ 31.3-32.1 throughout; stable but flat.
 - 05:37 run 4 done rc=0 (69 min). Run 5 (DAPO from base) step 232, entropy 1.82, val chrF++ 30.7 -> 32.1.
+- 05:52 run 5 step 504, entropy 1.66, val chrF++ 29.9-32.1 (noisy), MetricX 13.58 (step 499).
