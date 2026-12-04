@@ -36,3 +36,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 04:07 run 3 step 884, entropy 1.17, val chrF++ 36.4 (step 699).
 - 04:22 run 3 done rc=0 (59 min). Run 4 (GRPO from base, KL 0.04 to base) step 111, entropy 1.63, val chrF++ 31.3 (step 99).
 - 04:37 run 4 step 342, entropy 1.70, val chrF++ 31.3 -> 32.1, MetricX 14.07 -> 12.88 (step 299).
+- 04:52 run 4 step 574, entropy 1.66, val chrF++ around 31.4-32.1, MetricX 13.25 (step 499); no collapse at the v0 point (~500).
