@@ -52,3 +52,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 08:07 candidate C step 608, entropy 1.30, val chrF++ 36.6 / 10.66 (step 599), on par with full G = 8.
 - 08:22 candidate C step 912, entropy 1.55, val chrF++ 37.2 / 10.62 (step 899): best val of the night.
 - 08:37 part 2 ALL DONE 08:32. Candidate C (s899) on dev: COMET-22 0.6987 (+3.30 vs SFT, +0.16 n.s. vs GRPO s0) with B_back 12.4 PF vs 24.2 (total B 17.2 vs 29.0 PF, −41 %). Candidate A: B_back 10.4 PF, −0.40 n.s. Part 3 (A + C) at step ~100.
+- 08:52 A + C step 457, entropy 1.61, val chrF++ 35.8 (step 399). ETA training ~09:10, eval ~09:15.
