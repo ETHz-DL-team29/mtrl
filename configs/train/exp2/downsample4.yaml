@@ -1,0 +1,6 @@
+# Exp II candidate C: GRPO from SFT s11576 as exp1_v1/grpo_from_sft.yaml, generate and score G = 8,
+# update on the 4 max-variance rollouts per group (PODS): B_back about -50 %, B_test unchanged.
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: exp2_downsample4
+algorithm: {update_rollouts: 4}
+notes: "Exp II candidate C: GRPO from SFT, lr 5e-6, PODS max-variance down-sampling 8 -> 4"
