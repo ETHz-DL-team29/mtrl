@@ -89,3 +89,15 @@ report, and Exp II candidate B (prompt prefix without gradient). Code and config
 ## Day run 2026-12-04: Exp II seeds
 
 - 10:42 started `ops/2026-12-04/queue_seeds.sh` (tmux `seeds`, log `runs/_ops/2026-12-04_seeds/queue.log`) on 1d46984: `exp2_downsample4_seed{1,2}`, `exp2_ppo1_downsample4_seed{1,2}`, then dev evaluation. ETA ~14:05.
+- 13:58 seeds queue ALL DONE (4 runs + 4 dev evaluations, all rc=0; log synced to `queue_seeds.log`). Val-best: C seed 1 s899, seed 2 s599; A + C seed 1 s399, seed 2 s999.
+
+| Run | COMET-22 seeds 0 / 1 / 2 | 3-seed mean | vs SFT | vs GRPO 3 seeds | B (PF) | Train h |
+|---|---|---|---|---|---|---|
+| GRPO | 0.6971 / 0.6962 / 0.7016 | 0.6983 | +3.26 [+2.53, +4.04] | – | 29.0 | 0.87 |
+| C | 0.6987 / 0.7073 / 0.7009 | 0.7023 | +3.65 [+2.99, +4.48] | +0.40 [−0.02, +0.84] | 17.0 | 0.69 |
+| A + C | 0.6945 / 0.6825 / 0.6979 | 0.6917 | +2.59 [+1.96, +3.30] | −0.67 [−1.09, −0.22] | 10.1 | 0.58 |
+
+Means: segment scores averaged over seeds, paired bootstrap against the GRPO seed average. C is the
+efficiency result (−41 % B, no loss); A + C loses 0.67 significantly. Report updated
+(`reports/project_report/`), committed with `docs/experiments_2026-12-04.md` on `exp/exp1-v1-exp2` (bebc81e,
+pushed); issue #22 comment; report page on the blog at /mtrl/.
