@@ -35,3 +35,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 03:55 queued part 3 (Exp II A + C, ~35 min) to fill the slot after part 2 (~08:25). Server ref `feat/rollout-downsample` now = local `work/2026-12-04`.
 - 04:07 run 3 step 884, entropy 1.17, val chrF++ 36.4 (step 699).
 - 04:22 run 3 done rc=0 (59 min). Run 4 (GRPO from base, KL 0.04 to base) step 111, entropy 1.63, val chrF++ 31.3 (step 99).
+- 04:37 run 4 step 342, entropy 1.70, val chrF++ 31.3 -> 32.1, MetricX 14.07 -> 12.88 (step 299).
