@@ -43,3 +43,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 05:52 run 5 step 504, entropy 1.66, val chrF++ 29.9-32.1 (noisy), MetricX 13.58 (step 499).
 - 06:07 run 5 step 795, entropy 1.53, val MetricX 12.64 (step 599); stable (v0 DAPO collapsed at ~800).
 - 06:22 run 5 done rc=0 (56 min). Run 6 (Exp II A, ppo_epochs 1) step 59, entropy 1.75.
+- 06:37 run 6 step 360, entropy 1.48, val chrF++ 33.9 -> 35.4 (step 299).
