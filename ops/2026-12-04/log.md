@@ -16,6 +16,8 @@ synced to `ops/2026-12-04/queue.log`.
 | 5 | `exp1_v1/dapo` | `v1_dapo` | | | |
 | 6 | `exp2/ppo1` | `exp2_ppo1` | | | |
 | 7 | val-best checkpoints on ntrex_dev | | | | |
+| 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | | | |
 
 ## Check-ins
 - 01:22 run 1 `v1_dapo_from_sft` step 51, entropy 1.76, GPU 47 %, no errors.
+- 01:25 Exp II candidate C (PODS down-sampling, `algorithm.update_rollouts`) implemented on `feat/rollout-downsample`; 125 tests pass on the server CPU (torch tests included). Queued as part 2.
