@@ -38,3 +38,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 04:37 run 4 step 342, entropy 1.70, val chrF++ 31.3 -> 32.1, MetricX 14.07 -> 12.88 (step 299).
 - 04:52 run 4 step 574, entropy 1.66, val chrF++ around 31.4-32.1, MetricX 13.25 (step 499); no collapse at the v0 point (~500).
 - 05:07 run 4 step 799, entropy 1.56, val MetricX 12.43 (step 699), chrF++ 31.8.
+- 05:22 run 4 at step 999 (final validation running), entropy 1.60, val chrF++ 31.3-32.1 throughout; stable but flat.
