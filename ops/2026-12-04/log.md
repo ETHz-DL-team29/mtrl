@@ -15,8 +15,8 @@ synced to `ops/2026-12-04/queue.log`.
 | 4 | `exp1_v1/grpo` | `v1_grpo` | 04:14 | 05:23 | stable (entropy 1.6), but flat: val chrF++ 31.3–32.1, best MetricX-ref 12.43 (s699) |
 | 5 | `exp1_v1/dapo` | `v1_dapo` | 05:23 | 06:19 | stable (entropy 1.5–1.8), noisy val chrF++ 29.4–32.1, best MetricX-ref 12.34 (s899) |
 | 6 | `exp2/ppo1` | `exp2_ppo1` | 06:19 | 07:06 | stable (entropy 1.4); 2.5 s/step vs 3.2; val best chrF++ 36.4 (s799), MetricX-ref 10.93 (s999) |
-| 7 | val-best checkpoints on ntrex_dev | | 07:06 | | |
-| 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | | | |
+| 7 | val-best checkpoints on ntrex_dev | | 07:06 | 07:37 | `summary_0740.md` |
+| 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | 07:38 | | |
 | 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | | | |
 
 ## Check-ins
@@ -47,3 +47,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 06:52 run 6 step 702, entropy 1.40, val chrF++ 36.2 / 10.98 (step 499).
 - 07:07 run 6 done rc=0 (47 min). Evaluations started (DAPO from SFT: val-best s599).
 - 07:22 evaluations 3/6 done (DAPO from SFT s599, GRPO seeds 1 s599 and 2 s899); GRPO from base s299 running. ~4.5 min each.
+- 07:40 queue 1 ALL DONE 07:37; part 2 (candidate C) started 07:38 on 81c79ad, 4 of 8 rollouts updated, 1.87 s/step. Dev (COMET-22 vs SFT): GRPO from SFT seeds 0/1/2 +3.14 / +3.04 / +3.59; DAPO from SFT +3.35; ppo_epochs 1 +2.74 (−0.40 vs GRPO s0, n.s.); GRPO / DAPO from base −1.13 / −1.16 (below SFT). Table: `summary_0740.md`.
