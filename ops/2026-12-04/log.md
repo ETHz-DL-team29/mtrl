@@ -13,8 +13,8 @@ synced to `ops/2026-12-04/queue.log`.
 | 2 | `exp1_v1/grpo_from_sft_seed1` | `v1_grpo_from_sft_seed1` | 02:17 | 03:15 | stable (entropy 1.2–1.7); val best chrF++ 36.3 (s599), MetricX-ref 10.85 (s799) |
 | 3 | `exp1_v1/grpo_from_sft_seed2` | `v1_grpo_from_sft_seed2` | 03:15 | 04:14 | stable (entropy 1.2–1.5); val best chrF++ 36.6 (s899), MetricX-ref 10.91 (s999) |
 | 4 | `exp1_v1/grpo` | `v1_grpo` | 04:14 | 05:23 | stable (entropy 1.6), but flat: val chrF++ 31.3–32.1, best MetricX-ref 12.43 (s699) |
-| 5 | `exp1_v1/dapo` | `v1_dapo` | 05:23 | | |
-| 6 | `exp2/ppo1` | `exp2_ppo1` | | | |
+| 5 | `exp1_v1/dapo` | `v1_dapo` | 05:23 | 06:19 | stable (entropy 1.5–1.8), noisy val chrF++ 29.4–32.1, best MetricX-ref 12.34 (s899) |
+| 6 | `exp2/ppo1` | `exp2_ppo1` | 06:19 | | |
 | 7 | val-best checkpoints on ntrex_dev | | | | |
 | 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | | | |
 | 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | | | |
@@ -42,3 +42,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 05:37 run 4 done rc=0 (69 min). Run 5 (DAPO from base) step 232, entropy 1.82, val chrF++ 30.7 -> 32.1.
 - 05:52 run 5 step 504, entropy 1.66, val chrF++ 29.9-32.1 (noisy), MetricX 13.58 (step 499).
 - 06:07 run 5 step 795, entropy 1.53, val MetricX 12.64 (step 599); stable (v0 DAPO collapsed at ~800).
+- 06:22 run 5 done rc=0 (56 min). Run 6 (Exp II A, ppo_epochs 1) step 59, entropy 1.75.
