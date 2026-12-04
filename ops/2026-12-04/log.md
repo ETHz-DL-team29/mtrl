@@ -29,3 +29,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 02:52 run 2 step 599, entropy 1.35, val chrF++ 35.8 / 11.07 (step 499).
 - 03:07 run 2 step 859, entropy 1.29, val chrF++ 36.3 (step 599), MetricX 10.85 (step 799).
 - 03:22 run 2 done rc=0 (58 min). Run 3 (GRPO seed 2) step 107, entropy 1.48.
+- 03:37 run 3 step 353, entropy 1.26, val chrF++ 33.7 -> 36.1 (step 299).
