@@ -21,3 +21,4 @@ synced to `ops/2026-12-04/queue.log`.
 ## Check-ins
 - 01:22 run 1 `v1_dapo_from_sft` step 51, entropy 1.76, GPU 47 %, no errors.
 - 01:25 Exp II candidate C (PODS down-sampling, `algorithm.update_rollouts`) implemented on `feat/rollout-downsample`; 125 tests pass on the server CPU (torch tests included). Queued as part 2.
+- 01:37 run 1 step 299, entropy 1.40, val chrF++ 33.7 -> 35.3 (step 199). ~3.3 s/step.
