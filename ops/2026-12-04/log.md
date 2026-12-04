@@ -78,7 +78,7 @@ Dev table with paired bootstrap: `summary_final.md`. Compute from the train logs
 3. **RL from base stays below SFT** (−1.1, intervals just touching 0) but above the base model (+2.7 over 0.6275).
    Not an equal-compute comparison yet: RL from base is ~30 PF, the 1-epoch SFT more.
 4. **Exp II: the update can be made much cheaper without a measurable loss.** Down-sampling to 4 of 8 rollouts costs
-   41 % less B (−0.71 of the update) at +0.16 n.s.; one PPO epoch −48 % at −0.40 n.s.; both together −65 % (10.1 vs
+   41 % less B (B_back −49 %) at +0.16 n.s.; one PPO epoch −48 % at −0.40 n.s.; both together −65 % (10.1 vs
    29.1 PF, 0.57 vs 0.88 h) at −0.26 n.s. All single seed; the seed spread of the full run is about ±0.3 COMET-22,
    so "no difference" means no difference larger than ~0.7 was detected.
 
