@@ -17,6 +17,7 @@ synced to `ops/2026-12-04/queue.log`.
 | 6 | `exp2/ppo1` | `exp2_ppo1` | | | |
 | 7 | val-best checkpoints on ntrex_dev | | | | |
 | 8 | `exp2/downsample4` (queue2, tmux `v2`, after `v1`; checkout fast-forwards to `feat/rollout-downsample`) | `exp2_downsample4` | | | |
+| 9 | `exp2/ppo1_downsample4` (queue3, tmux `v3`, after `v2`) | `exp2_ppo1_downsample4` | | | |
 
 ## Check-ins
 - 01:22 run 1 `v1_dapo_from_sft` step 51, entropy 1.76, GPU 47 %, no errors.
@@ -31,3 +32,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 03:22 run 2 done rc=0 (58 min). Run 3 (GRPO seed 2) step 107, entropy 1.48.
 - 03:37 run 3 step 353, entropy 1.26, val chrF++ 33.7 -> 36.1 (step 299).
 - 03:52 run 3 step 607, entropy 1.15, val chrF++ 36.2 / 11.08 (step 599).
+- 03:55 queued part 3 (Exp II A + C, ~35 min) to fill the slot after part 2 (~08:25). Server ref `feat/rollout-downsample` now = local `work/2026-12-04`.
