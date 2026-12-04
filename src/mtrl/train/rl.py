@@ -28,6 +28,7 @@ gradients accumulate across all live groups before one optimizer step.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import random
 import time
@@ -175,11 +176,19 @@ def train(run) -> None:
                                 old = torch.cat([p[0] for p in parts])
                                 ent_ctx = torch.cat([p[1] for p in parts]) if mask_name in NEEDS_ENTROPY else None
                             if a["kl_coef"]:
-                                with s.model.disable_adapter():                 # the base model is the reference
+                                # reference = the init policy: the frozen init adapter, or the base model
+                                if s.ref_adapter:
+                                    s.model.set_adapter(s.ref_adapter, inference_mode=True)
+                                    ctx = contextlib.nullcontext()
+                                else:
+                                    ctx = s.model.disable_adapter()
+                                with ctx:
                                     ref = torch.cat([token_logprobs(s.model, batch.input_ids[i:i + mb],
                                                                     batch.attention_mask[i:i + mb],
                                                                     batch.tokens[i:i + mb], want_entropy=False)[0]
                                                      for i in range(0, G, mb)])
+                                if s.ref_adapter:
+                                    s.model.set_adapter("default")         # trainable again
                     tstart = batch.translation_start
                     sampled = (sampled_mask(batch.valid, batch.reasoning_capped, batch.forced_span)
                                if batch.reasoning_capped is not None else batch.valid)

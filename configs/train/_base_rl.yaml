@@ -12,7 +12,7 @@ algorithm:
   normalize_std: true          # true: GRPO/DAPO (r-mean)/(std+eps); false: Dr. GRPO (r-mean)
   ent_coef: 0.0                # entropy bonus, normalised by all policy-sampled tokens of the step
   loss_agg: token              # token: DAPO; sequence: GRPO per-rollout mean; constant: Dr. GRPO (B*G*max_new_tokens)
-  kl_coef: 0.0                 # > 0 adds GRPO's KL to the base model (k3 estimator, adapter disabled for the reference)
+  kl_coef: 0.0                 # > 0 adds GRPO's k3 KL to the init policy: the base model (init.from: base) or a frozen copy of the init adapter
 rollout: {temperature: 0.9, top_p: 1.0, rep_penalty: 1.0, max_new_tokens: 224, max_reasoning_tokens: null}   # temp 0.9 = results/ym default (override to 1.0 for Exp I v1); with thinking: true also raise max_new_tokens (e.g. 128/384 short, 256/512 long)
 reward:
   mode: qe                     # qe: MetricX-24 QE (the proposal's reward). ref: MetricX-24 with the
