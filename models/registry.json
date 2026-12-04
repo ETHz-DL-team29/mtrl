@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "date": "2026-12-02",
+  "date": "2026-12-04",
   "task": "English to Icelandic",
   "default_sft_3b": "qwen25-3b-sft-r0",
   "default_sft_08b": "qwen35-08b-sft-r0",
@@ -628,6 +628,114 @@
         "adapter_config.json": "original_adapter_config.json"
       },
       "source_checkpoint": "kl_step_060"
+    },
+    {
+      "id": "qwen25-3b-dapo-random75-b15",
+      "role": "random_subsampling_control",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-04/qwen25-3b-dapo-random75-b15",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "9471f9e1433c56195a1c827eef0789b117a8bda94bcea224d39b2c389366a7c6"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "1054269e989ba87d51f90a8584cb64a9e4893f928a226a440222f1183a9e6c01"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "dapo_efficiency_resume_to_1700_2026-12-03",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-random75-b15",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "a6810b8297756fbe28f74f8a4e2407735b3f119f",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "batch_015"
+    },
+    {
+      "id": "qwen25-3b-dapo-prefix-b18",
+      "role": "online_prefix_reuse",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-04/qwen25-3b-dapo-prefix-b18",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005064,
+          "sha256": "3905af5ab79f928335eb6d7ffdde2479f3c0bd21614c4b837c3237e96825dda3"
+        },
+        "adapter_config.json": {
+          "bytes": 1219,
+          "sha256": "1054269e989ba87d51f90a8584cb64a9e4893f928a226a440222f1183a9e6c01"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "prefix_reuse_p96_overnight_2026-12-03",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-prefix-b18",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "1f54f489335eb7926fbba4645a3f48138d109a81",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "batch_018"
+    },
+    {
+      "id": "qwen25-3b-dapo-prefix-replay96",
+      "role": "offline_fixed_trajectory_replay",
+      "stage": "dapo",
+      "base_model": "Qwen/Qwen2.5-3B-Instruct",
+      "base_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "base_license": "qwen-research",
+      "architecture": "qwen2",
+      "adapter_path": "artifacts/translation_models_2026-12-04/qwen25-3b-dapo-prefix-replay96",
+      "files": {
+        "adapter_model.safetensors": {
+          "bytes": 479005032,
+          "sha256": "29d8e983cdf58fc4a16955ef2c5eb5670b18c1de1a6bae64299d24cb77ce8228"
+        },
+        "adapter_config.json": {
+          "bytes": 1269,
+          "sha256": "9f2f18840425789a44b770cc139308bb59ad856e2363f65046fee0fcd92851eb"
+        }
+      },
+      "lora_rank": 64,
+      "lora_alpha": 128,
+      "recorded_base_rounding": "float32",
+      "precision_note": "Recorded-style FP32 loader; historical exact evaluation settings remain in each report. Reduced-precision inference is optional and not score-identical.",
+      "default_max_new_tokens": 1024,
+      "source_experiment": "prefix_reuse_p96_overnight_2026-12-03",
+      "hub_repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-prefix-replay96",
+      "uploaded": true,
+      "optimizer_state_bundled": false,
+      "hub_revision": "63dfb7910ec1f3a55faeeb69e8a7e69d297352be",
+      "hub_private": false,
+      "hub_file_map": {
+        "adapter_model.safetensors": "adapter_model.safetensors",
+        "adapter_config.json": "original_adapter_config.json"
+      },
+      "source_checkpoint": "historical_update_096"
     }
   ],
   "github_code_pushed": false

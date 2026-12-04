@@ -2,7 +2,7 @@
 
 # Models and research handoff
 
-Eight adapters are public on Hugging Face. The current DAPO comparator is P96.
+Eleven adapters are public on Hugging Face. The current DAPO comparator is P96.
 
 [Public links and downloads](HUGGING_FACE.md)
 
@@ -14,6 +14,9 @@ Extract the recipient ZIP, enter its `mtrl` directory, then list and verify adap
 
 | ID | Role | Stage |
 |---|---|---|
+| `qwen25-3b-dapo-prefix-b18` | online prefix-reuse WMT candidate | DAPO |
+| `qwen25-3b-dapo-random75-b15` | random subsampling pilot control | DAPO |
+| `qwen25-3b-dapo-prefix-replay96` | offline historical trajectory replay | DAPO |
 | `qwen25-3b-sft-r0` | shared 3B baseline | SFT |
 | `qwen35-08b-sft-r0` | preserved 0.8B R0 | SFT |
 | `qwen35-08b-sft-technical` | technical candidate | SFT |

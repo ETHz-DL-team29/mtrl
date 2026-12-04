@@ -1,4 +1,10 @@
-# Latest results · December 2, 2026
+# December 4 efficiency results
+
+On the full WMT26 evaluation, the selected online prefix-reuse checkpoint scored **19.867 BLEU / 40.074 chrF++**. Historical P96 remains the quality comparator at **22.319 / 41.727**. On 22 fixed candidate groups, prefix reuse reduced measured policy-update FLOPs by **60.15%**. In a separate offline replay, all 96 historical updates were reproduced with a **0.00916% relative L2 difference in the cumulative adapter update** and identical translations on 64/64 development items.
+
+[Both rounds and evaluation details](results/efficiency_2026-12-04/README.md) · [Download the three adapters](models/HUGGING_FACE.md#december-4-efficiency-adapters)
+
+## Historical quality baseline · December 2, 2026
 
 **P96 is the recommended DAPO checkpoint for efficiency comparisons with the original 3B SFT R0.** English to Icelandic, WMT26, 198 original documents reconstructed from 2,551 independently decoded segments. All four models use the same references and corpus scoring.
 

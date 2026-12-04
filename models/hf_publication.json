@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-04",
   "github_pushed": false,
   "models": [
     {
@@ -183,6 +183,33 @@
       "revision": "4ca2d50b8a92c6cb83f227288abf6f6e975dcb48",
       "private": false,
       "remote_weight_SHA256": "c309b21b06cf08a15dbb37173721e865540d221355f0b427287701381391955d",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-random75-b15",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-random75-b15",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-random75-b15",
+      "revision": "a6810b8297756fbe28f74f8a4e2407735b3f119f",
+      "private": false,
+      "remote_weight_SHA256": "9471f9e1433c56195a1c827eef0789b117a8bda94bcea224d39b2c389366a7c6",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-prefix-b18",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-prefix-b18",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-prefix-b18",
+      "revision": "1f54f489335eb7926fbba4645a3f48138d109a81",
+      "private": false,
+      "remote_weight_SHA256": "3905af5ab79f928335eb6d7ffdde2479f3c0bd21614c4b837c3237e96825dda3",
+      "verified": true
+    },
+    {
+      "id": "qwen25-3b-dapo-prefix-replay96",
+      "repo_id": "huaq99/mtrl-qwen25-3b-en-is-dapo-prefix-replay96",
+      "url": "https://huggingface.co/huaq99/mtrl-qwen25-3b-en-is-dapo-prefix-replay96",
+      "revision": "63dfb7910ec1f3a55faeeb69e8a7e69d297352be",
+      "private": false,
+      "remote_weight_SHA256": "29d8e983cdf58fc4a16955ef2c5eb5670b18c1de1a6bae64299d24cb77ce8228",
       "verified": true
     }
   ]

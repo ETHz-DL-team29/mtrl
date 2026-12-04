@@ -1,6 +1,12 @@
 > English-only documentation and report edition: [scope and original-data recovery](results/local_translation_release_2026-11-24/ENGLISH_EDITION.md).
 
-# December 2 translation checkpoint
+# December 4 efficiency results
+
+On the full WMT26 evaluation, the selected online prefix-reuse checkpoint scored **19.867 BLEU / 40.074 chrF++**. Historical P96 remains the quality comparator at **22.319 / 41.727**. On 22 fixed candidate groups, prefix reuse reduced measured policy-update FLOPs by **60.15%**. In a separate offline replay, all 96 historical updates were reproduced with a **0.00916% relative L2 difference in the cumulative adapter update** and identical translations on 64/64 development items.
+
+[Both rounds and evaluation details](results/efficiency_2026-12-04/README.md) · [Download the three adapters](models/HUGGING_FACE.md#december-4-efficiency-adapters)
+
+## December 2 translation checkpoint
 
 **P96** achieves **22.319 BLEU / 41.727 chrF++** on all 198 WMT26 English-to-Icelandic documents. The same 3B SFT R0 scores 19.757 / 39.719. Both paired intervals for the improvement over R0 exclude zero.
 

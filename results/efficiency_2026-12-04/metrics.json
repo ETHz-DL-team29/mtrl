@@ -1,0 +1,301 @@
+{
+  "pilot": {
+    "historical_hold": {
+      "R0": {
+        "n": 240,
+        "bleu": 17.829190510657718,
+        "chrfpp": 41.147855153649274
+      },
+      "prefix_batch18": {
+        "n": 240,
+        "bleu": 17.805045731540364,
+        "chrfpp": 41.30396169419397
+      },
+      "random75_batch15": {
+        "n": 240,
+        "bleu": 17.98518418414712,
+        "chrfpp": 41.42454783244898
+      }
+    },
+    "selection": {
+      "exact": "B",
+      "approx": "random",
+      "fraction": 0.75,
+      "groups": 6
+    },
+    "budget_lock": {
+      "common_seconds": 9366.78269296975,
+      "arms": {
+        "exact": {
+          "matched_batches": 15,
+          "matched_time_batch": 18,
+          "last": 19,
+          "elapsed": 9444.672184206998
+        },
+        "approx": {
+          "matched_batches": 15,
+          "matched_time_batch": 15,
+          "last": 15,
+          "elapsed": 9366.78269296975
+        }
+      }
+    },
+    "paired_random_minus_prefix": {
+      "BLEU": {
+        "delta": 0.1801384526067551,
+        "lo": -0.049242606218419464,
+        "hi": 0.5043245138281776,
+        "clusters": 240,
+        "unit": "source"
+      },
+      "chrF++": {
+        "delta": 0.12058613825500686,
+        "lo": -0.2916007480266606,
+        "hi": 0.5383718792551866,
+        "clusters": 240,
+        "unit": "source"
+      }
+    }
+  },
+  "overnight": {
+    "wmt26": {
+      "BLEU": {
+        "scores": {
+          "R0": 19.757162284647453,
+          "P96": 22.31909999029045,
+          "candidate": 19.867286861333863
+        },
+        "intervals": {
+          "R0": [
+            -1.3823987942980427,
+            1.7294510400501235
+          ],
+          "P96": [
+            -5.459048988368119,
+            -0.2712131162621079
+          ]
+        },
+        "retention": 0.042984876815640796,
+        "margin": 0.5124,
+        "noninferior": false
+      },
+      "chrF++": {
+        "scores": {
+          "R0": 39.718915382450255,
+          "P96": 41.72740238064035,
+          "candidate": 40.07353929566669
+        },
+        "intervals": {
+          "R0": [
+            -0.7479474285697065,
+            1.6133370883212819
+          ],
+          "P96": [
+            -2.9951933491888374,
+            -0.4614374828441237
+          ]
+        },
+        "retention": 0.1765627128958255,
+        "margin": 0.4016,
+        "noninferior": false
+      }
+    },
+    "selection": {
+      "block": 18,
+      "sha256": "3905af5ab79f928335eb6d7ffdde2479f3c0bd21614c4b837c3237e96825dda3",
+      "unix": 1796355113.812076
+    },
+    "development": {
+      "18": {
+        "n": 64,
+        "bleu": 20.167701020699674,
+        "chrfpp": 42.980158869790216
+      },
+      "24": {
+        "n": 64,
+        "bleu": 20.144786851965453,
+        "chrfpp": 42.581692738725245
+      },
+      "30": {
+        "n": 64,
+        "bleu": 19.724578592713858,
+        "chrfpp": 42.577880609917514
+      },
+      "36": {
+        "n": 64,
+        "bleu": 19.12397413462225,
+        "chrfpp": 42.233717421950786
+      }
+    },
+    "primary22": {
+      "independent_sources": 22,
+      "FLOPs": {
+        "B": 609948684828672,
+        "prompt": 675440857022464,
+        "plain": 1530744821891072
+      },
+      "prefix_vs_plain": 0.601534706434515,
+      "prompt_vs_plain": 0.5587501931327594,
+      "full_vs_prompt": 0.09696211224547502,
+      "median_peak_GiB": {
+        "B": 13.224676370620728,
+        "prompt": 13.251252889633179,
+        "plain": 12.962003231048584
+      }
+    },
+    "replay_parameter_agreement": {
+      "block": 48,
+      "step": 96,
+      "sampled_coords": 80640,
+      "sampled_relative_l2": 0.00014067999079676587,
+      "sampled_update_cosine": 0.9999999901046654,
+      "sampled_max_abs_parameter_error": 7.816706784069538e-07,
+      "full_count": 119734272,
+      "full_relative_l2": 9.1553189042684e-05,
+      "full_update_cosine": 0.9999999958090072,
+      "full_max_abs_parameter_error": 2.0400620996952057e-06,
+      "historical_sha256": "a8733e2c3fbec0a2d5795044180057ec121744c4507f9fb45e51484fae7e9919"
+    },
+    "replay_dev": {
+      "block": 48,
+      "updates": 96,
+      "dev_size": 64,
+      "identical_hypotheses": 64,
+      "metrics": {
+        "ordinary": {
+          "n": 64,
+          "chrfpp": 43.45172419934409,
+          "bleu": 20.275118578645827,
+          "truncated": 0,
+          "severe_repetition": 0
+        },
+        "prefix": {
+          "n": 64,
+          "chrfpp": 43.45172419934409,
+          "bleu": 20.275118578645827,
+          "truncated": 0,
+          "severe_repetition": 0
+        }
+      },
+      "historical_sha256": "a8733e2c3fbec0a2d5795044180057ec121744c4507f9fb45e51484fae7e9919",
+      "scope": "paired greedy inference, same 64 development sources on same L4; no WMT rescoring"
+    },
+    "matched_compute_projection": {
+      "matched_historical_48_batches": true,
+      "historical_replayed_batches": 48,
+      "same_candidate_and_reward_train_cost_projection": true,
+      "stages": {
+        "R0-P32": {
+          "historical_acquisition": 14328242223841280,
+          "ordinary_updates": 27399379351633920,
+          "tree_updates": 10484346583089152,
+          "matched_total_saved": 0.4053677667189719,
+          "completed_replay_batches": 16,
+          "stage_batches": 16
+        },
+        "P32-P64": {
+          "historical_acquisition": 14114782773248000,
+          "ordinary_updates": 26927349836218368,
+          "tree_updates": 11266734983643136,
+          "matched_total_saved": 0.3815741009755207,
+          "completed_replay_batches": 16,
+          "stage_batches": 16
+        },
+        "P64-P88": {
+          "historical_acquisition": 10691892311097344,
+          "ordinary_updates": 20347950866628608,
+          "tree_updates": 8322641691836416,
+          "matched_total_saved": 0.38741526836776996,
+          "completed_replay_batches": 12,
+          "stage_batches": 12
+        },
+        "P88-P96": {
+          "historical_acquisition": 3568159704285184,
+          "ordinary_updates": 6820233395404800,
+          "tree_updates": 2911689666035712,
+          "matched_total_saved": 0.37624141595929106,
+          "completed_replay_batches": 4,
+          "stage_batches": 4
+        }
+      },
+      "summed_components": {
+        "historical_acquisition": 42703077012471808,
+        "ordinary_updates": 81494913449885696,
+        "tree_updates": 32985412924604416
+      },
+      "ordinary_total_PFLOPs": 124.19799046235751,
+      "prefix_total_PFLOPs": 75.68848993707623,
+      "saving": 0.39058200816851185,
+      "limitation": "Same historical acquisitions charged to both. No claim that the prefix actor regenerated those candidates online. Neither repeated experiments nor scoring WMT are counted as optimizer FLOPs."
+    },
+    "source_exposure": {
+      "endpoint": 18,
+      "selected": {
+        "attempted_groups": 144,
+        "accepted_groups": 144,
+        "unique_accepted_source_ids": 144,
+        "generated_candidates": 9216,
+        "accepted_G_distribution": {
+          "64": 144
+        }
+      },
+      "entire_prefix_exploration": {
+        "attempted_groups": 320,
+        "accepted_groups": 320,
+        "unique_accepted_source_ids": 320,
+        "generated_candidates": 20480,
+        "accepted_G_distribution": {
+          "64": 320
+        }
+      },
+      "historical_P96": {
+        "attempted_groups": 1155,
+        "accepted_groups": 1152,
+        "unique_accepted_source_ids": 1067,
+        "generated_candidates": 24672,
+        "accepted_G_distribution": {
+          "64": 128,
+          "16": 1024
+        }
+      },
+      "historical_stages": {
+        "R0-P32": {
+          "attempted_groups": 129,
+          "accepted_groups": 128,
+          "unique_accepted_source_ids": 128,
+          "generated_candidates": 8256,
+          "accepted_G_distribution": {
+            "64": 128
+          }
+        },
+        "P32-P64": {
+          "attempted_groups": 512,
+          "accepted_groups": 512,
+          "unique_accepted_source_ids": 512,
+          "generated_candidates": 8192,
+          "accepted_G_distribution": {
+            "16": 512
+          }
+        },
+        "P64-P88": {
+          "attempted_groups": 384,
+          "accepted_groups": 384,
+          "unique_accepted_source_ids": 384,
+          "generated_candidates": 6144,
+          "accepted_G_distribution": {
+            "16": 384
+          }
+        },
+        "P88-P96": {
+          "attempted_groups": 130,
+          "accepted_groups": 128,
+          "unique_accepted_source_ids": 128,
+          "generated_candidates": 2080,
+          "accepted_G_distribution": {
+            "16": 128
+          }
+        }
+      }
+    }
+  }
+}
