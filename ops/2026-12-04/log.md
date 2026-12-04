@@ -46,3 +46,4 @@ synced to `ops/2026-12-04/queue.log`.
 - 06:37 run 6 step 360, entropy 1.48, val chrF++ 33.9 -> 35.4 (step 299).
 - 06:52 run 6 step 702, entropy 1.40, val chrF++ 36.2 / 10.98 (step 499).
 - 07:07 run 6 done rc=0 (47 min). Evaluations started (DAPO from SFT: val-best s599).
+- 07:22 evaluations 3/6 done (DAPO from SFT s599, GRPO seeds 1 s599 and 2 s899); GRPO from base s299 running. ~4.5 min each.
