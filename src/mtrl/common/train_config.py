@@ -117,6 +117,10 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError("algorithm.ppo_epochs must be >= 1")
         if isinstance(cfg.algorithm["zero_var_eps"], bool) or cfg.algorithm["zero_var_eps"] < 0:
             raise ValueError("algorithm.zero_var_eps must be a non-negative number")
+        k = cfg.algorithm["update_rollouts"]
+        if k is not None and (isinstance(k, bool) or not isinstance(k, int) or k < 2 or k % 2
+                              or k > cfg.algorithm["group"]):
+            raise ValueError("algorithm.update_rollouts must be null or an even int in [2, group]")
         if not isinstance(cfg.algorithm["normalize_std"], bool):
             raise ValueError("algorithm.normalize_std must be a bool")
     missing = [k for k in ("max_reasoning_tokens", "sampling") if k not in cfg.eval]

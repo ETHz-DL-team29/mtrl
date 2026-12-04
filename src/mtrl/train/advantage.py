@@ -28,3 +28,13 @@ def group_advantages(rewards, *, zero_var_eps: float = ZERO_VAR_EPS, normalize_s
     raw = centered / (std + eps) if normalize_std else centered
     adv = torch.where(live[:, None], raw, torch.zeros_like(r))
     return adv, live
+
+
+def max_variance_subset(rewards, k: int):
+    """rewards [B, G] -> indices [B, k] of the k rollouts per group to update on: the k // 2
+    lowest and k // 2 highest rewards (PODS max-variance down-sampling, k even). The
+    advantages are then recomputed on the subset."""
+    import torch
+
+    order = torch.argsort(rewards.float(), dim=1, stable=True)
+    return torch.cat([order[:, :k // 2], order[:, -(k // 2):]], dim=1)
