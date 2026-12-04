@@ -85,3 +85,7 @@ Dev table with paired bootstrap: `summary_final.md`. Compute from the train logs
 Next: seeds 1–2 for A + C and C (the efficiency claim needs them), quality-vs-cumulative-B curves for the
 report, and Exp II candidate B (prompt prefix without gradient). Code and configs: branch `work/2026-12-04`
 (and `feat/rollout-downsample`), nothing merged into main, nothing pushed to GitHub.
+
+## Day run 2026-12-04: Exp II seeds
+
+- 10:42 started `ops/2026-12-04/queue_seeds.sh` (tmux `seeds`, log `runs/_ops/2026-12-04_seeds/queue.log`) on 1d46984: `exp2_downsample4_seed{1,2}`, `exp2_ppo1_downsample4_seed{1,2}`, then dev evaluation. ETA ~14:05.
