@@ -101,7 +101,9 @@ def _sample_until_signal(s: Session, step: int, score_fn):
 def train(run) -> None:
     import torch
 
+    from mtrl.generation.hf_generate import select_rows
     from mtrl.scoring.reward import score_translations
+    from mtrl.train.advantage import group_advantages, max_variance_subset
     from mtrl.train.losses import pg_loss, step_denominator
     from mtrl.train.masks import NEEDS_ENTROPY, MaskContext, build_mask, content_vocab_mask
 
@@ -109,6 +111,7 @@ def train(run) -> None:
     t = s.cfg
     a, sched = t.algorithm, t.schedule
     G = a["group"]
+    U = a["update_rollouts"] or G             # rollouts per group that enter the update
     mask_cfg = dict(t.mask)
     mask_name = mask_cfg.pop("name")
     vocab_file = mask_cfg.pop("vocab_file", None)
@@ -148,6 +151,11 @@ def train(run) -> None:
                 break
             t_step = time.time()
             batches, scores, R, adv, live, cost = _sample_until_signal(s, step, score_fn)
+            if U < G:            # PODS: generate and score G, update on the max-variance U, advantages on those
+                keep = max_variance_subset(R, U)
+                batches = [select_rows(b, keep[i].tolist()) for i, b in enumerate(batches)]
+                adv, live = group_advantages(R.gather(1, keep), zero_var_eps=a["zero_var_eps"],
+                                             normalize_std=a["normalize_std"])
             b_test = forward_flops(cost["rollout_tokens"], n_params) + forward_flops(cost["metricx_tokens"], n_params_scorer)
             s.extra["gen_tokens"] = s.extra.get("gen_tokens", 0) + cost["rollout_tokens"]
             rec = {"step": step, "reward": float(R.mean()), "reward_std": float(R.std(1, unbiased=False).mean()),
@@ -172,7 +180,7 @@ def train(run) -> None:
                             if need_old:
                                 parts = [token_logprobs(s.model, batch.input_ids[i:i + mb], batch.attention_mask[i:i + mb],
                                                         batch.tokens[i:i + mb], want_entropy=mask_name in NEEDS_ENTROPY)
-                                         for i in range(0, G, mb)]
+                                         for i in range(0, U, mb)]
                                 old = torch.cat([p[0] for p in parts])
                                 ent_ctx = torch.cat([p[1] for p in parts]) if mask_name in NEEDS_ENTROPY else None
                             if a["kl_coef"]:
@@ -186,7 +194,7 @@ def train(run) -> None:
                                     ref = torch.cat([token_logprobs(s.model, batch.input_ids[i:i + mb],
                                                                     batch.attention_mask[i:i + mb],
                                                                     batch.tokens[i:i + mb], want_entropy=False)[0]
-                                                     for i in range(0, G, mb)])
+                                                     for i in range(0, U, mb)])
                                 if s.ref_adapter:
                                     s.model.set_adapter("default")         # trainable again
                     tstart = batch.translation_start
@@ -196,8 +204,8 @@ def train(run) -> None:
                                                                 entropy=ent_ctx, translation_start=tstart, **ctx_extra),
                                          **mask_cfg)
                     groups.append((batch, adv[b].cuda(), old, ref, sampled, weights))
-                N = len(groups) * G
-                denom = step_denominator([g[5] for g in groups], a["loss_agg"], n_rollouts=a["prompts_per_step"] * G,
+                N = len(groups) * U
+                denom = step_denominator([g[5] for g in groups], a["loss_agg"], n_rollouts=a["prompts_per_step"] * U,
                                          max_len=t.rollout["max_new_tokens"])
                 n_sampled = max(1, sum(int(g[4].sum()) for g in groups))
 
@@ -208,7 +216,7 @@ def train(run) -> None:
                 for epoch in range(a["ppo_epochs"]):
                     s.optimizer.zero_grad(set_to_none=True)
                     for batch, A, old, ref, sampled, weights in groups:
-                        for i in range(0, G, mb):
+                        for i in range(0, U, mb):
                             sl = slice(i, i + mb)
                             logp, ent = token_logprobs(s.model, batch.input_ids[sl], batch.attention_mask[sl],
                                                        batch.tokens[sl], want_entropy=True)

@@ -178,6 +178,15 @@ def split_groups(batch: Batch, group: int) -> list[Batch]:
     return out
 
 
+def select_rows(batch: Batch, rows: list[int]) -> Batch:
+    """The Batch of the given rollouts (rows) of one group; padding columns are kept."""
+    pick = lambda x: None if x is None else x[rows]   # noqa: E731
+    return Batch(input_ids=batch.input_ids[rows], attention_mask=batch.attention_mask[rows],
+                 tokens=batch.tokens[rows], valid=batch.valid[rows], prompt_len=batch.prompt_len,
+                 rollouts=[batch.rollouts[i] for i in rows], translation_start=pick(batch.translation_start),
+                 reasoning_capped=pick(batch.reasoning_capped), forced_span=batch.forced_span)
+
+
 def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, template: str,
                     thinking: bool, max_new_tokens: int, batch_size: int, model_name: str,
                     max_reasoning_tokens: int | None = None, sampling: dict | None = None) -> list[Rollout]:

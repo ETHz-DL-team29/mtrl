@@ -144,3 +144,15 @@ def test_k3_kl_is_non_negative_and_zero_at_the_reference():
     _, st0 = pg_loss(new, new.detach(), torch.zeros(3), w, clip_low=0.2, clip_high=0.28, agg="token", denom=12,
                      logp_ref=new.detach(), kl_coef=0.1)
     assert st0["kl_sum"] == pytest.approx(0.0, abs=1e-6)
+
+
+def test_max_variance_subset_takes_the_extremes():
+    from mtrl.train.advantage import max_variance_subset
+
+    R = torch.tensor([[0.5, 0.1, 0.9, 0.3, 0.7, 0.2, 0.8, 0.4],
+                      [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]])
+    idx = max_variance_subset(R, 4)
+    assert sorted(idx[0].tolist()) == [1, 2, 5, 6]          # 0.1, 0.2 and 0.8, 0.9
+    assert idx.shape == (2, 4) and len(set(idx[1].tolist())) == 4
+    sub = R.gather(1, idx)
+    assert sub[0].std(unbiased=False) > R[0].std(unbiased=False)
