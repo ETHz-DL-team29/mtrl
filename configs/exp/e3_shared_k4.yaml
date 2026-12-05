@@ -1,0 +1,4 @@
+base: configs/exp/base.yaml
+run_name: exp/e3_shared_k4
+algo: grpo
+rl: {prefix: {K: 4}}

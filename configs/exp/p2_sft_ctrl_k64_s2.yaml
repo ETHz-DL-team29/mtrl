@@ -1,0 +1,11 @@
+# Plateau test, round 2: more SFT from plateau/sft, stopped at the budget of plateau/grpo_k64_s2.
+base: configs/exp/base.yaml
+run_name: plateau/sft_ctrl_k64_s2
+seed: 2
+algo: sft
+init_from: plateau/sft
+data: {offset: 0, limit: 5000}
+optim: {lr: 1.0e-5, warmup_steps: 20}
+budget: {max_steps: 100000, match_budget_of: plateau/grpo_k64_s2}
+sft: {batch_size: 32}
+eval: {every_steps: 150, sets: {sent_dev: 200}}

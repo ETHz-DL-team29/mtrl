@@ -1,0 +1,4 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/grpo_subset_random
+algo: grpo
+rl: {mask: {regime: subset, q: 0.5}}

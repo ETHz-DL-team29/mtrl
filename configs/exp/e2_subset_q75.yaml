@@ -1,0 +1,4 @@
+base: configs/exp/base.yaml
+run_name: exp/e2_subset_q75
+algo: grpo
+rl: {mask: {regime: subset, q: 0.75}}

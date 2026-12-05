@@ -1,0 +1,15 @@
+# Plateau test (Qwen3.5-0.8B): does RL add anything once SFT has stopped improving?
+#   python scripts/run_suite.py configs/suites/plateau.yaml --train-only
+# SFT to the dev plateau, then three seeds of GRPO (no reasoning) on top, each with an
+# SFT continuation of equal budget as control. Judged on the sentence-level dev set
+# (200 segments per direction); no document-level final evaluation.
+train:
+  - configs/exp/p0_sft_plateau.yaml
+  - configs/exp/p_grpo_k0_s0.yaml
+  - configs/exp/p_sft_ctrl_s0.yaml
+  - configs/exp/p_grpo_k0_s1.yaml
+  - configs/exp/p_sft_ctrl_s1.yaml
+  - configs/exp/p_grpo_k0_s2.yaml
+  - configs/exp/p_sft_ctrl_s2.yaml
+anchor: plateau/sft
+sft_baseline: plateau/sft_ctrl_s0

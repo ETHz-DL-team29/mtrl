@@ -7,6 +7,7 @@ GPU queries use NVML (pynvml) so the main process never creates a CUDA context
 from __future__ import annotations
 
 import os
+import sys
 
 from mtrl.common.config import EnvConfig, load_dotenv
 
@@ -19,6 +20,16 @@ def setup_env(env_cfg: EnvConfig) -> None:
         if key in env_cfg.paths:
             os.environ[var] = str(env_cfg.path(key))
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    # Stages are started with an env's interpreter by absolute path, without activating the
+    # env, so its bin/ is not on PATH. Tools that libraries call by name live there
+    # (vLLM's flashinfer builds a sampling kernel with `ninja` on first use).
+    bin_dir = os.path.dirname(sys.executable)
+    if bin_dir not in os.environ.get("PATH", "").split(os.pathsep):
+        os.environ["PATH"] = bin_dir + os.pathsep + os.environ.get("PATH", "")
+    # CUDA numbers GPUs fastest-first by default, nvidia-smi / NVML by PCI bus. On a mixed
+    # machine "device 0" is then a different card for each; make CUDA follow nvidia-smi,
+    # so CUDA_VISIBLE_DEVICES and the NVML checks below refer to the same GPU.
+    os.environ.setdefault("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
 
 
 def check_capabilities(env_cfg: EnvConfig) -> dict:

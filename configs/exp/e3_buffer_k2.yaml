@@ -1,0 +1,9 @@
+# Prefixes from a replay buffer. A source must come back for the buffer to be hit, so this
+# run and its control (e3_pool_control) use a small pool of 64 sources per direction
+# (each source is visited about 5 times in 200 steps). Compare these two with each other,
+# not with the runs that draw fresh sources.
+base: configs/exp/base.yaml
+run_name: exp/e3_buffer_k2
+algo: grpo
+data: {offset: 4000, limit: 64}
+rl: {prefix: {K: 2, source: buffer}}

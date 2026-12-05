@@ -36,3 +36,53 @@ def rollout_cost(rollouts: Iterable, n_params: float) -> dict:
 
 def scoring_cost(n_inputs: int, avg_tokens: float, n_params_scorer: float) -> float:
     return forward_flops(n_inputs * avg_tokens, n_params_scorer)
+
+
+class BudgetLedger:
+    """Cumulative compute of a training run, split as in the proposal:
+
+      B_test = forward-only compute for rollouts (context + generated tokens, 2N each)
+               and reward scoring (2 * N_scorer per scorer input token);
+      B_back = parameter-update compute: 6N per token in a pass with gradient, 2N per
+               token encoded without gradient inside the update (no-grad prefix, old log-probs).
+
+    Token counts are what the trainer actually executed. `start` carries the totals of
+    the run this one was initialised from, so B is cumulative from the pretrained model.
+    Evaluation compute is never added.
+    """
+
+    KEYS = ("gen_context_tokens", "gen_new_tokens", "score_tokens", "back_grad_tokens",
+            "back_nograd_tokens", "b_test_gen", "b_test_score", "b_back")
+
+    def __init__(self, n_params: float, scorer_n_params: float, start: dict | None = None):
+        self.n, self.ns = float(n_params), float(scorer_n_params)
+        self.t = {k: float((start or {}).get(k, 0.0)) for k in self.KEYS}
+
+    def add_gen(self, context_tokens: int, new_tokens: int) -> None:
+        self.t["gen_context_tokens"] += context_tokens
+        self.t["gen_new_tokens"] += new_tokens
+        self.t["b_test_gen"] += forward_flops(context_tokens + new_tokens, self.n)
+
+    def add_score(self, scorer_tokens: int) -> None:
+        self.t["score_tokens"] += scorer_tokens
+        self.t["b_test_score"] += forward_flops(scorer_tokens, self.ns)
+
+    def add_back(self, grad_tokens: int, nograd_tokens: int = 0) -> None:
+        self.t["back_grad_tokens"] += grad_tokens
+        self.t["back_nograd_tokens"] += nograd_tokens
+        self.t["b_back"] += train_flops(grad_tokens, self.n) + forward_flops(nograd_tokens, self.n)
+
+    @property
+    def b_test(self) -> float:
+        return self.t["b_test_gen"] + self.t["b_test_score"]
+
+    @property
+    def b_back(self) -> float:
+        return self.t["b_back"]
+
+    @property
+    def total(self) -> float:
+        return self.b_test + self.b_back
+
+    def snapshot(self) -> dict:
+        return {**self.t, "b_test": self.b_test, "total_flops": self.total}

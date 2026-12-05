@@ -1,0 +1,52 @@
+# Main suite: Experiments I-IV of the proposal with Qwen3.5-0.8B, one seed.
+#   python scripts/run_suite.py configs/suites/main.yaml      (scoring env, inside tmux)
+#   python scripts/report.py configs/suites/main.yaml
+# Runs execute one after another on the single GPU; finished runs are skipped on re-run.
+# Order matters: R0 first (every run starts from it), e1_grpo_k256 before r_sft_matched
+# (the SFT baseline is given that run's budget).
+train:
+  - configs/exp/r0_sft_warmup.yaml
+  # Experiment I: compute-quality frontier, full-token updates
+  - configs/exp/e1_grpo_k0.yaml
+  - configs/exp/e1_dapo_k0.yaml
+  - configs/exp/e1_grpo_k64.yaml
+  - configs/exp/e1_dapo_k64.yaml
+  - configs/exp/e1_grpo_k256.yaml
+  - configs/exp/r_sft_matched.yaml
+  # Experiment II: selective token updates (regime i = e1_grpo_k64)
+  - configs/exp/e2_translation.yaml
+  - configs/exp/e2_subset_q25.yaml
+  - configs/exp/e2_subset_q50.yaml
+  - configs/exp/e2_subset_q75.yaml
+  - configs/exp/e2_entropy_q50.yaml
+  # Experiment III: reasoning-prefix reuse (no reuse = e1_grpo_k64)
+  - configs/exp/e3_shared_k4.yaml
+  - configs/exp/e3_shared_k2.yaml
+  - configs/exp/e3_shared_k1.yaml
+  - configs/exp/e3_masked_k2.yaml
+  - configs/exp/e3_masked_k1.yaml
+  - configs/exp/e3_pool_control.yaml
+  - configs/exp/e3_buffer_k2.yaml
+  # Experiment IV: combination and kappa sweep
+  - configs/exp/e4_combo_k64.yaml
+  - configs/exp/e4_combo_masked.yaml
+  - configs/exp/e4_combo_k256.yaml
+  - configs/exp/e4_translation_k0.yaml
+anchor: exp/r0_sft_warmup          # R0
+sft_baseline: exp/r_sft_matched    # R
+# Final evaluation on the held-out WMT26 documents (document-level decoding is slow, so
+# only the systems that carry the conclusions; add or remove names freely).
+final_eval:
+  split: wmt26_heldout
+  limit: null
+  runs:
+    - exp/r0_sft_warmup
+    - exp/r_sft_matched
+    - exp/e1_grpo_k0
+    - exp/e1_grpo_k64
+    - exp/e2_translation
+    - exp/e3_shared_k2
+    - exp/e4_combo_k64
+zeroshot_eval:
+  - {name: zeroshot/qwen0.8b, model: Qwen/Qwen3.5-0.8B, n_params: 0.8e9}
+failure_baseline: zeroshot/qwen0.8b

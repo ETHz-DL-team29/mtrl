@@ -1,0 +1,4 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/grpo_prefix_shared
+algo: grpo
+rl: {prefix: {K: 2}, mask: {regime: translation}}

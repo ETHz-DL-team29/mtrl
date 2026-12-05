@@ -1,0 +1,20 @@
+# Plateau test, round 2 (Qwen3.5-0.8B): the efficiency interventions from the strong SFT model.
+# Every run starts from plateau/sft; three seeds; GRPO kappa = 64 is the reference for the
+# mask and prefix variants, and sft_ctrl_k64 the equal-budget SFT control. Ordered by seed.
+#   python scripts/run_suite.py configs/suites/plateau2.yaml --train-only
+train:
+  - configs/exp/p2_grpo_k64_s0.yaml
+  - configs/exp/p2_trans_k64_s0.yaml
+  - configs/exp/p2_shared2_k64_s0.yaml
+  - configs/exp/p2_combo_k64_s0.yaml
+  - configs/exp/p2_sft_ctrl_k64_s0.yaml
+  - configs/exp/p2_grpo_k64_s1.yaml
+  - configs/exp/p2_trans_k64_s1.yaml
+  - configs/exp/p2_shared2_k64_s1.yaml
+  - configs/exp/p2_combo_k64_s1.yaml
+  - configs/exp/p2_sft_ctrl_k64_s1.yaml
+  - configs/exp/p2_grpo_k64_s2.yaml
+  - configs/exp/p2_trans_k64_s2.yaml
+  - configs/exp/p2_shared2_k64_s2.yaml
+  - configs/exp/p2_combo_k64_s2.yaml
+  - configs/exp/p2_sft_ctrl_k64_s2.yaml

@@ -1,0 +1,39 @@
+Failure-gain matrix on `wmt26_heldout` against baseline `zeroshot/qwen0.8b`. Counts of segments: `fixed` = failure in the baseline, not in the system; `introduced` = the reverse; `both` = in both. Omission = output shorter than the gate's lower length ratio; named entities are approximated by numbers and capitalised words copied from the source.
+
+| system | failure | baseline | system | fixed | introduced | both |
+|---|---|---|---|---|---|---|
+| exp/r0_sft_warmup | source_copying | 31 | 13 | 29 | 11 | 2 |
+| exp/r0_sft_warmup | off_target_language | 315 | 63 | 291 | 39 | 24 |
+| exp/r0_sft_warmup | omission | 5 | 312 | 4 | 311 | 1 |
+| exp/r0_sft_warmup | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/r0_sft_warmup | named_entity_or_number_lost | 367 | 488 | 38 | 159 | 329 |
+| exp/r_sft_matched | source_copying | 31 | 6 | 31 | 6 | 0 |
+| exp/r_sft_matched | off_target_language | 315 | 66 | 287 | 38 | 28 |
+| exp/r_sft_matched | omission | 5 | 427 | 4 | 426 | 1 |
+| exp/r_sft_matched | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/r_sft_matched | named_entity_or_number_lost | 367 | 522 | 25 | 180 | 342 |
+| exp/e1_grpo_k0 | source_copying | 31 | 0 | 31 | 0 | 0 |
+| exp/e1_grpo_k0 | off_target_language | 315 | 167 | 235 | 87 | 80 |
+| exp/e1_grpo_k0 | omission | 5 | 112 | 5 | 112 | 0 |
+| exp/e1_grpo_k0 | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/e1_grpo_k0 | named_entity_or_number_lost | 367 | 367 | 88 | 88 | 279 |
+| exp/e1_grpo_k64 | source_copying | 31 | 2 | 31 | 2 | 0 |
+| exp/e1_grpo_k64 | off_target_language | 315 | 41 | 299 | 25 | 16 |
+| exp/e1_grpo_k64 | omission | 5 | 331 | 2 | 328 | 3 |
+| exp/e1_grpo_k64 | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/e1_grpo_k64 | named_entity_or_number_lost | 367 | 346 | 108 | 87 | 259 |
+| exp/e2_translation | source_copying | 31 | 2 | 31 | 2 | 0 |
+| exp/e2_translation | off_target_language | 315 | 36 | 299 | 20 | 16 |
+| exp/e2_translation | omission | 5 | 465 | 2 | 462 | 3 |
+| exp/e2_translation | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/e2_translation | named_entity_or_number_lost | 367 | 382 | 83 | 98 | 284 |
+| exp/e3_shared_k2 | source_copying | 31 | 0 | 31 | 0 | 0 |
+| exp/e3_shared_k2 | off_target_language | 315 | 29 | 304 | 18 | 11 |
+| exp/e3_shared_k2 | omission | 5 | 255 | 2 | 252 | 3 |
+| exp/e3_shared_k2 | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/e3_shared_k2 | named_entity_or_number_lost | 367 | 323 | 146 | 102 | 221 |
+| exp/e4_combo_k64 | source_copying | 31 | 1 | 31 | 1 | 0 |
+| exp/e4_combo_k64 | off_target_language | 315 | 88 | 291 | 64 | 24 |
+| exp/e4_combo_k64 | omission | 5 | 277 | 4 | 276 | 1 |
+| exp/e4_combo_k64 | empty_or_unparsable | 0 | 0 | 0 | 0 | 0 |
+| exp/e4_combo_k64 | named_entity_or_number_lost | 367 | 399 | 76 | 108 | 291 |

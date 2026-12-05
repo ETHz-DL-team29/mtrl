@@ -1,0 +1,6 @@
+base: configs/exp/base.yaml
+run_name: exp/e1_grpo_k256
+algo: grpo
+rl: {reasoning_budget: 256}
+eval: {every_steps: 50}      # a dev evaluation with 256 reasoning tokens takes about 5 minutes
+optim: {micro_batch: 4}       # long sequences: the pilot peaked at 38 GB with micro_batch 8

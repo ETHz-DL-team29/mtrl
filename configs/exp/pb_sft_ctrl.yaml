@@ -1,0 +1,5 @@
+# Control for plateau_b/grpo_k0: more SFT from plateau_b/sft at the same budget.
+base: configs/exp/p_sft_ctrl_s0.yaml
+run_name: plateau_b/sft_ctrl
+init_from: plateau_b/sft
+budget: {max_steps: 100000, match_budget_of: plateau_b/grpo_k0}

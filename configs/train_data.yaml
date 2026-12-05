@@ -1,0 +1,44 @@
+# Parallel training data (MTData dataset ids) and the dev / held-out splits.
+# Read by scripts/prepare_train_data.py. FLORES and NTREX are left out on purpose
+# (evaluation sets; contamination). Ids were checked with `mtdata list -l eng-xxx`.
+seed: 0
+max_pairs_per_dataset: 40000      # cap per dataset, so that one large corpus does not dominate
+max_pairs_per_direction: 60000    # after filtering and shuffling
+n_sent_dev: 300                   # sentence pairs per direction held out of train -> sent_dev
+n_wmt26_dev_docs: 48              # WMT26 documents (same ones in every direction) -> wmt26_dev; rest -> wmt26_heldout
+filters:
+  min_chars: 20
+  max_chars: 400
+  len_ratio: [0.5, 2.0]           # len(target) / len(source), characters
+  lang_id: true                   # fastText: source must be English, target the target language
+datasets:
+  en-is:
+    - OPUS-ted2020-v1-eng-isl
+    - OPUS-tatoeba-v20230412-eng-isl
+    - OPUS-wikimedia-v20230407-eng-isl
+    - Facebook-wikimatrix-1-eng-isl
+    - Statmt-newsdev_enis-2021-eng-isl
+  en-hy:
+    - OPUS-ted2020-v1-eng-hye
+    - OPUS-tatoeba-v20230412-eng-hye
+    - OPUS-wikimedia-v20230407-eng-hye
+    - Neulab-tedtalks_train-1-eng-hye
+  en-be:
+    - OPUS-ted2020-v1-bel-eng
+    - OPUS-tatoeba-v20230412-bel-eng
+    - OPUS-wikimedia-v20230407-bel-eng
+    - Facebook-wikimatrix-1-bel-eng
+  en-kk:
+    - OPUS-ted2020-v1-eng-kaz
+    - OPUS-tatoeba-v20230412-eng-kaz
+    - OPUS-wikimedia-v20230407-eng-kaz
+    - Facebook-wikimatrix-1-eng-kaz
+    - Statmt-news_commentary-18.1-eng-kaz
+    - Statmt-newsdev_enkk-2019-eng-kaz
+  en-et:
+    - OPUS-ted2020-v1-eng-est
+    - OPUS-tatoeba-v20230412-eng-est
+    - OPUS-wikimedia-v20230407-eng-est
+    - Facebook-wikimatrix-1-eng-est
+    - Statmt-europarl-10-est-eng
+    - Statmt-newsdev_enet-2018-eng-est

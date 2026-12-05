@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mtrl"
 version = "0.1.0"
-description = "Compute-efficient RL for low-resource English->xx MT (zero-shot evaluation stage)"
+description = "Compute-efficient RL for low-resource English->xx MT (zero-shot evaluation and RL post-training)"
 requires-python = ">=3.10"
-# Heavy GPU deps (vllm, torch, comet, ...) are installed by setup/install_local_4070S_12G.sh.
+# Heavy GPU deps (vllm, torch, comet, ...) are installed by the setup/install_*.sh scripts.
 dependencies = ["pyyaml", "pandas", "matplotlib"]
 
 [tool.setuptools.packages.find]

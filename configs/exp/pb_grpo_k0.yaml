@@ -1,0 +1,4 @@
+# GRPO without reasoning on top of the second SFT starting point (plateau_b/sft).
+base: configs/exp/p_grpo_k0_s0.yaml
+run_name: plateau_b/grpo_k0
+init_from: plateau_b/sft

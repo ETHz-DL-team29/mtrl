@@ -1,0 +1,4 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/sft_matched
+algo: sft
+budget: {max_steps: 1000, match_budget_of: smoke/grpo_full}

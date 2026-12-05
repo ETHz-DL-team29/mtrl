@@ -1,0 +1,6 @@
+# Plateau test, second SFT starting point: same as p0_sft_plateau.yaml with seed 1 (other data
+# order and initialisation of the shuffle), to measure how much the result depends on the
+# SFT checkpoint the RL runs start from.
+base: configs/exp/p0_sft_plateau.yaml
+run_name: plateau_b/sft
+seed: 1

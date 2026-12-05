@@ -1,0 +1,12 @@
+# Smoke test with Qwen3.5-2B: checks that SFT and RL updates fit on the GPU (fp32 weights
+# plus AdamW state are about 24 GB for 2B parameters).
+train:
+  - configs/train/smoke_sft.yaml
+  - configs/train/smoke_grpo_full.yaml
+  - configs/train/smoke_grpo_translation.yaml
+overrides:
+  model: {name: Qwen/Qwen3.5-2B, n_params: 2.0e9}
+  optim: {micro_batch: 4}
+rename: [smoke/, smoke2b/]
+anchor: smoke2b/sft
+sft_baseline: null

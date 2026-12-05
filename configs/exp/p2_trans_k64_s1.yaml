@@ -1,0 +1,9 @@
+# Plateau test, round 2: GRPO with 64-token reasoning on top of plateau/sft, translation-only update (Experiment II), seed 1.
+base: configs/exp/base.yaml
+run_name: plateau/trans_k64_s1
+seed: 1
+algo: grpo
+init_from: plateau/sft
+data: {offset: 0, limit: 5000}
+rl: {reasoning_budget: 64, mask: {regime: translation}}
+eval: {every_steps: 50, sets: {sent_dev: 200}}

@@ -1,0 +1,7 @@
+# Plateau test with a second SFT starting point (seed 1): SFT to the cap, then GRPO (no
+# reasoning) and its equal-budget SFT control on top. Compare with plateau.yaml, seed 0.
+#   python scripts/run_suite.py configs/suites/plateau_b.yaml --train-only
+train:
+  - configs/exp/pb_sft_seed1.yaml
+  - configs/exp/pb_grpo_k0.yaml
+  - configs/exp/pb_sft_ctrl.yaml

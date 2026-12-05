@@ -1,0 +1,4 @@
+base: configs/exp/base.yaml
+run_name: exp/e4_combo_masked
+algo: grpo
+rl: {mask: {regime: translation}, prefix: {K: 2, perturb: true}}

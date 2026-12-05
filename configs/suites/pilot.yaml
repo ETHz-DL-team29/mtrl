@@ -1,0 +1,16 @@
+# Pilot: 20 steps of four representative RL runs from the real warm-up, to measure time
+# per step and memory on this GPU and to check that rewards have variance. Results go to
+# runs/pilot/ and are not part of the experiments. Needs exp/r0_sft_warmup.
+train:
+  - configs/exp/e1_grpo_k0.yaml
+  - configs/exp/e1_grpo_k64.yaml
+  - configs/exp/e1_grpo_k256.yaml
+  - configs/exp/e4_combo_k64.yaml
+overrides:
+  init_from: exp/r0_sft_warmup
+  budget: {max_steps: 20}
+  eval: {every_steps: 20}
+  save_checkpoint: false
+rename: [exp/, pilot/]
+anchor: null
+sft_baseline: null

@@ -1,0 +1,5 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/grpo_prefix_buffer
+algo: grpo
+data: {offset: 0, limit: 2}
+rl: {prefix: {K: 2, source: buffer}, mask: {regime: translation}}

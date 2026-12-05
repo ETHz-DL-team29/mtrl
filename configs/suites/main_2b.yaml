@@ -1,0 +1,28 @@
+# The frontier and the headline interventions again with Qwen3.5-2B (same config files,
+# the model swapped in through `overrides`; runs go to runs/exp2b/...). Run it after
+# main.yaml has shown which settings are worth repeating, and edit the list accordingly.
+# Only the 2B smoke suite (configs/suites/smoke_2b.yaml) has been executed: SFT and RL
+# updates peaked at 39 GB of 48 GB with micro_batch 4, hence the smaller batches here and
+# no kappa = 256 run. Expect roughly 2.5x the time per step of the 0.8B suite.
+train:
+  - configs/exp/r0_sft_warmup.yaml
+  - configs/exp/e1_grpo_k0.yaml
+  - configs/exp/e1_grpo_k64.yaml
+  - configs/exp/r_sft_matched_k64.yaml
+  - configs/exp/e2_translation.yaml
+  - configs/exp/e3_shared_k2.yaml
+  - configs/exp/e4_combo_k64.yaml
+overrides:
+  model: {name: Qwen/Qwen3.5-2B, n_params: 2.0e9}
+  optim: {micro_batch: 2}
+  rl: {gen_batch_size: 64}
+  eval: {batch_size: 64}
+rename: [exp/, exp2b/]
+anchor: exp2b/r0_sft_warmup
+sft_baseline: exp2b/r_sft_matched
+final_eval:
+  split: wmt26_heldout
+  runs: [exp2b/r0_sft_warmup, exp2b/r_sft_matched, exp2b/e1_grpo_k64, exp2b/e4_combo_k64]
+zeroshot_eval:
+  - {name: zeroshot/qwen2b, model: Qwen/Qwen3.5-2B, n_params: 2.0e9}
+failure_baseline: zeroshot/qwen2b

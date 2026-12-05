@@ -1,0 +1,7 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/sft
+algo: sft
+init_from: null
+budget: {max_steps: 40}
+sft: {batch_size: 16}
+save_checkpoint: true

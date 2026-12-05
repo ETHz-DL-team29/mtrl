@@ -1,0 +1,17 @@
+# Plateau test with Qwen3.5-2B: the same configs as plateau.yaml with the model swapped in.
+# Batches are smaller to fit the 48 GB card: micro_batch 2 ran out of memory at SFT step 166 (2026-11-26), so 1.
+#   python scripts/run_suite.py configs/suites/plateau_2b.yaml --train-only
+train:
+  - configs/exp/p0_sft_plateau.yaml
+  - configs/exp/p_grpo_k0_s0.yaml
+  - configs/exp/p_sft_ctrl_s0.yaml
+  - configs/exp/p_grpo_k0_s1.yaml
+  - configs/exp/p_sft_ctrl_s1.yaml
+  - configs/exp/p_grpo_k0_s2.yaml
+  - configs/exp/p_sft_ctrl_s2.yaml
+overrides:
+  model: {name: Qwen/Qwen3.5-2B, n_params: 2.0e9}
+  optim: {micro_batch: 1}
+  rl: {gen_batch_size: 64}
+  eval: {batch_size: 64}
+rename: [plateau/, plateau2b/]

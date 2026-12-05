@@ -1,0 +1,12 @@
+# Plateau test, step 1: SFT from the pretrained model until the dev chrF++ stops improving.
+# Rows 0-4999 of every direction are kept back for step 2 (RL on top vs more SFT), so both
+# continuations see sources this run has not trained on.
+base: configs/exp/base.yaml
+run_name: plateau/sft
+algo: sft
+init_from: null
+data: {offset: 5000, limit: null}
+optim: {lr: 1.0e-5, warmup_steps: 20}
+budget: {max_steps: 7500, early_stop: {metric: sent_dev.chrf, patience: 3, min_delta: 0.3}}   # 7500 steps = about one pass
+sft: {batch_size: 32}
+eval: {every_steps: 500, sets: {sent_dev: 200}}

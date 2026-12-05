@@ -1,0 +1,4 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/grpo_prefix_masked
+algo: grpo
+rl: {prefix: {K: 1, perturb: true}}

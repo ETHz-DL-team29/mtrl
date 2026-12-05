@@ -1,0 +1,11 @@
+# Shared settings of the smoke tests: tiny runs that only prove the code path works on the GPU.
+seed: 0
+model: {name: Qwen/Qwen3.5-0.8B, n_params: 0.8e9}
+directions: [en-is, en-kk]
+data: {offset: 0, limit: 2000}
+budget: {max_steps: 3}
+sft: {batch_size: 8}
+rl: {groups_per_step: 2, G: 4, reasoning_budget: 48, max_translation_tokens: 64}
+eval: {every_steps: 100, sets: {sent_dev: 4, wmt26_dev: 0}}
+save_checkpoint: false
+init_from: smoke/sft        # RL smoke tests start from the small SFT run: the untuned model rarely passes the gate

@@ -1,0 +1,4 @@
+base: configs/exp/base.yaml
+run_name: exp/e4_translation_k0
+algo: grpo
+rl: {reasoning_budget: 0, mask: {regime: translation}}

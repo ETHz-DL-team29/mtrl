@@ -1,0 +1,24 @@
+# Smoke suite: every code path once, a few steps each (about 10 minutes on the A40).
+# python scripts/run_suite.py configs/suites/smoke.yaml && python scripts/report.py configs/suites/smoke.yaml
+train:
+  - configs/train/smoke_sft.yaml
+  - configs/train/smoke_grpo_full.yaml
+  - configs/train/smoke_grpo_translation.yaml
+  - configs/train/smoke_grpo_subset_random.yaml
+  - configs/train/smoke_grpo_subset_entropy.yaml
+  - configs/train/smoke_grpo_nothink.yaml
+  - configs/train/smoke_grpo_prefix_shared.yaml
+  - configs/train/smoke_grpo_prefix_masked.yaml
+  - configs/train/smoke_grpo_prefix_buffer.yaml
+  - configs/train/smoke_dapo.yaml
+  - configs/train/smoke_sft_matched.yaml
+anchor: smoke/sft
+sft_baseline: smoke/sft_matched
+final_eval:
+  runs: [smoke/sft]
+  split: wmt26_heldout
+  limit: 4
+  max_new_tokens: 256      # smoke only: the barely trained model does not stop on long documents
+zeroshot_eval:
+  - {name: smoke/zeroshot, model: Qwen/Qwen3.5-0.8B, n_params: 0.8e9}
+failure_baseline: smoke/zeroshot

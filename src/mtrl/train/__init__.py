@@ -1,1 +1,1 @@
-"""Training (NOT implemented in the zero-shot stage)."""
+"""Training: SFT, GRPO and DAPO with selective token updates and reasoning-prefix reuse."""

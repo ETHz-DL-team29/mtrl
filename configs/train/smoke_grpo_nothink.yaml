@@ -1,0 +1,4 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/grpo_nothink
+algo: grpo
+rl: {reasoning_budget: 0, mask: {regime: translation}}

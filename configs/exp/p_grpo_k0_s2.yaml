@@ -1,0 +1,9 @@
+# Plateau test, step 2a: GRPO without reasoning on top of the plateaued SFT model (seed 2).
+base: configs/exp/base.yaml
+run_name: plateau/grpo_k0_s2
+seed: 2
+algo: grpo
+init_from: plateau/sft
+data: {offset: 0, limit: 5000}
+rl: {reasoning_budget: 0}
+eval: {every_steps: 50, sets: {sent_dev: 200}}

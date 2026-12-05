@@ -1,0 +1,5 @@
+base: configs/exp/base.yaml
+run_name: exp/e3_pool_control
+algo: grpo
+data: {offset: 4000, limit: 64}
+rl: {prefix: {K: 2}}

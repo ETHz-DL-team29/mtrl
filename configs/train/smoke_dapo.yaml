@@ -1,0 +1,4 @@
+base: configs/train/smoke_base.yaml
+run_name: smoke/dapo
+algo: dapo
+rl: {ppo_epochs: 2}

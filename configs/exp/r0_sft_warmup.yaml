@@ -1,0 +1,10 @@
+# R0: the shared SFT warm-up, the lower-budget anchor of eta and the init of every other run.
+base: configs/exp/base.yaml
+run_name: exp/r0_sft_warmup
+algo: sft
+init_from: null
+data: {offset: 0, limit: 4000}
+optim: {lr: 1.0e-5, warmup_steps: 20}
+budget: {max_steps: 300}
+sft: {batch_size: 32}
+eval: {every_steps: 50}

@@ -1,0 +1,28 @@
+# Naming rule: [provider]_[gpu]_[gdram]; file name, `name` and --env must match.
+# cudahpc25: shared server with A40 / L40S cards (48 GB each); GPU 0 is an A40.
+# The home directory is a small NFS share, so everything large (models, data, runs,
+# caches, conda envs) lives under /data/116-1/users/xuyao/mtrl, never in the repo.
+name: cudahpc_A40_48G
+n_gpus: 1
+gpu:
+  match: "A40"                 # case-insensitive substring of the NVML device name
+  mem_gb: 48                   # single-card memory; must equal the `48G` in the name
+paths:                         # all absolute: nothing large may land under the repo root
+  hf_home: /data/116-1/users/xuyao/mtrl/hf
+  torch_home: /data/116-1/users/xuyao/mtrl/torch
+  pip_cache: /data/116-1/users/xuyao/mtrl/pip-cache
+  data_dir: /data/116-1/users/xuyao/mtrl/data
+  runs_dir: /data/116-1/users/xuyao/mtrl/runs
+  fasttext_lid: /data/116-1/users/xuyao/mtrl/data/models/lid.176.bin
+dtype: bf16
+attn_impl: sdpa                # for HF models in training (later); vLLM / MetricX ignore it
+use_vllm: true
+vllm:
+  gpu_memory_utilization: 0.85
+  max_model_len: 8192          # prompt (<= ~1.5k tokens) + max_tokens.thinking_on
+  limit_mm_per_prompt: {image: 0, video: 0}   # Qwen3.5 is multimodal; skip vision memory
+scoring:
+  batch_size: 16               # copied from the 12 GB config; can be raised on 48 GB
+python:                        # interpreter per stage group; conda envs created by prefix on the data disk
+  generate: /data/116-1/users/xuyao/mtrl/envs/mtrl/bin/python         # vLLM, transformers 5.x
+  score: /data/116-1/users/xuyao/mtrl/envs/mtrl-score/bin/python      # COMET / MetricX / fastText, transformers 4.x; all other stages

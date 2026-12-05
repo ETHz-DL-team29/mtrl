@@ -1,0 +1,3 @@
+base: configs/exp/base.yaml
+run_name: exp/e1_dapo_k64
+algo: dapo

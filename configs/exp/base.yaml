@@ -1,0 +1,24 @@
+# Shared settings of the main experiments (proposal, Section 5). Every run changes one factor.
+# Model: Qwen3.5-0.8B; the 2B suite overrides `model` and the batch sizes (configs/exp2b/).
+seed: 0
+model: {name: Qwen/Qwen3.5-0.8B, n_params: 0.8e9}
+directions: [en-is, en-hy, en-be, en-kk, en-et]
+# Rows 0-3999 of every direction's train file belong to the SFT warm-up (R0). RL runs and
+# the budget-matched SFT continuation both start from R0 and draw from the rows after it,
+# so they see the same sources; SFT also uses the references, RL only the QE reward.
+init_from: exp/r0_sft_warmup
+data: {offset: 4000, limit: null, max_src_chars: 300}
+optim: {lr: 3.0e-6, warmup_steps: 10, grad_clip: 1.0, micro_batch: 8}
+budget: {max_steps: 200}
+rl:
+  groups_per_step: 8
+  G: 8
+  temperature: 1.0
+  reasoning_budget: 64          # kappa "short"; "none" = 0, "long" = 256
+  max_translation_tokens: 160
+  gen_batch_size: 128
+eval:
+  every_steps: 25
+  sets: {sent_dev: 100, wmt26_dev: 0}   # sentence-level dev with references in all five directions
+  max_new_tokens: {sent_dev: 192, wmt26_dev: 3072}
+  batch_size: 128                       # a decoding step costs about the same for 16 or 128 rows

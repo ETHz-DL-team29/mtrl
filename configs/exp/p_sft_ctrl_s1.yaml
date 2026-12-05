@@ -1,0 +1,12 @@
+# Plateau test, step 2b: control for plateau/grpo_k0_s1. More SFT on the same held-back rows,
+# stopped at that run's budget.
+base: configs/exp/base.yaml
+run_name: plateau/sft_ctrl_s1
+seed: 1
+algo: sft
+init_from: plateau/sft
+data: {offset: 0, limit: 5000}
+optim: {lr: 1.0e-5, warmup_steps: 20}
+budget: {max_steps: 100000, match_budget_of: plateau/grpo_k0_s1}
+sft: {batch_size: 32}
+eval: {every_steps: 150, sets: {sent_dev: 200}}

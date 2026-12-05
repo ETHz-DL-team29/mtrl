@@ -1,0 +1,9 @@
+# R: SFT continued from R0 until it has spent the budget of the most expensive RL run of
+# Experiment I. Its curve gives the equal-budget SFT performance at every smaller budget.
+base: configs/exp/base.yaml
+run_name: exp/r_sft_matched
+algo: sft
+optim: {lr: 1.0e-5, warmup_steps: 20}
+budget: {max_steps: 100000, match_budget_of: exp/e1_grpo_k256}
+sft: {batch_size: 32}
+eval: {every_steps: 100}
