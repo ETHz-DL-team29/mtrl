@@ -57,7 +57,14 @@ DEFAULTS = {
     "eval": {"every_steps": 25,
              "sets": {"sent_dev": 100, "wmt26_dev": 0},   # split -> segments per direction (0 = skip)
              "max_new_tokens": {"sent_dev": 256, "wmt26_dev": 3072},
-             "batch_size": 32},
+             "batch_size": 32,
+             # save_best: "sent_dev.chrf" keeps the weights of the best evaluation (higher = better)
+             # in runs/{run_name}/best/ as a run of its own (checkpoint, summary.json, resolved config).
+             "save_best": None},
+    # Steps at which a copy of the model is saved as the run "{run_name}_step{N}" (checkpoint,
+    # summary.json with the budget so far, resolved config), so later runs can start from it.
+    # Each step should be a multiple of eval.every_steps, so the snapshot has dev results.
+    "snapshot_steps": [],
     "save_checkpoint": True,
     "archive_rollouts": True,
 }

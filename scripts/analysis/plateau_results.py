@@ -150,7 +150,8 @@ def main():
     p("| --- | --- | --- | --- | --- |")
     ho_runs = ["zeroshot/qwen0.8b", "plateau/sft"] + [r for s in SEEDS for r in (f"plateau/grpo_k0_s{s}", f"plateau/sft_ctrl_s{s}")] + \
         ["plateau/grpo_k64_s0", "plateau/trans_k64_s0", "plateau/shared2_k64_s0", "plateau/combo_k64_s0", "plateau/sft_ctrl_k64_s0",
-         "zeroshot/qwen2b", "plateau2b/sft", "plateau2b/grpo_k0_s0", "plateau2b/sft_ctrl_s0"]
+         "plateau_b/sft", "plateau_b/grpo_k0", "plateau_b/sft_ctrl",
+         "zeroshot/qwen2b", "plateau2b/sft"] + [r for s in SEEDS for r in (f"plateau2b/grpo_k0_s{s}", f"plateau2b/sft_ctrl_s{s}")]
     for r in ho_runs:
         if ho.get(r) is None:
             continue
@@ -166,7 +167,8 @@ def main():
         ("0.8B translation-only - full update, kappa=64 (seed 0)", ["plateau/trans_k64_s0"], ["plateau/grpo_k64_s0"]),
         ("0.8B shared prefixes K=2 - full update, kappa=64 (seed 0)", ["plateau/shared2_k64_s0"], ["plateau/grpo_k64_s0"]),
         ("0.8B both - full update, kappa=64 (seed 0)", ["plateau/combo_k64_s0"], ["plateau/grpo_k64_s0"]),
-        ("2B GRPO kappa=0 - SFT control (seed 0)", ["plateau2b/grpo_k0_s0"], ["plateau2b/sft_ctrl_s0"]),
+        ("0.8B second start: GRPO kappa=0 - SFT control", ["plateau_b/grpo_k0"], ["plateau_b/sft_ctrl"]),
+        ("2B GRPO kappa=0 - SFT control (3 seeds)", seeds("plateau2b/grpo_k0_s{s}"), seeds("plateau2b/sft_ctrl_s{s}")),
         ("2B GRPO kappa=0 - 0.8B GRPO kappa=0 (seed 0)", ["plateau2b/grpo_k0_s0"], ["plateau/grpo_k0_s0"]),
     ]
     for name, a, b in hcomps:
@@ -174,6 +176,25 @@ def main():
             continue
         p(f"| {name} | {fmt_diff(ho.diff(a, b, 'comet22'))} | {fmt_diff(ho.diff(a, b, 'chrf'), 2)} | "
           f"{fmt_diff(ho.diff(a, b, 'cometkiwi22'))} |")
+
+    # ---- switch point: GRPO (final and best checkpoint) vs equal-budget SFT from SFT snapshots
+    p("\n## Switch point: GRPO from SFT snapshots (seed 0)\n")
+    p("GRPO kappa = 0 for 200 steps from the SFT model after N steps; `best` = its checkpoint with the best dev chrF++ "
+      "(200 segments per direction, checked every 25 steps), which used only part of the RL budget. The SFT control spends "
+      "the full RL budget. Held-out: COMET-22 / chrF++ on en-is + en-et.\n")
+    p("| SFT steps | Start (dev COMET-22) | Best at step | GRPO final − control, dev COMET-22 | best − control, dev COMET-22 | "
+      "GRPO final − control, held-out COMET-22 | best − control, held-out COMET-22 | best − control, held-out chrF++ |")
+    p("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for n in (500, 1500, 4000, 7500):
+        start = "plateau/sft" if n == 7500 else f"switch/sft_step{n}"
+        g, b = f"switch/grpo_at{n}", f"switch/grpo_at{n}/best"
+        c = "plateau/sft_ctrl_s0" if n == 7500 else f"switch/ctrl_at{n}"
+        if not (available(dev, [start, g, b, c]) and available(ho, [g, b, c])):
+            continue
+        bstep = json.load(open(os.path.join(args.runs, b, "summary.json")))["steps"]
+        p(f"| {n} | {dev.mean(start, 'comet22'):.3f} | {bstep} | {fmt_diff(dev.diff([g], [c], 'comet22'))} | "
+          f"{fmt_diff(dev.diff([b], [c], 'comet22'))} | {fmt_diff(ho.diff([g], [c], 'comet22'))} | "
+          f"{fmt_diff(ho.diff([b], [c], 'comet22'))} | {fmt_diff(ho.diff([b], [c], 'chrf'), 2)} |")
 
     # ---- where the RL compute goes (kappa = 0)
     p("\n## Compute split of the RL phase (seed 0, extra over the SFT start)\n")

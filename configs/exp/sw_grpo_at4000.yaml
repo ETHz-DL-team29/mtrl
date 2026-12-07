@@ -1,0 +1,6 @@
+# Switch-point test: GRPO without reasoning from the SFT model after 4000 steps. Dev check every
+# 25 steps; the best checkpoint by dev chrF++ is kept in runs/switch/grpo_at4000/best/ (early stopping).
+base: configs/exp/p_grpo_k0_s0.yaml
+run_name: switch/grpo_at4000
+init_from: switch/sft_step4000
+eval: {every_steps: 25, save_best: sent_dev.chrf}

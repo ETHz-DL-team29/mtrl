@@ -1,0 +1,13 @@
+# When to switch from SFT to RL: GRPO (kappa = 0) and an equal-budget SFT control started from
+# SFT snapshots at 500, 1,500 and 4,000 steps, plus GRPO from the 7,500-step plateau (its control
+# is plateau/sft_ctrl_s0). All GRPO runs keep their best checkpoint by dev chrF++ (early stopping).
+#   python scripts/run_suite.py configs/suites/switch.yaml --train-only
+train:
+  - configs/exp/sw_sft.yaml
+  - configs/exp/sw_grpo_at500.yaml
+  - configs/exp/sw_ctrl_at500.yaml
+  - configs/exp/sw_grpo_at1500.yaml
+  - configs/exp/sw_ctrl_at1500.yaml
+  - configs/exp/sw_grpo_at4000.yaml
+  - configs/exp/sw_ctrl_at4000.yaml
+  - configs/exp/sw_grpo_at7500.yaml

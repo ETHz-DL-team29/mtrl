@@ -51,10 +51,17 @@ COMET-22 and chrF++: en-is and en-et (60 documents with references). CometKiwi a
 | `plateau/shared2_k64_s0` | 0.597 | 40.75 | 0.570 | 0.995 |
 | `plateau/combo_k64_s0` | 0.590 | 40.56 | 0.563 | 0.985 |
 | `plateau/sft_ctrl_k64_s0` | 0.593 | 39.43 | 0.555 | 0.959 |
+| `plateau_b/sft` | 0.563 | 37.78 | 0.543 | 0.843 |
+| `plateau_b/grpo_k0` | 0.603 | 41.31 | 0.572 | 0.992 |
+| `plateau_b/sft_ctrl` | 0.578 | 38.38 | 0.551 | 0.912 |
 | `zeroshot/qwen2b` | 0.501 | 33.74 | 0.500 | 0.880 |
 | `plateau2b/sft` | 0.601 | 39.53 | 0.576 | 0.889 |
 | `plateau2b/grpo_k0_s0` | 0.651 | 42.93 | 0.616 | 0.983 |
 | `plateau2b/sft_ctrl_s0` | 0.615 | 40.15 | 0.590 | 0.923 |
+| `plateau2b/grpo_k0_s1` | 0.665 | 42.90 | 0.620 | 0.988 |
+| `plateau2b/sft_ctrl_s1` | 0.615 | 39.19 | 0.581 | 0.917 |
+| `plateau2b/grpo_k0_s2` | 0.666 | 43.05 | 0.619 | 0.995 |
+| `plateau2b/sft_ctrl_s2` | 0.602 | 39.51 | 0.582 | 0.911 |
 
 ## Held-out: paired differences (a - b), 95% interval
 
@@ -66,8 +73,20 @@ COMET-22 and chrF++: en-is and en-et (60 documents with references). CometKiwi a
 | 0.8B translation-only - full update, kappa=64 (seed 0) | -0.001 [-0.010, +0.007] (n.s.) | -0.62 [-0.93, -0.30] | +0.011 [+0.007, +0.015] |
 | 0.8B shared prefixes K=2 - full update, kappa=64 (seed 0) | -0.004 [-0.011, +0.004] (n.s.) | -0.34 [-0.69, -0.01] | +0.002 [-0.002, +0.007] (n.s.) |
 | 0.8B both - full update, kappa=64 (seed 0) | -0.010 [-0.019, -0.002] | -0.54 [-0.90, -0.23] | -0.005 [-0.009, -0.000] |
-| 2B GRPO kappa=0 - SFT control (seed 0) | +0.036 [+0.020, +0.052] | +2.78 [+2.02, +3.58] | +0.026 [+0.020, +0.032] |
+| 0.8B second start: GRPO kappa=0 - SFT control | +0.025 [+0.014, +0.036] | +2.93 [+2.27, +3.63] | +0.021 [+0.016, +0.027] |
+| 2B GRPO kappa=0 - SFT control (3 seeds) | +0.050 [+0.039, +0.061] | +3.34 [+2.68, +4.00] | +0.034 [+0.030, +0.038] |
 | 2B GRPO kappa=0 - 0.8B GRPO kappa=0 (seed 0) | +0.041 [+0.030, +0.052] | +1.45 [+1.04, +1.92] | +0.043 [+0.038, +0.048] |
+
+## Switch point: GRPO from SFT snapshots (seed 0)
+
+GRPO kappa = 0 for 200 steps from the SFT model after N steps; `best` = its checkpoint with the best dev chrF++ (200 segments per direction, checked every 25 steps), which used only part of the RL budget. The SFT control spends the full RL budget. Held-out: COMET-22 / chrF++ on en-is + en-et.
+
+| SFT steps | Start (dev COMET-22) | Best at step | GRPO final − control, dev COMET-22 | best − control, dev COMET-22 | GRPO final − control, held-out COMET-22 | best − control, held-out COMET-22 | best − control, held-out chrF++ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 500 | 0.489 | 25 | -0.094 [-0.103, -0.085] | -0.036 [-0.044, -0.027] | -0.059 [-0.072, -0.047] | -0.020 [-0.033, -0.008] | +0.87 [+0.15, +1.64] |
+| 1500 | 0.577 | 50 | -0.047 [-0.056, -0.037] | +0.001 [-0.007, +0.010] (n.s.) | -0.026 [-0.044, -0.009] | +0.034 [+0.019, +0.048] | +4.04 [+3.23, +4.85] |
+| 4000 | 0.638 | 25 | -0.013 [-0.020, -0.005] | -0.001 [-0.008, +0.007] (n.s.) | -0.009 [-0.019, +0.002] (n.s.) | -0.008 [-0.020, +0.004] (n.s.) | +0.28 [-0.42, +0.98] (n.s.) |
+| 7500 | 0.685 | 50 | +0.009 [+0.003, +0.016] | +0.007 [-0.000, +0.014] (n.s.) | +0.020 [+0.009, +0.030] | +0.012 [+0.000, +0.023] | +2.57 [+1.91, +3.24] |
 
 ## Compute split of the RL phase (seed 0, extra over the SFT start)
 

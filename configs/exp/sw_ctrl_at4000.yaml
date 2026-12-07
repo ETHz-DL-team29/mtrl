@@ -1,0 +1,5 @@
+# Switch-point test: control for switch/grpo_at4000 (more SFT from the same snapshot, same extra budget).
+base: configs/exp/p_sft_ctrl_s0.yaml
+run_name: switch/ctrl_at4000
+init_from: switch/sft_step4000
+budget: {match_budget_of: switch/grpo_at4000}

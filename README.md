@@ -306,9 +306,11 @@ bash scripts/plateau_all.sh                               # round 2 (kappa=64 va
 python scripts/analysis/plateau_results.py --out reports/plateau/tables.md
 ```
 
-`plateau_all.sh` runs on `CUDA_VISIBLE_DEVICES` (default 0) and skips finished runs and evaluations, so it can be restarted; its log is `runs/logs/plateau_all.log`. Two options used there:
+`scripts/switch_all.sh` runs the follow-ups (switch point `configs/suites/switch.yaml`, best-of-N, remaining held-out evaluations); `scripts/analysis/best_of_n.py` summarises best-of-N. Both chain scripts run on `CUDA_VISIBLE_DEVICES` (default 0) and skip finished runs and evaluations, so they can be restarted; their logs are `runs/logs/plateau_all.log` and `runs/logs/switch_all.log`. Options used there:
 
 - **Early stopping:** `budget.early_stop: {metric: sent_dev.chrf, patience: 3, min_delta: 0.3}` stops a run once the dev metric has not improved by `min_delta` for `patience` evaluations (`summary.json` then has `stopped_by: early_stop`). Used for the SFT plateau runs.
+- **Snapshots and best checkpoint:** `snapshot_steps: [500, 1500]` saves the model at those steps as runs `{run_name}_step{N}` (usable as `init_from`); `eval.save_best: sent_dev.chrf` keeps the best evaluation's weights in `runs/{run_name}/best/`, which `evaluate.py --run {run_name}/best` evaluates.
+- **Best-of-N:** `scripts/evaluate.py --run RUN --split sent_dev --samples N [--temperature T]` draws N sampled translations per segment (thinking off) into `eval_sent_dev_bo{N}/`.
 - **Line-by-line held-out evaluation:** `scripts/evaluate.py --run RUN --split wmt26_heldout --line-split` translates each document line by line and rejoins the lines, writing to `eval_wmt26_heldout_lines/`. The models are trained on sentences and degrade on whole documents.
 
 After changing the torch or transformers version, re-run the model-level check of the translation-only update (generation env, about a minute):

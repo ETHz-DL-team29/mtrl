@@ -11,6 +11,10 @@ right interpreter. Steps:
      where references exist, chrF++, COMET-22 and reference-based MetricX ->
      runs/{name}/eval_{split}/scores.jsonl.
 The default split is wmt26_heldout (the WMT26 documents not used for development).
+
+--samples N draws N sampled translations per segment instead of one greedy one (thinking off
+only; outputs in eval_{split}_bo{N}/, sample_idx 0..N-1). scripts/analysis/best_of_n.py then
+picks the sample with the highest reward (MetricX-QE behind the gate) for best-of-N reranking.
 """
 import argparse
 import json
@@ -45,7 +49,8 @@ def generate(args, env, spec, out_dir):
     model = tok = None
     for d in spec["directions"]:
         segs = load_segments(d, args.split, None, 0, data_dir=env.path("data_dir"))[:args.limit]
-        segs = [s for s in segs if (s.seg_id, -1, spec["name"], thinking) not in done]
+        first = 0 if args.samples else -1
+        segs = [s for s in segs if (s.seg_id, first, spec["name"], thinking) not in done]
         print(f"[evaluate] {spec['name']} {d}: {len(segs)} segments to translate", flush=True)
         if not segs:
             continue
@@ -53,6 +58,9 @@ def generate(args, env, spec, out_dir):
             model, tok = load_policy(spec["weights"])
         for c in range(0, len(segs), 32):
             chunk = segs[c:c + 32]
+            if args.samples:
+                append_jsonl(ro_path, sample_n(model, tok, chunk, lang_cfg(languages, d), spec, args))
+                continue
             if args.line_split:
                 outs = translate_by_line(model, tok, chunk, lang_cfg(languages, d), spec, args, translate_greedy)
             else:
@@ -65,6 +73,27 @@ def generate(args, env, spec, out_dir):
                 reasoning=o.reasoning, translation=o.translation, n_prompt_tokens=len(o.prompt_ids),
                 n_reasoning_tokens=max(len(o.reason_ids) - 1, 0), n_translation_tokens=len(o.trans_ids),
                 finish_reason="stop" if o.finished else "length", parse_ok=o.parse_ok).to_dict() for o in outs])
+
+
+def sample_n(model, tok, segs, lang, spec, args):
+    """args.samples sampled translations per segment (thinking off), as Rollout dicts."""
+    from mtrl.common.records import Rollout
+    from mtrl.train.policy import decode_translation, encode_prompt, generate
+
+    prompts = [encode_prompt(tok, s, lang, spec["prompt_template"], False) for s in segs]
+    ctx = [p for p in prompts for _ in range(args.samples)]
+    outs = generate(model, tok, ctx, max_new_tokens=args.max_new_tokens, sample=True, temperature=args.temperature,
+                    top_p=1.0, stop_ids=(tok.eos_token_id,), batch_size=args.batch_size)
+    recs = []
+    for k, (trans, finished) in enumerate(outs):
+        seg, i = segs[k // args.samples], k % args.samples
+        text, ok = decode_translation(tok, trans)
+        recs.append(Rollout(
+            seg_id=seg.seg_id, sample_idx=i, model=spec["name"], thinking=False, temperature=args.temperature,
+            raw_output=text, reasoning="", translation=text, n_prompt_tokens=len(prompts[k // args.samples]),
+            n_reasoning_tokens=0, n_translation_tokens=len(trans), finish_reason="stop" if finished else "length",
+            parse_ok=ok).to_dict())
+    return recs
 
 
 def translate_by_line(model, tok, docs, lang, spec, args, translate_greedy):
@@ -114,6 +143,8 @@ def main():
     ap.add_argument("--batch-size", type=int, default=48)
     ap.add_argument("--line-split", action="store_true",
                     help="translate documents line by line and rejoin them (outputs in eval_{split}_lines/)")
+    ap.add_argument("--samples", type=int, help="N sampled translations per segment (best-of-N; thinking off)")
+    ap.add_argument("--temperature", type=float, default=1.0, help="with --samples")
     ap.add_argument("--env")
     ap.add_argument("--_generate", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
@@ -135,11 +166,16 @@ def main():
         spec = {"name": args.name, "weights": args.model, "directions": DEFAULTS["directions"],
                 "prompt_template": DEFAULTS["prompt_template"], "reasoning_budget": args.reasoning_budget,
                 "n_params": args.n_params}
-    tag = f"eval_{args.split}" + ("_lines" if args.line_split else "")
+    if args.samples and (args.line_split or spec["reasoning_budget"] > 0):
+        ap.error("--samples works with sentence splits and thinking off only")
+    tag = f"eval_{args.split}" + ("_lines" if args.line_split else "") + (f"_bo{args.samples}" if args.samples else "")
     out_dir = runs_dir / spec["name"] / tag
     out_dir.mkdir(parents=True, exist_ok=True)
 
     if args._generate:
+        if args.samples:
+            import torch
+            torch.manual_seed(0)
         generate(args, env, spec, out_dir)
         return
 
@@ -153,8 +189,9 @@ def main():
     exp = {"run_name": f"{spec['name']}/{tag}", "seed": 0, "directions": spec["directions"],
            "split": args.split, "n_per_direction": None, "limit": None,
            "models": [{"name": spec["name"], "n_params": spec["n_params"]}],
-           "thinking": [spec["reasoning_budget"] > 0], "greedy": True,
-           "sampling": {"n": 1, "temperature": 0.0, "top_p": 1.0},
+           "thinking": [spec["reasoning_budget"] > 0], "greedy": not args.samples,
+           "sampling": ({"n": args.samples, "temperature": args.temperature, "top_p": 1.0} if args.samples
+                        else {"n": 1, "temperature": 0.0, "top_p": 1.0}),
            "max_tokens": {"thinking_off": args.max_new_tokens, "thinking_on": args.max_new_tokens},
            "chunk_size": 50, "prompt_template": spec["prompt_template"], "metrics": METRICS,
            "scorer_params": {"metricx24_qe": 1.2e9, "metricx24_ref": 1.2e9, "cometkiwi22": 0.56e9, "comet22": 0.56e9},

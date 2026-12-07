@@ -9,6 +9,8 @@ Outputs in runs/{run_name}/:
   curve.jsonl           dev performance P against cumulative compute B (step 0 and every eval)
   rollouts.jsonl        archived training rollouts (RL only)
   checkpoint/           final weights and tokenizer
+  best/                 with eval.save_best: the best evaluation's weights, as a run of its own
+Runs {run_name}_step{N}/ are snapshots taken at the steps in snapshot_steps.
   summary.json          final budget and dev results; its presence marks the run as complete
 A run is not resumable mid-way: an interrupted run is started again from its init.
 """
@@ -136,6 +138,19 @@ def main():
                  for s, t in res.items()}
         print(f"[eval] step {step} B={ledger.total:.3e} {brief}", flush=True)
 
+    def save_as(dest, stopped_by):
+        """Weights, resolved config and summary.json, so that dest works as an init_from run or
+        with scripts/evaluate.py --run."""
+        dest.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(dest / "checkpoint")
+        tok.save_pretrained(dest / "checkpoint")
+        (dest / "config.resolved.yaml").write_text((run_dir / "config.resolved.yaml").read_text())
+        (dest / "summary.json").write_text(json.dumps({
+            "run_name": str(dest.relative_to(runs_dir)), "algo": algo, "steps": step, "init_from": cfg["init_from"],
+            "budget": ledger.snapshot(), "budget_at_init": start or {}, "train_wall_s": round(train_wall, 1),
+            "gpu_hours": round(train_wall / 3600, 4), "dev": last_eval["dev"], "dev_step": last_eval["step"],
+            "stopped_by": stopped_by, "copy_of": cfg["run_name"]}, indent=2, ensure_ascii=False))
+
     def collect():
         """Scored groups for one update; DAPO's dynamic sampling resamples zero-variance groups."""
         kept, stds, n_roll, n_gate_fail, rounds = [], [], 0, 0, 0
@@ -189,6 +204,16 @@ def main():
         return last_eval["dev"][split]["avg"][metric]
 
     es_best, es_bad, plateaued = (dev_metric() if es else None), 0, False
+    sb = cfg["eval"]["save_best"]
+
+    def metric_of(name):
+        split, metric = name.split(".")
+        return last_eval["dev"][split]["avg"][metric]
+
+    sb_best = metric_of(sb) if sb else None     # the starting point counts: a run that never improves saves nothing
+    if sb:
+        import shutil
+        shutil.rmtree(run_dir / "best", ignore_errors=True)
     while step < max_steps and not plateaued and (max_flops is None or ledger.total < max_flops):
         torch.cuda.reset_peak_memory_stats()
         t0 = time.time()
@@ -216,6 +241,13 @@ def main():
                   " ".join(f"{k}={row[k]:.4g}" for k in keys if k in row), flush=True)
         if step % cfg["eval"]["every_steps"] == 0:
             run_eval(step)
+            if sb and metric_of(sb) > sb_best:
+                sb_best = metric_of(sb)
+                save_as(run_dir / "best", f"best {sb}")
+                print(f"[train] best {sb}={sb_best:.4g} at step {step}: saved to {run_dir / 'best'}", flush=True)
+            if step in cfg["snapshot_steps"]:
+                save_as(runs_dir / f"{cfg['run_name']}_step{step}", "snapshot")
+                print(f"[train] snapshot at step {step}: {cfg['run_name']}_step{step}", flush=True)
             if es:
                 if dev_metric() > es_best + es["min_delta"]:
                     es_best, es_bad = dev_metric(), 0

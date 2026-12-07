@@ -1,0 +1,7 @@
+# Switch-point test, step 1: the plateau SFT run (same seed, data and settings as plateau/sft),
+# stopped at 4,000 steps, with snapshots that later runs start from. Step 7,500 is plateau/sft.
+base: configs/exp/p0_sft_plateau.yaml
+run_name: switch/sft
+budget: {max_steps: 4000, early_stop: null}
+snapshot_steps: [500, 1500, 4000]
+save_checkpoint: false
