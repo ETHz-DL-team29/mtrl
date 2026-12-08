@@ -1,0 +1,8 @@
+# #26 ParIce comparison, arm R: SFT from base on en-is only, existing wmt_train en-is (20k).
+# Same steps, batch and lr in every arm; validation on all 200 en-is ntrex_val sentences; compared on
+# ntrex_dev en-is (200 sentences) at the last checkpoint (equal steps).
+base: ../exp1/sft.yaml
+run_name: parice_R
+data: {directions: [en-is], train_split: wmt_train, val_limit: 200}
+schedule: {steps: 2500, ckpt_every: 250, keep_ckpts: 10, val_every: 250}
+notes: "#26 ParIce: SFT en-is, existing wmt_train en-is (20k)"
