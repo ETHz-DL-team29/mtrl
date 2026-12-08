@@ -42,3 +42,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 23:10 ok: q1 step 13399, no errors. wmt_parice rebuilt: wmt_train 30.8k (all) + ParIce 169.2k. PR #36 (ParIce data + configs) opened.
 - 23:20 ok: q1 step 13769, no errors. #36 merged.
 - 23:30 ok: q1 step 14121, no errors.
+- 23:40 q1 at its last step 14499 (final validation), no errors; q2 starts next.
