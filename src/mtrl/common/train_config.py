@@ -20,8 +20,9 @@ from mtrl.common.config import (REPO_ROOT, EnvConfig, deep_merge,  # noqa: F401 
 
 METHODS = ("rl", "sft")
 ADAPTER_TARGETS = ("all", "attn", "mlp")
-REWARD_MODES = ("qe", "ref")    # ref: results/ym reproduction and ablation only; the proposal
-                                 # never trains on reference-based MetricX (it is a diagnostic)
+REWARD_MODES = ("qe", "ref", "ref_chrf")   # ref, ref_chrf: results/ym reproduction and the #28 reward
+                                           # ablation only; the proposal trains on QE (reference-based
+                                           # MetricX is a diagnostic)
 LOSS_AGG = ("token", "sequence", "constant")   # DAPO token mean / GRPO per-sequence mean / Dr. GRPO B*G*max_new_tokens
 GATE_MODES = ("main", "ym_compat")
 INIT_BASE = "base"

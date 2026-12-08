@@ -124,8 +124,8 @@ def train(run) -> None:
         vm = torch.zeros(len(s.tok), dtype=torch.bool)
         vm[torch.tensor(ids)] = True
         ctx_extra["vocab_mask"] = vm.cuda()
-    if t.reward["mode"] == "ref":
-        print("[rl] reward.mode=ref: reference-based MetricX reward, results/ym reproduction / ablation only "
+    if t.reward["mode"] != "qe":
+        print(f"[rl] reward.mode={t.reward['mode']}: reference-based reward, results/ym reproduction / ablation only "
               "(the proposal never trains on it)", flush=True)
     mb = s.micro_batch()
     n_params = t.model["n_params"]

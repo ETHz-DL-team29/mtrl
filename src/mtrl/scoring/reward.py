@@ -1,7 +1,8 @@
 """Reward: gate x (1 - MetricX / 25). MetricX range is 0 (best) .. 25 (worst).
 
 The zero-shot stage uses MetricX-QE. Training can also use reference-based MetricX
-(`reward.mode: ref`); the formula is the same.
+(`reward.mode: ref`); the formula is the same. `reward.mode: ref_chrf` (#28 ablation) averages
+it with sentence chrF++: gate x (0.5 (1 - MetricX-ref / 25) + 0.5 chrF++ / 100).
 """
 from __future__ import annotations
 
@@ -31,10 +32,16 @@ def score_translations(items, *, mode: str, gate_mode: str, scorer, lid_model=No
     if todo:
         srcs = [items[i][0].src for i in todo]
         hyps = [items[i][1].strip() for i in todo]
-        refs = [items[i][0].ref for i in todo] if mode == "ref" else None
+        refs = [items[i][0].ref for i in todo] if mode in ("ref", "ref_chrf") else None
         if refs is not None and not all(refs):
-            raise ValueError("reward.mode=ref needs a reference for every training segment")
-        for i, v in zip(todo, scorer.metricx(srcs, hyps, refs)):
+            raise ValueError(f"reward.mode={mode} needs a reference for every training segment")
+        if mode == "ref_chrf":
+            from sacrebleu.metrics import CHRF
+
+            chrf = CHRF(word_order=2)
+        for k, (i, v) in enumerate(zip(todo, scorer.metricx(srcs, hyps, refs))):
             out[i]["metricx"] = v
             out[i]["reward"] = reward(True, v)
+            if mode == "ref_chrf":
+                out[i]["reward"] = 0.5 * out[i]["reward"] + 0.5 * chrf.sentence_score(hyps[k], [refs[k]]).score / 100.0
     return out
