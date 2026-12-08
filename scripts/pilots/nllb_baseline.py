@@ -74,7 +74,7 @@ def main():
            "thinking": [False], "greedy": True, "sampling": {"n": 0, "temperature": 0.0, "top_p": 1.0},
            "max_tokens": {"thinking_off": args.max_new_tokens, "thinking_on": args.max_new_tokens},
            "chunk_size": 50, "prompt_template": "{src}",
-           "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf"],
+           "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf", "bleu"],
            "scorer_params": {"metricx24_qe": 1.2e9, "metricx24_ref": 1.2e9, "cometkiwi22": 0.56e9, "comet22": 0.56e9},
            "gate": {"copy_ratio_max": t.eval["copy_ratio_max"]}, "analysis": {"low_variance_eps": 0.02}}
     (out_dir / "score.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
