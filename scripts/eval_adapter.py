@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--split")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--max-new-tokens", type=int, help="override eval.max_new_tokens")
+    ap.add_argument("--batch-size", type=int, help="override eval.batch_size")
     ap.add_argument("--doc-split", action="store_true", help="translate sentence by sentence, score per document")
     args = ap.parse_args()
     run = load_train_config(args.config, args.env)
@@ -56,6 +57,8 @@ def main():
     limit = args.limit if args.limit is not None else t.eval.get("limit")
     if args.max_new_tokens:
         t.eval["max_new_tokens"] = args.max_new_tokens
+    if args.batch_size:
+        t.eval["batch_size"] = args.batch_size
     label = f"{split}_sent" if args.doc_split else split
     adapter = None
     if not args.base:
