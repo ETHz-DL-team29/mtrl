@@ -49,3 +49,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 00:11 q2b: B seed0 (exp2_shared_prefix) step 134, ent50 1.53, val s99 chrF++ 34.9 / MX-ref 12.00 (GRPO s99: 34.6/11.95); 2.80 s/step vs 3.48 GRPO; GPU 81%, 9.6 GB; no errors. Added runs/_ops/2026-12-09/status.py.
 - 00:20 q2b: B seed0 step 299, ent50 1.49, val s199 35.0/11.63 (GRPO s199 35.2/11.31); 2.81 s/step; GPU 91%, 7.9 GB; no errors. PRs #32/#33/#37 CI green, waiting on smoke v2 / B.
 - 00:30 q2b: B seed0 step 499, ent50 1.43, val s399 35.5/11.27 (GRPO s399 36.4/11.23); 2.68 s/step; GPU 89%, 7.9 GB; no errors.
+- 00:40 q2b: B seed0 step 699, ent50 1.40, val s599 36.0/11.12 (GRPO s599 36.4/10.92); 2.69 s/step; GPU 87%, 7.9 GB; no errors.
