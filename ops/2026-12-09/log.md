@@ -44,3 +44,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 23:30 ok: q1 step 14121, no errors.
 - 23:40 q1 at its last step 14499 (final validation), no errors; q2 starts next.
 - 23:50 q1 done 23:40 rc=0. q2: WMT26 smoke test running since 23:41 (slow: 4 docs × 5 directions; checking for runaway generation up to 2048 tokens).
+- 00:00 q2: WMT26 smoke test done 23:41–23:52 but 50 % of documents had a sentence truncated at 2048 tokens (base model loops; en-hy 4/4) — fixed on `feat/wmt26-doc-split` 17cefb2 (per-batch cap 8 × source tokens + 32), to rerun. Gemma 4 4B scored in 3.4 min (OK). **Candidate B GPU check failed** (max |Δ logp| split vs full 0.245 > 0.1, entropy 0.166): B seed 0 not started; diagnosing in fp32 on CPU. SFT evals running (steps 11999 12499 12599 12999 13499 13999 14199 14399 14499; 12599 ≈ +10.1 PF, 14399 ≈ +29.0 PF, 14199 val-best).
