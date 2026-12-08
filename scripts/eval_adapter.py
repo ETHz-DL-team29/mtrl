@@ -106,7 +106,7 @@ def write_for_score(run, name: str, split: str, rolls) -> Path:
            "sampling": {"n": 1, **t.eval["sampling"]} if t.eval["sampling"] else {"n": 0, "temperature": 0.0, "top_p": 1.0},
            "max_tokens": {"thinking_off": t.eval["max_new_tokens"], "thinking_on": t.eval["max_new_tokens"]},
            "chunk_size": 50, "prompt_template": t.prompt_template,
-           "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf"],
+           "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf", "bleu"],
            "scorer_params": SCORER_PARAMS, "gate": {"copy_ratio_max": t.eval["copy_ratio_max"]},
            "analysis": {"low_variance_eps": 0.02}}
     (d / "score.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))

@@ -48,7 +48,7 @@ def main():
     cfg = {"run_name": run_name, "seed": 0, "directions": DIRS, "split": "ntrex_dev", "n_per_direction": None, "limit": None,
            "models": [{"name": args.model, "n_params": args.n_params}], "thinking": [False], "greedy": True,
            "sampling": {"n": 0, "temperature": 0.0, "top_p": 1.0}, "max_tokens": {"thinking_off": 1024, "thinking_on": 1024},
-           "chunk_size": 50, "prompt_template": "{src}", "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf"],
+           "chunk_size": 50, "prompt_template": "{src}", "metrics": ["metricx24_qe", "metricx24_ref", "cometkiwi22", "comet22", "chrf", "bleu"],
            "scorer_params": {"metricx24_qe": 1.2e9, "metricx24_ref": 1.2e9, "cometkiwi22": 0.56e9, "comet22": 0.56e9},
            "gate": {"copy_ratio_max": 0.8}, "analysis": {"low_variance_eps": 0.02}}
     (od / "score.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))

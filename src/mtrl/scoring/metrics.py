@@ -26,7 +26,7 @@ COMET22_MODEL = "Unbabel/wmt22-comet-da"
 # (names as written in each checkpoint's hparams.yaml; prefetched by scripts/download.py).
 COMET_ENCODERS = {COMETKIWI_MODEL: "microsoft/infoxlm-large", COMET22_MODEL: "xlm-roberta-large"}
 
-NEEDS_REF = {"metricx24_ref", "chrf", "comet22"}
+NEEDS_REF = {"metricx24_ref", "chrf", "bleu", "comet22"}
 
 
 _MODELS: dict = {}
@@ -158,11 +158,22 @@ def chrf(srcs, hyps, refs, *, batch_size, env_cfg):
     return [m.sentence_score(h, [r]).score for h, r in zip(hyps, refs)]
 
 
+# ---------------------------------------------------------------- BLEU (secondary, #9)
+def bleu(srcs, hyps, refs, *, batch_size, env_cfg):
+    """Sentence BLEU (sacrebleu defaults, 13a tokenisation, effective order). Corpus BLEU is
+    computed at report time from the hypotheses and references, not by averaging these."""
+    from sacrebleu.metrics import BLEU
+
+    m = BLEU(effective_order=True)
+    return [m.sentence_score(h, [r]).score for h, r in zip(hyps, refs)]
+
+
 METRICS = {
     "metricx24_qe": metricx24_qe,
     "metricx24_ref": metricx24_ref,
     "cometkiwi22": cometkiwi22,
     "chrf": chrf,
+    "bleu": bleu,
     "comet22": comet22,
 }
 
@@ -170,8 +181,8 @@ METRICS = {
 def count_scorer_tokens(metric: str, srcs, hyps, refs) -> int:
     """Input tokens seen by a scorer, for FLOPs accounting. Counted with the mT5 tokenizer
     for all neural metrics (COMET's XLM-R/InfoXLM vocab is a similar 250k SentencePiece;
-    approximation). chrF has no model -> 0."""
-    if metric == "chrf":
+    approximation). chrF and BLEU have no model -> 0."""
+    if metric in ("chrf", "bleu"):
         return 0
     if metric.startswith("metricx"):
         return sum(len(x) for x in metricx_tokenize(
