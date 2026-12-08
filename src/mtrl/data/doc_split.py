@@ -13,6 +13,10 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
+# Generation cap per sentence: tokens per source token, plus slack. References reach 5.9 target tokens
+# per source token (en-hy, ntrex_dev; is 3.0, cs 2.8); 8x + 32 is about what the fixed 256 of ntrex_dev
+# allows its ~28-token sources, and keeps a looping output from running to the document-level cap.
+TOKENS_PER_SRC_TOKEN, TOKEN_SLACK = 8, 32
 PROTECTED = re.compile(r"```[\s\S]*?```|`[^`\n]+`|https?://[^\s<>]+")
 
 
