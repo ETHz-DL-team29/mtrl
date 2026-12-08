@@ -1,0 +1,36 @@
+# 2026-12-09 run log
+
+Window: 2026-12-08 22:16 – 2026-12-09 15:00 (no new jobs after 15:00). Server `linux` (RTX 4070 SUPER 12 GB).
+Queues on the server: `runs/_ops/2026-12-09/q*.sh`, logs `q*.log` next to them; copies here.
+
+## Queue
+
+| # | Job | Code (commit) | Start | End | Result / note |
+|---|---|---|---|---|---|
+| 1 | #23 SFT continued from s11576, +2900 steps (`exp1_v1/sft_cont.yaml`, run `v1_sft_cont`, tmux `q1`) | `exp/sft-equal-compute` 9862e9c (PR #31) | 22:18 | 22:20 | **OOM at step 11697** (micro-batch 2 × 4, a long batch next to the 3 GB MetricX service) |
+| 1b | same, micro-batch 1 × 8 (same 8 examples per step, same order), resumed from s11599 | 2f426f0 (PR #31) | 22:23 | | 1.1 s/step |
+| 2 | q2: ntrex_dev evals of `v1_sft_cont` (10.1 / 29.0 PF, val-best, every 500 steps) and RL curves s199–s999 of GRPO / C / A + C × 3 seeds (tmux `q2`, waits for q1) | main + `sft_cont.yaml` | | | first launch started evaluating s11599 after the q1 crash; killed and restarted 22:23 with per-step dedup of B; 22:28 relaunched with a WMT26 sentence-level smoke test first (`feat/wmt26-doc-split` f4d6c17, worktree `~/mtrl-dev`, base model, 4 docs per direction, output `runs/smoke_wmt26_sent`, pipeline check only) |
+
+## Check-ins
+- 22:24 q1 OOM (fixed above, logs of the first attempt kept as `q1_try1.log`, `q2_try1.log`). PR #30 (BLEU), #31 (#23 config) open.
+
+## WMT26 system list (fixed 2026-12-08 22:50, before any WMT26 test output was looked at)
+
+Protocol: `wmt26_test`, all 198 documents × 5 directions, sentence-level (`eval_adapter.py --doc-split`, PR #32),
+greedy, `--max-new-tokens 2048`, joined back to documents and scored per document with `score.py`
+(COMET-22 primary; chrF++, BLEU, MetricX-ref, COMETKiwi22; corpus chrF++ / BLEU over documents).
+Checkpoints are the ones already chosen on `ntrex_val` (val chrF++); nothing is re-selected on WMT26.
+Each system is tested once; the WMT26 numbers change no choice afterwards.
+
+Our systems, in this order:
+1. Qwen3.5-2B base (`--base`)
+2. SFT s11576 (the RL start)
+3. SFT at equal compute (`v1_sft_cont`, the checkpoint nearest to +29.0 PF)
+4. GRPO from SFT, seeds 0 / 1 / 2, val-best (`rlfix_lr5e-6_v2` s799, `v1_grpo_from_sft_seed1` s599, `v1_grpo_from_sft_seed2` s899)
+5. C (update 4 of 8), seeds 0 / 1 / 2, val-best (`exp2_downsample4` s899, `_seed1` s899, `_seed2` s599)
+6. If time: A + C seeds 0 / 1 / 2 val-best (s699 / s399 / s999); candidate B (#22), 3 seeds, val-best, if it is run today
+
+External: every WMT26 participant in `data/systems/` (commit 63aa5d24) on the directions it covers completely
+(36 systems, PR #33). en-hy / en-kk / en-be: QE metrics only (PseudoRef is built from these systems).
+
+The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the pipeline only and is not a result.
