@@ -54,7 +54,7 @@ def read_pseudoref(path: Path) -> dict[str, str]:
     """{doc_id: hypothesis} of a data/systems/*.jsonl file: the synthetic references of
     PseudoRef.jsonl, or a participant's outputs."""
     out = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):   # not splitlines(): outputs contain U+2028
         if line.strip():
             r = json.loads(line)
             out[r["doc_id"]] = r["hypothesis"]
