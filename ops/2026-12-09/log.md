@@ -14,7 +14,7 @@ Queues on the server: `runs/_ops/2026-12-09/q*.sh`, logs `q*.log` next to them; 
 ## Check-ins
 - 22:24 q1 OOM (fixed above, logs of the first attempt kept as `q1_try1.log`, `q2_try1.log`). PR #30 (BLEU), #31 (#23 config) open.
 
-## WMT26 system list (fixed 2026-12-08 22:50, before any WMT26 test output was looked at)
+## WMT26 system list (fixed 2026-12-08 22:30, before any WMT26 test output was looked at)
 
 Protocol: `wmt26_test`, all 198 documents × 5 directions, sentence-level (`eval_adapter.py --doc-split`, PR #32),
 greedy, `--max-new-tokens 2048`, joined back to documents and scored per document with `score.py`
@@ -34,3 +34,4 @@ External: every WMT26 participant in `data/systems/` (commit 63aa5d24) on the di
 (36 systems, PR #33). en-hy / en-kk / en-be: QE metrics only (PseudoRef is built from these systems).
 
 The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the pipeline only and is not a result.
+- 22:35 q1 step 12027 (1.1 s/step), val chrF++ 33.3–33.8, no errors. PR #32 (WMT26 sentence-level), #33 (external systems) open; candidate B on `feat/shared-prefix` (12f8bdb), GPU check pending.
