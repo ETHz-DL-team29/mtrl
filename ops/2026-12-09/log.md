@@ -43,3 +43,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 23:20 ok: q1 step 13769, no errors. #36 merged.
 - 23:30 ok: q1 step 14121, no errors.
 - 23:40 q1 at its last step 14499 (final validation), no errors; q2 starts next.
+- 23:50 q1 done 23:40 rc=0. q2: WMT26 smoke test running since 23:41 (slow: 4 docs × 5 directions; checking for runaway generation up to 2048 tokens).
