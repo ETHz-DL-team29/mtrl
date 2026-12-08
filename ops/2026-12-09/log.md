@@ -40,3 +40,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 22:50 ok: q1 step 12625 (≈ +10.4 PF), no errors. ParIce: parice_strict built (1.77M read, 1.07M clean, 20k kept: EEA 15.0k, EMA 4.6k, Norden 0.2k, ESO 0.2k, StatIce 30).
 - 23:00 ok: q1 step 12999, GPU 87 %, no errors. ParIce parice_strict / parice_huaq built; wmt_parice rebuilt with every wmt_train pair kept (3e99cf8; the first build sampled R and P together, so R was only ~18 % of what exists).
 - 23:10 ok: q1 step 13399, no errors. wmt_parice rebuilt: wmt_train 30.8k (all) + ParIce 169.2k. PR #36 (ParIce data + configs) opened.
+- 23:20 ok: q1 step 13769, no errors. #36 merged.
