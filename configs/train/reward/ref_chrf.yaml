@@ -1,0 +1,5 @@
+# #28 reward ablation: gate x (0.5 (1 - MetricX-ref / 25) + 0.5 chrF++ / 100); else as GRPO from SFT.
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: reward_ref_chrf
+reward: {mode: ref_chrf}
+notes: "#28 reward ablation: MetricX-ref + chrF++ reward, GRPO from SFT, lr 5e-6"

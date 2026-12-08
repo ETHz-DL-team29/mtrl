@@ -1,0 +1,6 @@
+# #28 reward ablation: reference-based MetricX-24 instead of MetricX-QE (gate unchanged); else as GRPO from SFT.
+# The QE arm is exp1_v1/grpo_from_sft (seeds 0-2). Evaluate on COMET-22 (none of the three rewards optimises it).
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: reward_ref
+reward: {mode: ref}
+notes: "#28 reward ablation: MetricX-ref reward, GRPO from SFT, lr 5e-6"
