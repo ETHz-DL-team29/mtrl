@@ -11,6 +11,7 @@ and the best result so far (`docs/experiments_2026-12-03.md`). v1 changes only t
 | `dapo_from_sft.yaml` | SFT s11576 | `v1_dapo_from_sft` |
 | `grpo.yaml` | base | `v1_grpo` |
 | `dapo.yaml` | base | `v1_dapo` |
+| `sft_cont.yaml` | SFT s11576 (resumed, optimizer state kept) | `v1_sft_cont` (equal-compute SFT, #23) |
 
 Seeds: `grpo_from_sft_seed{1,2}.yaml`. The seed changes prompt
 order and rollout sampling; the SFT start and the 40-per-direction validation subset stay fixed.
