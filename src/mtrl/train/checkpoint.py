@@ -44,7 +44,7 @@ def save(ckpt_dir, step: int, model, optimizer, extra: dict | None = None, scale
     final = step_dir(ckpt_dir, step)
     tmp = final.with_name(final.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
-    model.save_pretrained(tmp / "adapter")
+    model.save_pretrained(tmp / "adapter", selected_adapters=["default"])   # not the frozen KL reference
     state = {"step": step, "optimizer": optimizer.state_dict(), "extra": extra or {},
              "scaler": scaler.state_dict() if scaler is not None and scaler.is_enabled() else None,
              "rng": {"python": random.getstate(), "numpy": np.random.get_state(),
