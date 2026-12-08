@@ -37,3 +37,16 @@ def test_eos_ids_include_the_tokenizers_end_of_turn():
     model = SimpleNamespace(generation_config=SimpleNamespace(eos_token_id=248044))
     tok = SimpleNamespace(eos_token_id=248046)
     assert eos_ids(tok, model) == [248044, 248046]
+
+
+def test_select_rows_keeps_the_chosen_rollouts():
+    from mtrl.generation.hf_generate import select_rows
+
+    tokens = torch.tensor([[1, 2], [3, PAD], [4, 5], [6, PAD]])
+    batch = Batch(input_ids=torch.cat([torch.full((4, 2), 9), tokens], 1), attention_mask=torch.ones(4, 4),
+                  tokens=tokens, valid=tokens != PAD, prompt_len=2, rollouts=[_rollout(2) for _ in range(4)],
+                  translation_start=torch.tensor([0, 1, 2, 3]))
+    sub = select_rows(batch, [3, 0])
+    assert torch.equal(sub.tokens, tokens[[3, 0]]) and torch.equal(sub.translation_start, torch.tensor([3, 0]))
+    assert sub.rollouts == [batch.rollouts[3], batch.rollouts[0]] and sub.prompt_len == 2
+    assert sub.reasoning_capped is None
