@@ -46,12 +46,53 @@ def sampled_mask(valid, reasoning_capped, span):
     return out
 
 
-def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bool):
-    """log p(token) for the T completion tokens, and optionally the entropy per position."""
+@contextlib.contextmanager
+def no_grad_checkpointing(model):
+    """Gradient checkpointing off inside: checkpointed decoder layers drop past_key_values."""
+    mods = [m for m in model.modules() if getattr(m, "gradient_checkpointing", False) is True]
+    for m in mods:
+        m.gradient_checkpointing = False
+    try:
+        yield
+    finally:
+        for m in mods:
+            m.gradient_checkpointing = True
+
+
+def encode_prefix(model, batch):
+    """Exp II candidate B (#22): the group's prompt, identical in every row, encoded once without
+    gradient: the cache (KV of the attention layers, conv and recurrent states of the GatedDeltaNet
+    layers) after all prompt tokens but the last. The last prompt token is recomputed with the
+    completion, so its logits (the first completion token) keep their gradient."""
+    import torch
+
+    P = batch.prompt_len
+    if not torch.equal(batch.input_ids[:, :P], batch.input_ids[:1, :P].expand(len(batch.input_ids), -1)):
+        raise ValueError("shared_prefix needs one prompt per group with no left padding")
+    with torch.no_grad(), no_grad_checkpointing(model):
+        return model(input_ids=batch.input_ids[:1, :P - 1], use_cache=True, logits_to_keep=1).past_key_values
+
+
+def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bool, prefix=None):
+    """log p(token) for the T completion tokens, and optionally the entropy per position. With
+    `prefix` (encode_prefix of these rows' group) only the last prompt token and the completion
+    are run, on a copy of the prefix cache: no gradient flows through the prompt positions."""
+    import copy
+
     import torch
 
     T = tokens.shape[1]
-    out = model(input_ids=input_ids, attention_mask=attention_mask, logits_to_keep=T + 1, use_cache=False)
+    if prefix is None:
+        out = model(input_ids=input_ids, attention_mask=attention_mask, logits_to_keep=T + 1, use_cache=False)
+    else:
+        cache = copy.deepcopy(prefix)
+        cache.reorder_cache(torch.zeros(len(input_ids), dtype=torch.long, device=input_ids.device))
+        # The GatedDeltaNet kernel keeps the initial recurrent state for its backward; the cache would
+        # overwrite it in place with the final state. The final state is never used, so skip the write.
+        cache.update_recurrent_state = lambda states, *args, **kwargs: states
+        with no_grad_checkpointing(model):
+            out = model(input_ids=input_ids[:, -(T + 1):], attention_mask=attention_mask, past_key_values=cache,
+                        use_cache=True)
     logp_all = torch.log_softmax(out.logits[:, :T].float(), dim=-1)
     logp = logp_all.gather(2, tokens[..., None]).squeeze(-1)
     ent = -(logp_all.exp() * logp_all).sum(-1) if want_entropy else None
@@ -112,6 +153,7 @@ def train(run) -> None:
     a, sched = t.algorithm, t.schedule
     G = a["group"]
     U = a["update_rollouts"] or G             # rollouts per group that enter the update
+    shared = a["shared_prefix"]               # Exp II candidate B: prompt encoded once per group, no gradient
     mask_cfg = dict(t.mask)
     mask_name = mask_cfg.pop("name")
     vocab_file = mask_cfg.pop("vocab_file", None)
@@ -178,8 +220,10 @@ def train(run) -> None:
                     if need_old or a["kl_coef"]:
                         with torch.no_grad():
                             if need_old:
+                                pre = encode_prefix(s.model, batch) if shared else None
                                 parts = [token_logprobs(s.model, batch.input_ids[i:i + mb], batch.attention_mask[i:i + mb],
-                                                        batch.tokens[i:i + mb], want_entropy=mask_name in NEEDS_ENTROPY)
+                                                        batch.tokens[i:i + mb], want_entropy=mask_name in NEEDS_ENTROPY,
+                                                        prefix=pre)
                                          for i in range(0, U, mb)]
                                 old = torch.cat([p[0] for p in parts])
                                 ent_ctx = torch.cat([p[1] for p in parts]) if mask_name in NEEDS_ENTROPY else None
@@ -191,9 +235,11 @@ def train(run) -> None:
                                 else:
                                     ctx = s.model.disable_adapter()
                                 with ctx:
+                                    pre = encode_prefix(s.model, batch) if shared else None
                                     ref = torch.cat([token_logprobs(s.model, batch.input_ids[i:i + mb],
                                                                     batch.attention_mask[i:i + mb],
-                                                                    batch.tokens[i:i + mb], want_entropy=False)[0]
+                                                                    batch.tokens[i:i + mb], want_entropy=False,
+                                                                    prefix=pre)[0]
                                                      for i in range(0, U, mb)])
                                 if s.ref_adapter:
                                     s.model.set_adapter("default")         # trainable again
@@ -216,10 +262,11 @@ def train(run) -> None:
                 for epoch in range(a["ppo_epochs"]):
                     s.optimizer.zero_grad(set_to_none=True)
                     for batch, A, old, ref, sampled, weights in groups:
+                        pre = encode_prefix(s.model, batch) if shared else None     # per epoch: the policy moved
                         for i in range(0, U, mb):
                             sl = slice(i, i + mb)
                             logp, ent = token_logprobs(s.model, batch.input_ids[sl], batch.attention_mask[sl],
-                                                       batch.tokens[sl], want_entropy=True)
+                                                       batch.tokens[sl], want_entropy=True, prefix=pre)
                             loss, st = pg_loss(logp, old[sl] if old is not None else logp.detach(), A[sl], weights[sl],
                                                clip_low=a["clip_low"], clip_high=a["clip_high"], agg=a["loss_agg"],
                                                denom=denom, logp_ref=ref[sl] if ref is not None else None,
@@ -237,7 +284,11 @@ def train(run) -> None:
                             del logp, ent, loss
                     gn = s.optimizer_step()
                 n_exec = sum(int(g[0].attention_mask.sum()) for g in groups)   # prompt + completion tokens, no padding
-                b_back = train_flops(n_exec, n_params) * a["ppo_epochs"] + forward_flops(n_exec, n_params) * n_extra_fwd
+                # shared prefix: per group and pass, P - 1 prompt tokens once without gradient, the rest per row
+                n_prefix = sum(g[0].prompt_len - 1 for g in groups) if shared else 0
+                n_rows = n_exec - U * n_prefix
+                b_back = ((train_flops(n_rows, n_params) + forward_flops(n_prefix, n_params)) * a["ppo_epochs"]
+                          + forward_flops(n_rows + n_prefix, n_params) * n_extra_fwd)
                 n_update = sum(int((g[5] > 0).sum()) for g in groups)
                 s.extra["update_tokens"] = s.extra.get("update_tokens", 0) + n_update * a["ppo_epochs"]
                 n_gen = sum(int(g[0].valid.sum()) for g in groups)
@@ -251,7 +302,7 @@ def train(run) -> None:
                     "entropy": ent_sum / n_sampled, "ratio": ratio_sum / max(1, n_tok), "clip_frac": n_clip / max(1, n_tok),
                     "kl": kl_sum / max(1, n_tok), "grad_norm": gn, "loss_scale": float(s.scaler.get_scale()),
                     "n_rollouts_updated": N, "n_gen_tokens": n_gen, "n_update_tokens": n_update,
-                    "n_exec_tokens": n_exec, "update_weight": denom, "len_mean": n_gen / N,
+                    "n_exec_tokens": n_exec, "n_prefix_tokens": n_prefix, "update_weight": denom, "len_mean": n_gen / N,
                     "truncated": sum(r.finish_reason == "length" for g in groups for r in g[0].rollouts) / N,
                     "B_back_flops": b_back, "sec_update": round(time.time() - t0, 2),
                     "sec": round(time.time() - t_step, 2), "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
