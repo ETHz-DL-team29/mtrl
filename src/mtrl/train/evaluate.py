@@ -90,21 +90,31 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens, batch_size,
-             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None, sampling=None):
+             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None, sampling=None,
+             doc_split=False):
     """Greedy outputs (or one sample each with `sampling`), scored. Returns (rollouts, rows, summary). The model is put back in
     training mode even when generation fails (eval mode would also switch off gradient
-    checkpointing for the rest of the run)."""
+    checkpointing for the rest of the run). With `doc_split` each segment (a WMT26 document) is
+    translated sentence by sentence and joined back (mtrl.data.doc_split); scoring is per document."""
+    from mtrl.data.doc_split import join_rollouts, split_segments
     from mtrl.generation.hf_generate import generate_greedy
 
+    gen_segs, gen_langs = segs, lang_cfgs
+    if doc_split:
+        gen_segs, plans = split_segments(segs)
+        lang_of = {s.seg_id: lang for s, lang in zip(segs, lang_cfgs)}
+        gen_langs = [lang_of[u.seg_id.rsplit("#", 1)[0]] for u in gen_segs]
     was_training = model.training
     model.eval()
     try:
-        rolls = generate_greedy(model, tok, segs, lang_cfgs, template=template, thinking=thinking,
+        rolls = generate_greedy(model, tok, gen_segs, gen_langs, template=template, thinking=thinking,
                                 max_new_tokens=max_new_tokens, batch_size=batch_size, model_name=model_name,
                                 max_reasoning_tokens=max_reasoning_tokens, sampling=sampling)
     finally:
         if was_training:
             model.train()
+    if doc_split:
+        rolls = join_rollouts(segs, plans, rolls)
     rows = score_outputs(segs, rolls, lang_cfgs, scorer=scorer, lid_model=lid_model, copy_ratio_max=copy_ratio_max)
     return rolls, rows, summarize(rows)
 
