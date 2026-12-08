@@ -13,8 +13,9 @@ and WMT26), plus {split}.stats.json:
                  EEA regulations, EMA package leaflets, ESO and Norden press releases,
                  Statistics Iceland; 20k pairs
   parice_huaq    parice_strict + OpenSubtitles (Huaqing's en-is data); 20k pairs
-  wmt_parice     the existing wmt_train corpora of en-is, all of them (read first, so they win
-                 deduplication), + parice_strict; 200k pairs
+  wmt_parice     every clean pair of the existing wmt_train corpora of en-is (read first, so they
+                 win deduplication, and all kept), filled up to 200k with a seeded sample of
+                 parice_strict
 
 Bible, KDE4, Ubuntu, Tatoeba and TED2020 are left out: excluded by the rule (religious text,
 software strings) or already in wmt_train from OPUS (Tatoeba, TED2020).
@@ -23,6 +24,7 @@ import argparse
 import hashlib
 import json
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -83,8 +85,15 @@ def main():
             corpora = cfg["train"]["corpora"]["en-is"]
             pairs |= read_mtdata_parts(data_dir / "raw" / "mtdata" / "en-is" / "train-parts", corpora)
         pairs |= read_parice(zip_path, parts)
-        rows, stats = build_pairs(pairs, lang, lid_model=lid, blocked=blocked, cap=cap, seed=cfg["train"]["seed"],
-                                  min_words=f["min_words"], max_words=f["max_words"], copy_ratio_max=f["copy_ratio_max"])
+        rows, stats = build_pairs(pairs, lang, lid_model=lid, blocked=blocked, cap=None if with_wmt else cap,
+                                  seed=cfg["train"]["seed"], min_words=f["min_words"], max_words=f["max_words"],
+                                  copy_ratio_max=f["copy_ratio_max"])
+        if with_wmt:                      # all wmt_train pairs, ParIce fills the rest (order stays shuffled)
+            wmt = [r for r in rows if not r["meta"]["dataset"].startswith("ParIce-")]
+            par = [r for r in rows if r["meta"]["dataset"].startswith("ParIce-")][:cap - len(wmt)]
+            keep = {id(r) for r in wmt + par}
+            rows = [r for r in rows if id(r) in keep]
+            stats["kept"] = dict(Counter(r["meta"]["dataset"] for r in rows))
         write_split(data_dir, "en-is", split, rows, True)
         segments_path(data_dir, "en-is", split).with_suffix(".stats.json").write_text(json.dumps(stats, indent=1))
         print(f"[parice] {split}: read {sum(stats['read'].values())}, kept before cap "
