@@ -87,3 +87,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 05:50 q2b: s799 round at v1_grpo_from_sft_seed2; GPU 91%; no errors.
 - 06:00 q2b: s799 round at exp2_downsample4_seed1; GPU 91%; no errors.
 - 06:10 q2b: s799 round at exp2_ppo1_downsample4; GPU 90%; no errors.
+- 06:20 q2b: s799 round at exp2_ppo1_downsample4_seed2 (last); GPU 88%; no errors.
