@@ -60,3 +60,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 01:40 q2b: last SFT cont eval (s14499) scoring; B seed1 next; q3 waiting; no errors.
 - 01:50 q2b: all SFT cont evals done; B seed1 step 185 (val s99 34.5/11.90, 2.78 s/step); GPU 78%, 7.7 GB; no errors.
   #23 (ntrex_dev, paired bootstrap, Δ COMET-22 ×100): SFT+29PF (s14399) +1.51 [+0.48,+2.48] vs SFT s11576; GRPO 3 seeds vs SFT+29PF +1.74 [+0.98,+2.57]; C vs SFT+29PF +2.14 [+1.38,+2.94]; A+C (~10 PF) vs SFT+10PF (s12599) +1.40 [+0.51,+2.36]. RL beats equal-compute SFT; extra SFT gives about half of RL's gain.
+- 02:00 q2b: B seed1 step 389, ent50 1.44, val s299 35.7/11.21; 2.43 s/step; GPU 79%, 7.7 GB; no errors.
