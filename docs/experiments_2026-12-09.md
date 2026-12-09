@@ -4,7 +4,7 @@ Runs of 2026-12-08 22:20 to 2026-12-09, same server as on 2026-12-04 (RTX 4070 S
 unchanged: checkpoints selected on `ntrex_val` (best val chrF++, 200 segments) and reported on `ntrex_dev`
 (1000 segments, 200 per direction, greedy). Paired bootstrap, 1000 resamples, 95 % interval; Δ COMET-22
 is ×100. 3-seed rows average each segment's score over the seeds before the bootstrap. Compute
-$B = B_{test} + B_{back}$ in PFLOPs (PF), counted after SFT s11576. BLEU (#9) is sacrebleu corpus BLEU from
+$B_{test} + B_{back}$ in PFLOPs (PF), counted after SFT s11576 (not to be confused with candidate B). BLEU (#9) is sacrebleu corpus BLEU from
 summed sufficient statistics (`scripts/summarize_evals.py`).
 
 ## Summary
@@ -14,7 +14,7 @@ summed sufficient statistics (`scripts/summarize_evals.py`).
 | #23 RL vs SFT at equal compute | GRPO +1.74 [+0.98, +2.57] over SFT continued to the same 29 PF; A + C +1.40 [+0.51, +2.36] over SFT at 10 PF |
 | #22 candidate B (prompt encoded once, no gradient) | +0.48 [+0.08, +0.91] over GRPO, at 17.5 vs 29.0 PF |
 | #22/#27 quality vs compute | C and B reach GRPO's quality with 40 % less compute; extra SFT stays far below all RL curves (figure) |
-| WMT26 (990 documents, fixed list) | same order as ntrex_dev: C > GRPO ≫ SFT + 29 PF > SFT > base; GRPO +3.49 [+3.04, +3.99] over SFT |
+| WMT26 (990 documents, fixed list) | same order as ntrex_dev: C > GRPO > SFT + 29 PF > SFT > base; GRPO +3.49 [+3.04, +3.99] over SFT |
 | WMT26 participants | our best (C) ranks 24th–30th of 32–35 systems per direction, below Gemma 4 4B everywhere |
 | #28 reward (seed 0) | reference MetricX reward = QE reward on COMET-22; adding chrF++ raises chrF++ (+0.48) but not COMET-22 (−0.62, n.s.) and destabilised late training |
 | #26 ParIce | only arm R finished; no comparison between arms |
@@ -25,7 +25,7 @@ SFT continued from s11576 (`configs/train/exp1_v1/sft_cont.yaml`, same data and 
 accumulation, run `v1_sft_cont`) to s14499 (30.1 PF). Checkpoints evaluated every 500 steps, plus the ones
 nearest +10.1 PF (A + C) and +29.0 PF (GRPO), plus val-best.
 
-| System | B (PF) | COMET-22 | chrF++ | BLEU | Δ COMET-22 vs SFT s11576 |
+| System | Compute (PF) | COMET-22 | chrF++ | BLEU | Δ COMET-22 vs SFT s11576 |
 |---|---|---|---|---|---|
 | SFT s11576 | 0 | 0.6658 | 32.41 | 8.99 | – |
 | SFT s12599 (≈ A + C compute) | 10.5 | 0.6777 | 32.71 | 10.20 | +1.19 [+0.14, +2.23] |
@@ -40,7 +40,7 @@ nearest +10.1 PF (A + C) and +29.0 PF (GRPO), plus val-best.
 | A + C (3 seeds) − SFT s12599 | **+1.40 [+0.51, +2.36]** | +1.72 [+1.15, +2.30] | +0.36 [−0.31, +0.97] |
 
 Extra SFT helps (+1.5) but gives under half of what RL gives with the same compute. The SFT val chrF++
-stays noisy (33.3–35.6) with no clear trend, so the SFT gain is not just a checkpoint choice.
+fluctuated between 33.3 and 35.6 with no clear upward trend.
 
 ## #22 Candidate B: prompt prefix encoded once, without gradient
 
@@ -50,7 +50,7 @@ the 18 GatedDeltaNet layers) is reused for the 8 completions. The prompt gets no
 (`scripts/pilots/check_shared_prefix.py`): log-prob gap to the full forward 0.0056 in fp32 (bf16 noise level),
 gradient cosine 0.81–0.99 per layer, update pass 0.63 → 0.39 s.
 
-| Run | val-best | COMET-22 | Δ vs GRPO (3 seeds) | B (PF) | Train h |
+| Run | val-best | COMET-22 | Δ vs GRPO (3 seeds) | Compute (PF) | Train h |
 |---|---|---|---|---|---|
 | B seed 0 (`exp2_shared_prefix`) | s999 | 0.7032 | +0.49 [−0.21, +1.16] | 17.5 | 0.74 |
 | B seed 1 | s899 | 0.7049 | +0.66 [+0.10, +1.19] | 17.1 | 0.75 |
@@ -60,7 +60,7 @@ gradient cosine 0.81–0.99 per layer, update pass 0.63 → 0.39 s.
 | C, 3 seeds | | 0.7023 | +0.40 [−0.05, +0.78] | 17.0 | 0.69 |
 
 B vs SFT: +3.73 [+2.95, +4.54]. chrF++ and BLEU do not differ from GRPO (−0.09 [−0.33, +0.17],
-+0.13 [−0.17, +0.42]). B saves 40 % of B (as much as C) and 14 % of wall time, with no loss. B and C are
++0.13 [−0.17, +0.42]). Candidate B uses 40 % less compute (as C does) and 14 % less wall time, with no quality loss. B and C are
 independent changes; B + C was not run.
 
 Huaqing's prefix-reuse port: the code is not on `huaq`, so it was not compared.
@@ -118,12 +118,12 @@ gate × (0.5 (1 − MetricX-24-ref / 25) + 0.5 chrF++ / 100).
 | ref | s999 | 0.6971 | 35.03 | 10.86 | −0.00 [−0.73, +0.69] | +0.14 [−0.27, +0.55] | +0.17 [−0.38, +0.70] |
 | ref + chrF++ | s399 | 0.6909 | 35.37 | 10.74 | −0.62 [−1.35, +0.11] | +0.48 [+0.10, +0.91] | +0.05 [−0.50, +0.61] |
 
-- The QE reward needs no reference and does as well as the reference-based MetricX reward.
+- The QE reward needs no reference and does not differ from the reference-based MetricX reward.
 - Adding chrF++ to the reward raises chrF++ significantly but not COMET-22, which goes down (not
   significant).
 - `ref_chrf` became unstable after step ~850: entropy 1.3 → 2.1, truncated rollouts 3 % → 15 %, gate pass
   0.96 → 0.84. The val-best checkpoint (s399) is from before that. The other two runs stayed stable.
-- One seed each; differences of ±0.7 COMET-22 are within seed noise.
+- One seed per reward.
 
 ## #26 ParIce en-is SFT
 
@@ -132,8 +132,8 @@ stopped at 14:46 on request: only arm R (`wmt_train` en-is, 20k) finished; P-str
 P-huaq and R + P large did not start. There is no arm comparison.
 
 For reference, ntrex_dev en-is (200 segments): R s2499 COMET-22 0.5823, chrF++ 32.08; the 5-direction SFT
-s11576 0.5805, 31.43; base 0.5169, 27.13. R reaches the multilingual SFT's en-is level with
-en-is data alone.
+s11576 0.5805, 31.43; base 0.5169, 27.13. R is at the level of the multilingual SFT
+on en-is (unpaired comparison, different training setup).
 
 ## Not done
 
