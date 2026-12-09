@@ -124,6 +124,11 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError("algorithm.update_rollouts must be null or an even int in [2, group]")
         if not isinstance(cfg.algorithm["shared_prefix"], bool):
             raise ValueError("algorithm.shared_prefix must be a bool")
+        tree = cfg.algorithm.get("translation_prefix", False)
+        if not isinstance(tree, bool):
+            raise ValueError("algorithm.translation_prefix must be a bool")
+        if tree and (cfg.algorithm["shared_prefix"] or cfg.thinking):
+            raise ValueError("translation_prefix requires shared_prefix: false and thinking: false")
         if not isinstance(cfg.algorithm["normalize_std"], bool):
             raise ValueError("algorithm.normalize_std must be a bool")
     missing = [k for k in ("max_reasoning_tokens", "sampling") if k not in cfg.eval]

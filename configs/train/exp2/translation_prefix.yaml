@@ -1,0 +1,7 @@
+# Share matching translation prefixes during policy updates on Qwen3.5.
+# Use an env with train.micro_batch >= 2 to share across candidates.
+# B_back_flops is the unpacked reference estimate; profile to measure savings.
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: exp2_translation_prefix
+algorithm: {translation_prefix: true}
+notes: "Qwen3.5 translation-prefix reuse with gradients through shared nodes"
