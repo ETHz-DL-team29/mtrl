@@ -136,3 +136,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 13:40 q3: reward_ref_chrf step 817, ent50 1.26, val s799 35.9/11.36; GPU 99%; no errors.
 - 13:50 q3: reward_ref_chrf step 945 — late instability: from ~s850 entropy 1.3→2.1 (spikes to 4.7), truncated 3%→15%, gate pass 0.96→0.84, s/step 3→4.9. Not stopped (55 steps left); val-best by protocol is s399 (36.43) unless s999 beats it, so the selected checkpoint precedes the instability. Recorded as a #28 finding, not rerun (a fix would change a second variable).
 - 14:00 q3: reward_ref_chrf done (val-best s399); #28 (seed 0, vs QE-reward GRPO seed0): ref Δ COMET-22 -0.00 [-0.73,+0.69], chrF++ +0.14 n.s.; ref_chrf COMET-22 -0.62 [-1.35,+0.11], chrF++ +0.48 [+0.10,+0.91]. ParIce R SFT started 13:59. No errors.
+- 14:10 q3: parice_R step 775/2500 (~35 min per arm; 4 arms done ~16:20, then 6 WMT26 evals ~2.2 h → q3 ends ~18:30); val gate 0.82→0.90; GPU 61%, 10.1 GB; no errors.
