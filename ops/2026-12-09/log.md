@@ -70,3 +70,5 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 03:10 q2b: B seed2 step 702, ent50 1.40, val s699 36.8/10.98; GPU 78%, 8.0 GB; no errors.
 - 03:20 q2b: B seed2 step 899, ent50 1.30, val s799 35.9/11.23; GPU 90%, 8.0 GB; no errors.
 - 03:30 q2b: B seed2 done 03:25 (rc=0); B val-best evals started (seed0 s999 scoring); no errors.
+- 03:40 q2b: B val-best evals done (s999 / seed1 s899 / seed2 s699); now RL curve evals (s199… of GRPO/C/A+C). No errors.
+  #22 candidate B (ntrex_dev, 3 seeds, vs GRPO): COMET-22 0.7031 vs 0.6983, Δ +0.48 [+0.08,+0.91]; chrF++ -0.09 [-0.33,+0.17]; BLEU +0.13 [-0.17,+0.42]. Compute seed0: 17.5 PF vs 29.1 PF (GRPO seed0), wall 44 vs 53 min of step time. Same quality as GRPO at 60% of B.
