@@ -1,0 +1,20 @@
+section,split,a,b,label,metric,delta,lo,hi
+equal_compute,ntrex_dev,sft29,sft,SFT 多训 29 PF − SFT（起点）,comet22,1.51,0.48,2.48
+equal_compute,ntrex_dev,grpo,sft29,GRPO − SFT 多训 29 PF,comet22,1.74,0.98,2.57
+equal_compute,ntrex_dev,c,sft29,C：只更新一半样本 − SFT 多训 29 PF,comet22,2.14,1.38,2.94
+equal_compute,ntrex_dev,ac,sft10,A+C：再减为一轮更新 − SFT 多训 10 PF,comet22,1.4,0.51,2.36
+cheaper,ntrex_dev,b,grpo,B：题目只算一次 − GRPO,comet22,0.48,0.08,0.91
+cheaper,ntrex_dev,c,grpo,C：只更新一半样本 − GRPO,comet22,0.4,-0.05,0.78
+cheaper,ntrex_dev,ac,grpo,A+C：再减为一轮更新 − GRPO,comet22,-0.67,-1.14,-0.19
+reward,ntrex_dev,ref,grpo0,奖励=参考译文 MetricX − 奖励=QE（基线，seed 0）,comet22,-0.0,-0.73,0.69
+reward,ntrex_dev,ref,grpo0,奖励=参考译文 MetricX − 奖励=QE（基线，seed 0）,chrf,0.14,-0.27,0.55
+reward,ntrex_dev,ref,grpo0,奖励=参考译文 MetricX − 奖励=QE（基线，seed 0）,bleu,0.17,-0.38,0.7
+reward,ntrex_dev,refchrf,grpo0,奖励=参考 MetricX + chrF++ − 奖励=QE（基线，seed 0）,comet22,-0.62,-1.35,0.11
+reward,ntrex_dev,refchrf,grpo0,奖励=参考 MetricX + chrF++ − 奖励=QE（基线，seed 0）,chrf,0.48,0.1,0.91
+reward,ntrex_dev,refchrf,grpo0,奖励=参考 MetricX + chrF++ − 奖励=QE（基线，seed 0）,bleu,0.05,-0.5,0.61
+wmt26_vs_sft,wmt26,base,sft,原始模型 − SFT（起点）,comet22,-3.77,-4.52,-3.04
+wmt26_vs_sft,wmt26,sft29,sft,SFT 多训 29 PF − SFT（起点）,comet22,0.89,0.28,1.5
+wmt26_vs_sft,wmt26,grpo,sft,GRPO − SFT（起点）,comet22,3.49,3.04,3.99
+wmt26_vs_sft,wmt26,c,sft,C：只更新一半样本 − SFT（起点）,comet22,3.85,3.41,4.33
+wmt26_pairs,wmt26,grpo,sft29,GRPO − SFT 多训 29 PF,comet22,2.6,2.04,3.15
+wmt26_pairs,wmt26,c,grpo,C：只更新一半样本 − GRPO,comet22,0.36,0.12,0.59

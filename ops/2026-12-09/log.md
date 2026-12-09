@@ -141,3 +141,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 14:30 q3: parice_R step 2411/2500, val s2249 chrF++ 35.0; no errors.
 - 14:40 q3: parice_R done + evaluated (14:33); parice_P_strict training; GPU 89%; no errors.
 - 14:46 stopped q3 on the user's request (tmux q3 killed; GPU idle). Not run: parice_P_strict (stopped at step 887/2500, partial run kept), parice_P_huaq, parice_RP_large, WMT26 list item 6 (A+C ×3, B ×3).
+- 14:50–15:10 synced runs (except ckpt) and data from the server; checksum dry run shows 0 differences. Built the Chinese visual report (ops/2026-12-09/report/: make_data.py → data/*.csv → index.html), published as a private artifact: https://claude.ai/artifact/GTVB7jGpSECrxMNxyVSpJT. Merged PR #39 (WMT26 ranks among participants only). 10-minute check-in loop stopped.

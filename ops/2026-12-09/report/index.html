@@ -1,0 +1,335 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.mr { max-width: 860px; margin: 0 auto; font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.mr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.mr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-sm); }
+.mr h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.mr p, .mr li { line-height: 1.6; }
+.mr .lede { font-size: var(--cds-font-size-body); color: var(--color-fg); }
+.mr .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.mr .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin: var(--cds-gap-md) 0; }
+.mr .gloss { display: grid; grid-template-columns: minmax(7em, max-content) 1fr; gap: var(--cds-gap-xs) var(--cds-gap-md); margin: 0; }
+.mr .gloss dt { font-weight: var(--cds-font-weight-medium); }
+.mr .gloss dd { margin: 0; }
+.mr b[data-draw="v"] { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.mr .chart { position: relative; min-height: 300px; }
+.mr .chart svg { display: block; width: 100%; }
+.mr .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.mr .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.mr .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0; }
+.mr .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.mr .forest { display: grid; grid-template-columns: minmax(9em, 1.3fr) 2fr minmax(9.5em, max-content); gap: var(--cds-gap-xs) var(--cds-gap-sm); align-items: center; min-height: 40px; font-size: var(--cds-font-size-caption); }
+.mr .forest .fl { line-height: 1.3; }
+.mr .forest .fv { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mr .forest svg { display: block; width: 100%; height: 22px; }
+.mr .forest .axis { color: var(--color-fg-muted); }
+.mr .tw { overflow-x: auto; }
+.mr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.mr th, .mr td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.mr th:first-child, .mr td:first-child { text-align: left; }
+.mr th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); }
+.mr .strip { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: var(--cds-gap-sm); }
+.mr .strip .chart { min-height: 46px; }
+.mr ul { padding-left: 1.2em; }
+</style>
+
+<div class="mr">
+<h1 id="top">机器翻译 RL 实验结果 · 2026-12-09</h1>
+<p class="lede">在同样的算力下，强化学习（RL）比继续做 SFT 训练多提升 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=grpo&amp;b=sft29&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b> 分 COMET-22。省算力的 RL 改法里，B 和 C 用约六成算力就达到了标准 RL 的质量。在正式测试集 WMT26 上，结论和开发集一致。</p>
+<p class="muted">2026-12-08 22:20 至 2026-12-09 14:46 在训练服务器（RTX 4070 SUPER，12 GB）上运行。14:46 应要求停止了队列，未完成的项目列在最后。</p>
+
+<div class="card" id="glossary">
+<h3 style="margin-top:0">先看懂这几个词</h3>
+<dl class="gloss">
+<dt>任务</dt><dd>把英语翻成 5 种语言：亚美尼亚语（hy）、哈萨克语（kk）、白俄罗斯语（be）、冰岛语（is）、捷克语（cs）。模型是 Qwen3.5-2B，一个 20 亿参数的小模型。</dd>
+<dt>原始模型</dt><dd>没有经过任何训练的 Qwen3.5-2B。</dd>
+<dt>SFT</dt><dd>监督微调：用“英文原句 + 人工译文”直接教模型。先训到第 11576 步，这是所有 RL 方法的共同起点，下文叫“SFT（起点）”。</dd>
+<dt>RL / GRPO</dt><dd>强化学习：模型对同一句话自己翻 8 个版本，打分器给每个版本打分，模型往高分方向调整。GRPO 是我们用的标准 RL 方法，每步 1 句话、8 个译文，每批数据更新 2 轮，共 1000 步。</dd>
+<dt>算力（PF）</dt><dd>训练用的计算量，1 PF = 10<sup>15</sup> 次浮点运算。GRPO 跑完 1000 步约 29 PF。</dd>
+<dt>COMET-22</dt><dd>自动打分的翻译质量，0 到 1，越高越好，是本项目的主指标。文中的“差值”都乘了 100：+1 表示高 0.01。chrF++ 和 BLEU 是按字符/单词重合度算的辅助指标。</dd>
+<dt>95% 区间</dt><dd>差值的不确定范围，在测试句子上重采样 1000 次得到。区间不包含 0，说明差异可靠；包含 0，说明分不出高低。</dd>
+<dt>3 个 seed</dt><dd>同一方法用 3 个不同的随机种子各训一次，再把结果平均，减少运气成分。</dd>
+<dt>checkpoint</dt><dd>训练中途保存的模型。每次训练都用验证集 ntrex_val 选出最好的那个 checkpoint 再去测。</dd>
+<dt>ntrex_dev</dt><dd>开发测试集，每种语言 200 句，共 1000 句。方法之间的比较都在这里做。</dd>
+<dt>WMT26</dt><dd>今年 WMT 翻译比赛的正式测试集，198 篇文档 × 5 种语言。要测的系统名单事先写进日志，每个系统只测一次。</dd>
+</dl>
+</div>
+
+<h2 id="equal-compute">1. 同样的算力，RL 比继续训练 SFT 提升更多</h2>
+<p>从同一个 SFT 起点出发：一条路继续做 SFT，另一条路做 RL。横轴是起点之后累计用掉的算力，纵轴是 ntrex_dev 上的 COMET-22。</p>
+<div class="legend" id="curve-legend">
+<span><i data-color="4"></i>SFT 继续训练</span>
+<span><i data-color="0"></i>GRPO（标准 RL）</span>
+<span><i data-color="1"></i>C</span>
+<span><i data-color="2"></i>A+C</span>
+<span><i data-color="3"></i>B（只画选中的 checkpoint）</span>
+</div>
+<div class="chart" id="curve-chart" data-draw="curve" data-source="curve curve_mean"></div>
+<p class="muted">RL 的线是 3 个 seed 的平均，阴影是 3 个 seed 的最低到最高。SFT 只训了 1 次。A、B、C 的含义见第 2 节。</p>
+
+<h3>同样算力下的差值（COMET-22 ×100，95% 区间）</h3>
+<div class="forest" id="forest-equal" data-draw="forest" data-source="diffs" data-section="equal_compute" data-metric="comet22"></div>
+<ul>
+<li>SFT 多训 29 PF，比起点高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=sft29&amp;b=sft&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>。</li>
+<li>同样 29 PF 用在 GRPO 上，比 SFT 多训 29 PF 还高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=grpo&amp;b=sft29&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>，区间 [<b data-draw="v" data-source="diffs" data-field="lo" data-where="a=grpo&amp;b=sft29&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>, <b data-draw="v" data-source="diffs" data-field="hi" data-where="a=grpo&amp;b=sft29&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>]。</li>
+<li>A+C 只用约 10 PF，比 SFT 多训 10 PF 高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=ac&amp;b=sft10&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>。</li>
+<li>多出来的算力用在 SFT 上，得到的提升不到用在 RL 上的一半。SFT 曲线在 25 PF 之后不再上升。</li>
+</ul>
+
+<h2 id="cheaper">2. 三种省算力的 RL 改法</h2>
+<p>标准 GRPO 每一步：给 1 句话生成 8 个译文，用全部 8 个更新模型，同一批数据更新 2 轮。三种改法各省掉其中一部分：</p>
+<dl class="gloss">
+<dt>A</dt><dd>每批数据只更新 1 轮（原来 2 轮）。没有单独跑 3 个 seed，只和 C 一起测了（A+C）。</dd>
+<dt>B</dt><dd>8 个译文的开头是同一段题目（原文和指令）。B 让这段题目只计算一次，8 个译文共用，并且这部分不参与求梯度。原来每个译文都要把题目重新算一遍。</dd>
+<dt>C</dt><dd>8 个译文都生成、都打分，但只挑分数差异最大的 4 个去更新模型。</dd>
+</dl>
+<div class="tw"><table id="cheaper-table" data-source="systems" data-row-key="key">
+<thead><tr><th data-field="system">方法</th><th data-field="compute_pf">算力（PF）</th><th data-field="train_hours">训练时长（小时）</th><th data-field="comet22">COMET-22</th><th data-field="chrf">chrF++</th><th data-field="bleu">BLEU</th></tr></thead>
+<tbody data-draw="systable" data-keys="grpo,b,c,ac"></tbody>
+</table></div>
+<p class="muted">都是 3 个 seed 的平均。训练时长只算训练步本身，不含中途的验证。</p>
+<h3>和标准 GRPO 的差值（COMET-22 ×100，95% 区间）</h3>
+<div class="forest" id="forest-cheaper" data-draw="forest" data-source="diffs" data-section="cheaper" data-metric="comet22"></div>
+<ul>
+<li>B：算力约为 GRPO 的六成，COMET-22 高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=b&amp;b=grpo&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>，区间不含 0。chrF++ 和 BLEU 与 GRPO 没有差别。</li>
+<li>C：算力和 B 相当，COMET-22 高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=c&amp;b=grpo&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>，区间刚好包含 0。</li>
+<li>A+C：算力约为 GRPO 的三分之一，但 COMET-22 低 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=ac&amp;b=grpo&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>，区间不含 0。</li>
+<li>B 和 C 省的是不同部分，可以叠加，但这次没跑 B+C。</li>
+</ul>
+
+<h2 id="wmt26">3. 正式测试集 WMT26：排序和开发集一致</h2>
+<p>测法：把每篇文档按句子切开，逐句翻译，再按原样拼回整篇，然后按整篇打分。</p>
+<div class="tw"><table id="wmt-table" data-source="wmt" data-row-key="key">
+<thead><tr><th data-field="system">系统</th><th data-field="seeds">seed 数</th><th data-field="comet22">COMET-22</th><th data-field="cometkiwi22">COMETKiwi22</th><th data-field="chrf">chrF++</th><th data-field="bleu">BLEU</th></tr></thead>
+<tbody data-draw="wmttable"></tbody>
+</table></div>
+<h3>和 SFT（起点）的差值（COMET-22 ×100，95% 区间）</h3>
+<div class="forest" id="forest-wmt" data-draw="forest" data-source="diffs" data-section="wmt26_vs_sft" data-metric="comet22"></div>
+<ul>
+<li>GRPO 比 SFT 多训 29 PF 高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=grpo&amp;b=sft29&amp;split=wmt26" data-fmt="pm" class="dash-skeleton">—</b>；C 比 GRPO 高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=c&amp;b=grpo&amp;split=wmt26" data-fmt="pm" class="dash-skeleton">—</b>，两个区间都不含 0。</li>
+<li>原计划也在 WMT26 上测 A+C 和 B，队列停止时还没轮到，没测。</li>
+<li>hy、kk、be 三个方向没有人工参考译文。官方给的参考译文是用参赛系统的输出拼出来的，所以 COMET-22、chrF++、BLEU 在这三个方向上偏向参赛系统。下一节和参赛系统比时，这三个方向用不需要参考译文的 COMETKiwi22。</li>
+</ul>
+
+<h2 id="participants">4. 和 WMT26 参赛系统比：排在后段</h2>
+<p>把今年 WMT26 参赛系统的官方输出，用同一套流程重新打分。每种语言只比完整翻译了该语言的系统。hy、kk、be 用 COMETKiwi22，is、cs 用 COMET-22。</p>
+<div class="legend" id="strip-legend">
+<span><i data-color="muted"></i>参赛系统</span>
+<span><i data-color="1"></i>我们：C</span>
+<span><i data-color="0"></i>我们：GRPO</span>
+<span><i data-color="4"></i>我们：SFT</span>
+</div>
+<div class="strip"><div>en-hy</div><div class="chart" data-draw="strip" data-source="board" data-dir="en-hy"></div></div>
+<div class="strip"><div>en-kk</div><div class="chart" data-draw="strip" data-source="board" data-dir="en-kk"></div></div>
+<div class="strip"><div>en-be</div><div class="chart" data-draw="strip" data-source="board" data-dir="en-be"></div></div>
+<div class="strip"><div>en-is</div><div class="chart" data-draw="strip" data-source="board" data-dir="en-is"></div></div>
+<div class="strip"><div>en-cs</div><div class="chart" data-draw="strip" data-source="board" data-dir="en-cs"></div></div>
+<p class="muted">每个点是一个系统，越靠右越好。指向一个点可以看系统名和分数。</p>
+<ul>
+<li>我们最好的 C 的名次（C 和该语言的参赛系统一起排）：hy 第 <b data-draw="v" data-source="board" data-field="rank" data-where="direction=en-hy&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>/<b data-draw="v" data-source="board" data-field="n" data-where="direction=en-hy&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>，kk 第 <b data-draw="v" data-source="board" data-field="rank" data-where="direction=en-kk&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>/<b data-draw="v" data-source="board" data-field="n" data-where="direction=en-kk&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>，be 第 <b data-draw="v" data-source="board" data-field="rank" data-where="direction=en-be&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>/<b data-draw="v" data-source="board" data-field="n" data-where="direction=en-be&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>，is 第 <b data-draw="v" data-source="board" data-field="rank" data-where="direction=en-is&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>/<b data-draw="v" data-source="board" data-field="n" data-where="direction=en-is&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>，cs 第 <b data-draw="v" data-source="board" data-field="rank" data-where="direction=en-cs&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>/<b data-draw="v" data-source="board" data-field="n" data-where="direction=en-cs&amp;system=我们：C" data-fmt="int" class="dash-skeleton">—</b>（最后一名）。</li>
+<li>5 个方向都低于 Gemma 4 4B（参数量是我们的两倍）。hy 上高于 Qwen 3.5 9B，is 上高于 Tiny Aya Global。</li>
+<li>RL 把我们的位置往前推了一些，但离前排还很远：is、cs 前三名的 COMET-22 约 0.83–0.87，我们是 0.57–0.59。</li>
+</ul>
+
+<h2 id="reward">5. 奖励换成看参考译文：没有变好</h2>
+<p>RL 的打分器决定模型往哪个方向学。标准 GRPO 用的打分器只看原文和译文，不需要人工参考译文（叫 QE）。这次试了两种看参考译文的打分器，其他设置不变：</p>
+<dl class="gloss">
+<dt>参考 MetricX</dt><dd>用 MetricX 的参考译文版本打分。</dd>
+<dt>参考 MetricX + chrF++</dt><dd>一半来自参考 MetricX，一半来自 chrF++（和参考译文的字符重合度）。</dd>
+</dl>
+<p class="muted">每种只训了 1 个 seed，所以和 GRPO 的 seed 0 比，没用 3 个 seed 的平均。</p>
+<h3>COMET-22 差值（×100，95% 区间）</h3>
+<div class="forest" id="forest-reward-comet" data-draw="forest" data-source="diffs" data-section="reward" data-metric="comet22"></div>
+<h3>chrF++ 差值（95% 区间）</h3>
+<div class="forest" id="forest-reward-chrf" data-draw="forest" data-source="diffs" data-section="reward" data-metric="chrf"></div>
+<ul>
+<li>参考 MetricX 和 QE 没有差别：COMET-22 差 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=ref&amp;b=grpo0&amp;metric=comet22&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>。不需要参考译文的 QE 打分器够用。</li>
+<li>参考 MetricX + chrF++：chrF++ 高 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=refchrf&amp;b=grpo0&amp;metric=chrf&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>（区间不含 0），但 COMET-22 低 <b data-draw="v" data-source="diffs" data-field="delta" data-where="a=refchrf&amp;b=grpo0&amp;metric=comet22&amp;split=ntrex_dev" data-fmt="pm" class="dash-skeleton">—</b>（区间含 0）。涨的是写进奖励里的 chrF++，主指标没有跟着涨。</li>
+<li>这次训练在第 850 步左右开始不稳定：输出变得杂乱，超长被截断的比例从 3% 升到 15%。按规则选中的是第 399 步的 checkpoint，在不稳定之前。另外两次训练一直稳定。</li>
+</ul>
+
+<h2 id="parice">6. 冰岛语加外部语料（ParIce）：只跑完一组，没有结论</h2>
+<p>计划比较 4 组只训冰岛语的 SFT，区别只在训练数据：R 是比赛提供的数据；P-strict、P-huaq 各从 ParIce 语料里挑 2 万句（挑法不同）；R+P 把两者合起来，最多 20 万句。队列停止时只有 R 跑完，P-strict 停在第 887 步，另外两组没有开始。</p>
+<div class="tw"><table id="parice-table" data-source="parice" data-row-key="system">
+<thead><tr><th data-field="system">模型（ntrex_dev 冰岛语 200 句）</th><th data-field="comet22">COMET-22</th><th data-field="chrf">chrF++</th></tr></thead>
+<tbody data-draw="paricetable"></tbody>
+</table></div>
+<p class="muted">R 和“SFT（5 个方向一起训）”的训练设置不同，也没有做配对检验，只能看出 R 用冰岛语数据单独训练，就达到了同一水平。</p>
+
+<h2 id="not-done">7. 没做完的</h2>
+<ul>
+<li>ParIce 另外 3 组（P-strict、P-huaq、R+P）：队列停止。</li>
+<li>WMT26 上测 A+C 和 B：队列停止。两者在 ntrex_dev 上的结果见第 2 节。</li>
+<li>B 和 C 叠加：没跑。</li>
+<li>把华清的 prefix 复用代码移植过来对比：他的分支 <code>huaq</code> 上没有这份代码。</li>
+<li>华清的 P96 冰岛语模型在我们的 ntrex_dev 上测：优先级低，没做。</li>
+</ul>
+<p class="muted">完整数字和方法细节在仓库的 <code>docs/experiments_2026-12-09.md</code>，运行记录在 <code>ops/2026-12-09/log.md</code>。</p>
+</div>
+
+<script>
+window.MR = {
+  fmt: {
+    pm: (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(2),
+    f4: (v) => v.toFixed(4), f2: (v) => v.toFixed(2), f1: (v) => v.toFixed(1), int: (v) => String(Math.round(v)),
+  },
+  color: (k) => (k === 'muted' ? 'var(--cds-chart-muted)' : dash.colors[+k % dash.colors.length]),
+  match: (row, where) => where.split('&').filter(Boolean).every((c) => {
+    const [k, v] = c.split('=').map(decodeURIComponent);
+    return String(row[k]) === v;
+  }),
+  tip: (box) => {
+    let t = box.querySelector('.tip');
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); }
+    return t;
+  },
+  place: (box, tip, x, y) => {
+    const w = tip.offsetWidth, bw = box.clientWidth;
+    tip.style.left = Math.max(0, Math.min(bw - w, x + 10)) + 'px';
+    tip.style.top = Math.max(0, y - 34) + 'px';
+  },
+};
+document.querySelectorAll('.mr .legend i[data-color]').forEach((i) => { i.style.background = MR.color(i.dataset.color); });
+
+dash.calc('curve_mean', {
+  inputs: ['curve'],
+  title: 'RL 曲线：每个 step 的 3 个 seed 平均',
+  description: 'GRPO、C、A+C 按 step 分组，算力和 COMET-22 取 3 个 seed 的平均，并记最低和最高的 COMET-22。',
+  fn: (curve) => {
+    const out = [];
+    for (const series of ['GRPO', 'C', 'A+C']) {
+      const g = d3.group(curve.filter((r) => r.series === series), (r) => +r.step);
+      for (const [step, rs] of g) {
+        if (rs.length < 3) continue;
+        const q = rs.map((r) => +r.comet22);
+        out.push({ series, step, compute_pf: d3.mean(rs, (r) => +r.compute_pf), comet22: d3.mean(q), lo: d3.min(q), hi: d3.max(q) });
+      }
+    }
+    return out.sort((a, b) => d3.ascending(a.series, b.series) || a.step - b.step);
+  },
+});
+
+dash.draw('v', (el) => {
+  const d = dash.data(el.dataset.source);
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  const where = el.dataset.where;
+  const r = d.status === 'ok' ? d.data.find((row) => MR.match(row, where)) : null;
+  el.textContent = r ? (MR.fmt[el.dataset.fmt] || MR.fmt.f2)(+r[el.dataset.field]) : '—';
+});
+
+dash.draw('forest', (el) => {
+  const d = dash.data('diffs');
+  if (d.status !== 'ok') { el.textContent = d.status === 'loading' ? '' : (d.status === 'error' ? '数据加载失败' : '—'); return; }
+  const rows = d.data.filter((r) => r.section === el.dataset.section && r.metric === el.dataset.metric);
+  const lo = Math.min(0, d3.min(rows, (r) => +r.lo)), hi = Math.max(0, d3.max(rows, (r) => +r.hi));
+  const pad = (hi - lo) * 0.06, x = d3.scaleLinear().domain([lo - pad, hi + pad]);
+  el.replaceChildren();
+  for (const r of rows) {
+    const lab = document.createElement('div'); lab.className = 'fl'; lab.textContent = r.label;
+    const cell = document.createElement('div');
+    const val = document.createElement('div'); val.className = 'fv';
+    val.textContent = `${MR.fmt.pm(+r.delta)}  [${MR.fmt.pm(+r.lo)}, ${MR.fmt.pm(+r.hi)}]`;
+    el.append(lab, cell, val);
+    const w = cell.clientWidth || 200;
+    x.range([6, w - 6]);
+    const sig = +r.lo > 0 || +r.hi < 0;
+    const col = sig ? dash.colors[0] : 'var(--cds-chart-muted)';
+    const svg = d3.select(cell).append('svg').attr('viewBox', `0 0 ${w} 22`).attr('role', 'img')
+      .attr('aria-label', `${r.label}：${MR.fmt.pm(+r.delta)}，95% 区间 ${MR.fmt.pm(+r.lo)} 到 ${MR.fmt.pm(+r.hi)}`);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', 22).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    svg.append('line').attr('x1', x(+r.lo)).attr('x2', x(+r.hi)).attr('y1', 11).attr('y2', 11).style('stroke', col).attr('stroke-width', 2);
+    svg.append('circle').attr('cx', x(+r.delta)).attr('cy', 11).attr('r', 5).style('fill', col);
+  }
+  const ax = document.createElement('div');
+  const axl = document.createElement('div'); axl.className = 'fl muted'; axl.textContent = '虚线 = 0；灰色 = 区间含 0';
+  el.append(axl, ax, document.createElement('div'));
+});
+
+function drawTable(el, src, keyCol, cols, keys) {
+  const d = dash.data(src);
+  el.replaceChildren();
+  if (d.status !== 'ok') {
+    const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length;
+    td.textContent = d.status === 'loading' ? '' : (d.status === 'error' ? '数据加载失败' : '—'); return;
+  }
+  const rows = keys ? keys.map((k) => d.data.find((r) => r[keyCol] === k)).filter(Boolean) : d.data;
+  for (const r of rows) {
+    const tr = el.insertRow(); tr.dataset.key = r[keyCol];
+    for (const [c, f] of cols) tr.insertCell().textContent = f ? MR.fmt[f](+r[c]) : r[c];
+  }
+}
+dash.draw('systable', (el) => drawTable(el, 'systems', 'key',
+  [['system'], ['compute_pf', 'f1'], ['train_hours', 'f2'], ['comet22', 'f4'], ['chrf', 'f2'], ['bleu', 'f2']], el.dataset.keys.split(',')));
+dash.draw('wmttable', (el) => drawTable(el, 'wmt', 'key',
+  [['system'], ['seeds', 'int'], ['comet22', 'f4'], ['cometkiwi22', 'f4'], ['chrf', 'f2'], ['bleu', 'f2']]));
+dash.draw('paricetable', (el) => drawTable(el, 'parice', 'system', [['system'], ['comet22', 'f4'], ['chrf', 'f2']]));
+
+dash.draw('curve', (el) => {
+  const raw = dash.data('curve'), mean = dash.data('curve_mean');
+  if (raw.status !== 'ok' || mean.status !== 'ok') { el.textContent = raw.status === 'error' ? '数据加载失败' : ''; return; }
+  el.replaceChildren();
+  const W = el.clientWidth || 600, H = 320, m = { t: 10, r: 14, b: 40, l: 52 };
+  const sft = raw.data.filter((r) => r.series === 'SFT 多训').map((r) => ({ x: +r.compute_pf, y: +r.comet22, step: r.step }));
+  const bpts = raw.data.filter((r) => r.series === 'B').map((r) => ({ x: +r.compute_pf, y: +r.comet22, run: r.run, step: r.step }));
+  const start = sft.find((p) => p.x === 0);
+  const series = [['GRPO', 0], ['C', 1], ['A+C', 2]].map(([s, c]) => ({ s, c, pts: [{ x: 0, y: start.y, lo: start.y, hi: start.y }]
+    .concat(mean.data.filter((r) => r.series === s).map((r) => ({ x: r.compute_pf, y: r.comet22, lo: r.lo, hi: r.hi, step: r.step }))) }));
+  const all = [...sft, ...bpts, ...series.flatMap((s) => s.pts)];
+  const x = d3.scaleLinear().domain([0, d3.max(all, (p) => p.x) * 1.03]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([d3.min(all, (p) => p.lo ?? p.y) - 0.003, d3.max(all, (p) => p.hi ?? p.y) + 0.003]).range([H - m.b, m.t]).nice();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', '各方法 COMET-22 随累计算力的变化：RL 三条线都在 SFT 线上方');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))))
+    .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('.3f')))
+    .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').selectAll('line').data(y.ticks(6)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('text').attr('x', W - m.r).attr('y', H - 6).attr('text-anchor', 'end').text('累计算力（PF）');
+  const line = d3.line().x((p) => x(p.x)).y((p) => y(p.y));
+  for (const s of series) {
+    svg.append('path').datum(s.pts).attr('d', d3.area().x((p) => x(p.x)).y0((p) => y(p.lo)).y1((p) => y(p.hi))).style('fill', MR.color(s.c)).style('opacity', 0.15);
+    svg.append('path').datum(s.pts).attr('d', line).style('fill', 'none').style('stroke', MR.color(s.c)).attr('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(s.pts).join('circle').attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3).style('fill', MR.color(s.c));
+  }
+  svg.append('path').datum(sft).attr('d', line).style('fill', 'none').style('stroke', MR.color(4)).attr('stroke-width', 2);
+  svg.append('g').selectAll('circle').data(sft).join('circle').attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3).style('fill', MR.color(4));
+  svg.append('g').selectAll('rect').data(bpts).join('rect').attr('x', (p) => x(p.x) - 5).attr('y', (p) => y(p.y) - 5).attr('width', 10).attr('height', 10)
+    .attr('transform', (p) => `rotate(45 ${x(p.x)} ${y(p.y)})`).style('fill', MR.color(3));
+  const pts = [...sft.map((p) => ({ ...p, n: 'SFT 继续训练' })), ...bpts.map((p) => ({ ...p, n: 'B（' + p.run.replace('exp2_shared_prefix', 'seed 0').replace('seed 0_seed', 'seed ') + '）' })),
+    ...series.flatMap((s) => s.pts.filter((p) => p.x > 0).map((p) => ({ ...p, n: s.s + '（3 seed 平均）' })))];
+  const tip = MR.tip(el), dot = svg.append('circle').attr('r', 6).style('fill', 'none').style('stroke', 'var(--color-fg)').attr('visibility', 'hidden');
+  svg.on('pointermove', (ev) => {
+    const [mx, my] = d3.pointer(ev);
+    const p = d3.least(pts, (q) => (x(q.x) - mx) ** 2 + (y(q.y) - my) ** 2);
+    dot.attr('cx', x(p.x)).attr('cy', y(p.y)).attr('visibility', 'visible');
+    tip.hidden = false; tip.textContent = `${p.n} · ${p.x.toFixed(1)} PF · COMET-22 ${p.y.toFixed(4)}`;
+    const k = el.clientWidth / W; MR.place(el, tip, x(p.x) * k, y(p.y) * k);
+  }).on('pointerleave', () => { tip.hidden = true; dot.attr('visibility', 'hidden'); });
+});
+
+dash.draw('strip', (el) => {
+  const d = dash.data('board');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? '数据加载失败' : ''; return; }
+  el.replaceChildren();
+  const rows = d.data.filter((r) => r.direction === el.dataset.dir && (r.ours === '0' || ['我们：C', '我们：GRPO', '我们：SFT'].includes(r.system)));
+  const W = el.clientWidth || 500, H = 46;
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => +r.score)).nice().range([8, W - 8]);
+  const col = (r) => r.system === '我们：C' ? MR.color(1) : r.system === '我们：GRPO' ? MR.color(0) : r.system === '我们：SFT' ? MR.color(4) : 'var(--cds-chart-muted)';
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `${el.dataset.dir}：${rows.length} 个系统的分数分布，我们的系统在左侧`);
+  svg.append('g').attr('transform', `translate(0,${H - 18})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat(d3.format('.2f')))
+    .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  const order = rows.slice().sort((a, b) => +a.ours - +b.ours);
+  svg.append('g').selectAll('circle').data(order).join('circle').attr('cx', (r) => x(+r.score)).attr('cy', (r) => r.ours === '1' ? 12 : 16)
+    .attr('r', (r) => r.ours === '1' ? 6 : 4).style('fill', col).style('opacity', (r) => r.ours === '1' ? 1 : 0.7);
+  const tip = MR.tip(el);
+  svg.on('pointermove', (ev) => {
+    const [mx] = d3.pointer(ev);
+    const r = d3.least(rows, (q) => Math.abs(x(+q.score) - mx));
+    tip.hidden = false; tip.textContent = `${r.system} · ${(+r.score).toFixed(3)}`;
+    const k = el.clientWidth / W; MR.place(el, tip, x(+r.score) * k, 12);
+  }).on('pointerleave', () => { tip.hidden = true; });
+});
+</script>

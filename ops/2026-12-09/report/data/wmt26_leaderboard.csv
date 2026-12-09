@@ -1,0 +1,164 @@
+direction,metric,rank,n,system,ours,score
+en-hy,cometkiwi22,1,27,GoogleTranslate,0,0.7611
+en-hy,cometkiwi22,2,27,SalamandraTA,0,0.758
+en-hy,cometkiwi22,3,27,SRPOL,0,0.7566
+en-hy,cometkiwi22,4,27,Wayfinder,0,0.7541
+en-hy,cometkiwi22,5,27,MakotoAI,0,0.7539
+en-hy,cometkiwi22,6,27,UvA-MT,0,0.7527
+en-hy,cometkiwi22,7,27,Lumen,0,0.7524
+en-hy,cometkiwi22,8,27,GPT 5.5,0,0.7522
+en-hy,cometkiwi22,9,27,Qingqiu-MT-9B,0,0.7518
+en-hy,cometkiwi22,10,27,TRIVE,0,0.7509
+en-hy,cometkiwi22,11,27,SCIR-TG-MT,0,0.7497
+en-hy,cometkiwi22,12,27,Gemini 3.1 Pro,0,0.7484
+en-hy,cometkiwi22,13,27,DeepSeek V4 Pro with-reasoning,0,0.7465
+en-hy,cometkiwi22,14,27,Gemma 4 - 31B,0,0.734
+en-hy,cometkiwi22,15,27,Yandex-8B,0,0.7338
+en-hy,cometkiwi22,16,27,Dubformer,0,0.7285
+en-hy,cometkiwi22,17,27,Mistral Medium 3.5,0,0.7158
+en-hy,cometkiwi22,18,27,Cohere CAT+,0,0.6896
+en-hy,cometkiwi22,19,27,Gemma 4 - 4B,0,0.6821
+en-hy,cometkiwi22,20,27,Ministral 3 - 14B,0,0.6712
+en-hy,cometkiwi22,21,27,GPT OSS 120B,0,0.6501
+en-hy,cometkiwi22,22,27,Qwen 3.6 - 27b,0,0.6461
+en-hy,cometkiwi22,23,27,GPT OSS 20B,0,0.617
+en-hy,cometkiwi22,24,28,我们：C,1,0.5826
+en-hy,cometkiwi22,24,28,我们：GRPO,1,0.5817
+en-hy,cometkiwi22,24,27,Qwen 3.5 - 9b,0,0.5536
+en-hy,cometkiwi22,25,28,我们：SFT,1,0.5443
+en-hy,cometkiwi22,25,28,我们：原始模型,1,0.4871
+en-hy,cometkiwi22,25,27,Command A+ with-reasoning,0,0.4279
+en-hy,cometkiwi22,26,27,Tower 9B,0,0.4004
+en-hy,cometkiwi22,27,27,GLM 4 - 9B,0,0.306
+en-kk,cometkiwi22,1,28,SRPOL,0,0.7798
+en-kk,cometkiwi22,2,28,Yandex-8B,0,0.7691
+en-kk,cometkiwi22,3,28,SalamandraTA,0,0.7665
+en-kk,cometkiwi22,4,28,GoogleTranslate,0,0.7659
+en-kk,cometkiwi22,5,28,DeepSeek V4 Pro with-reasoning,0,0.765
+en-kk,cometkiwi22,6,28,MakotoAI,0,0.7636
+en-kk,cometkiwi22,7,28,Qingqiu-MT-9B,0,0.7632
+en-kk,cometkiwi22,8,28,TRIVE,0,0.7609
+en-kk,cometkiwi22,9,28,Gemini 3.1 Pro,0,0.7584
+en-kk,cometkiwi22,10,28,GPT 5.5,0,0.7579
+en-kk,cometkiwi22,11,28,Gemma 4 - 31B,0,0.7578
+en-kk,cometkiwi22,12,28,Lumen,0,0.7577
+en-kk,cometkiwi22,13,28,Wayfinder,0,0.7577
+en-kk,cometkiwi22,14,28,UvA-MT,0,0.7549
+en-kk,cometkiwi22,15,28,Cohere CAT+,0,0.7539
+en-kk,cometkiwi22,16,28,GPT OSS 120B,0,0.7534
+en-kk,cometkiwi22,17,28,Command A+ with-reasoning,0,0.7526
+en-kk,cometkiwi22,18,28,HW-TSC,0,0.7482
+en-kk,cometkiwi22,19,28,Dubformer,0,0.738
+en-kk,cometkiwi22,20,28,Gemma 4 - 4B,0,0.7374
+en-kk,cometkiwi22,21,28,Qwen 3.6 - 27b,0,0.7364
+en-kk,cometkiwi22,22,28,Mistral Medium 3.5,0,0.7272
+en-kk,cometkiwi22,23,28,GPT OSS 20B,0,0.7015
+en-kk,cometkiwi22,24,28,Qwen 3.5 - 9b,0,0.6927
+en-kk,cometkiwi22,25,28,TransCore,0,0.6888
+en-kk,cometkiwi22,26,28,Ministral 3 - 14B,0,0.6718
+en-kk,cometkiwi22,27,29,我们：C,1,0.6506
+en-kk,cometkiwi22,27,29,我们：GRPO,1,0.6462
+en-kk,cometkiwi22,27,29,我们：SFT,1,0.5959
+en-kk,cometkiwi22,27,28,Tower 9B,0,0.5932
+en-kk,cometkiwi22,28,29,我们：原始模型,1,0.5882
+en-kk,cometkiwi22,28,28,GLM 4 - 9B,0,0.5118
+en-be,cometkiwi22,1,30,SRPOL,0,0.7081
+en-be,cometkiwi22,2,30,Krosny,0,0.6962
+en-be,cometkiwi22,3,30,Command A+ with-reasoning,0,0.6941
+en-be,cometkiwi22,4,30,Yandex-8B,0,0.6935
+en-be,cometkiwi22,5,30,MakotoAI,0,0.6927
+en-be,cometkiwi22,6,30,GoogleTranslate,0,0.6924
+en-be,cometkiwi22,7,30,SalamandraTA,0,0.6907
+en-be,cometkiwi22,8,30,TRIVE,0,0.6848
+en-be,cometkiwi22,9,30,DeepSeek V4 Pro with-reasoning,0,0.6837
+en-be,cometkiwi22,10,30,Qingqiu-MT-9B,0,0.681
+en-be,cometkiwi22,11,30,VoxNexus V1,0,0.6807
+en-be,cometkiwi22,12,30,GPT 5.5,0,0.6806
+en-be,cometkiwi22,13,30,Wayfinder,0,0.6799
+en-be,cometkiwi22,14,30,GPT OSS 120B,0,0.6799
+en-be,cometkiwi22,15,30,Lumen,0,0.6795
+en-be,cometkiwi22,16,30,Gemini 3.1 Pro,0,0.6769
+en-be,cometkiwi22,17,30,UvA-MT,0,0.6751
+en-be,cometkiwi22,18,30,Gemma 4 - 31B,0,0.6687
+en-be,cometkiwi22,19,30,Cohere CAT+,0,0.667
+en-be,cometkiwi22,20,30,Mistral Medium 3.5,0,0.6657
+en-be,cometkiwi22,21,30,Dubformer,0,0.6591
+en-be,cometkiwi22,22,30,ReMova,0,0.6553
+en-be,cometkiwi22,23,30,Qwen 3.6 - 27b,0,0.6528
+en-be,cometkiwi22,24,30,Tower 9B,0,0.6186
+en-be,cometkiwi22,25,30,Ministral 3 - 14B,0,0.618
+en-be,cometkiwi22,26,30,GPT OSS 20B,0,0.6079
+en-be,cometkiwi22,27,30,Qwen 3.5 - 9b,0,0.5972
+en-be,cometkiwi22,28,30,Gemma 4 - 4B,0,0.5789
+en-be,cometkiwi22,29,30,Tiny Aya Global,0,0.5733
+en-be,cometkiwi22,30,31,我们：C,1,0.5584
+en-be,cometkiwi22,30,31,我们：GRPO,1,0.5578
+en-be,cometkiwi22,30,31,我们：SFT,1,0.5316
+en-be,cometkiwi22,30,31,我们：原始模型,1,0.4882
+en-be,cometkiwi22,30,30,GLM 4 - 9B,0,0.4874
+en-is,comet22,1,29,GPT 5.5,0,0.8278
+en-is,comet22,2,29,Wayfinder,0,0.8255
+en-is,comet22,3,29,UvA-MT,0,0.8251
+en-is,comet22,4,29,Lumen,0,0.8246
+en-is,comet22,5,29,Cohere CAT+,0,0.8221
+en-is,comet22,6,29,TRIVE,0,0.8189
+en-is,comet22,7,29,SRPOL,0,0.8188
+en-is,comet22,8,29,MakotoAI,0,0.8152
+en-is,comet22,9,29,SalamandraTA,0,0.8115
+en-is,comet22,10,29,Gemini 3.1 Pro,0,0.8113
+en-is,comet22,11,29,Tower 9B,0,0.8068
+en-is,comet22,12,29,Dubformer,0,0.8057
+en-is,comet22,13,29,GoogleTranslate,0,0.8041
+en-is,comet22,14,29,DeepSeek V4 Pro with-reasoning,0,0.8034
+en-is,comet22,15,29,Qingqiu-MT-9B,0,0.7955
+en-is,comet22,16,29,SCIR-TG-MT,0,0.7939
+en-is,comet22,17,29,Command A+ with-reasoning,0,0.7762
+en-is,comet22,18,29,AMI,0,0.7732
+en-is,comet22,19,29,GPT OSS 120B,0,0.7659
+en-is,comet22,20,29,Gemma 4 - 31B,0,0.7605
+en-is,comet22,21,29,Qwen 3.6 - 27b,0,0.7312
+en-is,comet22,22,29,Mistral Medium 3.5,0,0.7247
+en-is,comet22,23,29,Grial-SalamandraTA7bFFT,0,0.6901
+en-is,comet22,24,29,Ministral 3 - 14B,0,0.6693
+en-is,comet22,25,29,Qwen 3.5 - 9b,0,0.6582
+en-is,comet22,26,29,GPT OSS 20B,0,0.6437
+en-is,comet22,27,29,Gemma 4 - 4B,0,0.6112
+en-is,comet22,28,30,我们：C,1,0.5867
+en-is,comet22,28,30,我们：GRPO,1,0.5856
+en-is,comet22,28,29,Tiny Aya Global,0,0.5707
+en-is,comet22,29,30,我们：SFT,1,0.5567
+en-is,comet22,29,29,GLM 4 - 9B,0,0.4742
+en-is,comet22,30,30,我们：原始模型,1,0.4532
+en-cs,comet22,1,29,Cohere CAT+,0,0.8682
+en-cs,comet22,2,29,SRPOL,0,0.8496
+en-cs,comet22,3,29,Command A+ with-reasoning,0,0.8435
+en-cs,comet22,4,29,UvA-MT,0,0.8421
+en-cs,comet22,5,29,Wayfinder,0,0.8413
+en-cs,comet22,6,29,Lumen,0,0.8399
+en-cs,comet22,7,29,GPT 5.5,0,0.8387
+en-cs,comet22,8,29,TRIVE,0,0.8364
+en-cs,comet22,9,29,MakotoAI,0,0.834
+en-cs,comet22,10,29,Dubformer,0,0.8304
+en-cs,comet22,11,29,HW-TSC,0,0.8262
+en-cs,comet22,12,29,Gemini 3.1 Pro,0,0.8198
+en-cs,comet22,13,29,Qingqiu-MT-9B,0,0.8143
+en-cs,comet22,14,29,Mistral Medium 3.5,0,0.8122
+en-cs,comet22,15,29,SalamandraTA,0,0.8098
+en-cs,comet22,16,29,VoxNexus V1,0,0.809
+en-cs,comet22,17,29,Gemma 4 - 31B,0,0.8069
+en-cs,comet22,18,29,GoogleTranslate,0,0.8049
+en-cs,comet22,19,29,DeepSeek V4 Pro with-reasoning,0,0.8046
+en-cs,comet22,20,29,Tower 9B,0,0.7916
+en-cs,comet22,21,29,GPT OSS 120B,0,0.7877
+en-cs,comet22,22,29,Qwen 3.6 - 27b,0,0.7779
+en-cs,comet22,23,29,Tiny Aya Global,0,0.7658
+en-cs,comet22,24,29,Ministral 3 - 14B,0,0.7579
+en-cs,comet22,25,29,CUNI-MH-v3,0,0.7319
+en-cs,comet22,26,29,Qwen 3.5 - 9b,0,0.719
+en-cs,comet22,27,29,GLM 4 - 9B,0,0.7113
+en-cs,comet22,28,29,GPT OSS 20B,0,0.7028
+en-cs,comet22,29,29,Gemma 4 - 4B,0,0.6841
+en-cs,comet22,30,30,我们：C,1,0.5744
+en-cs,comet22,30,30,我们：GRPO,1,0.5684
+en-cs,comet22,30,30,我们：原始模型,1,0.5542
+en-cs,comet22,30,30,我们：SFT,1,0.5519

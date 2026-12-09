@@ -1,0 +1,63 @@
+series,run,step,compute_pf,comet22
+SFT 多训,v1_sft_cont,11576,0.0,0.6658
+SFT 多训,v1_sft_cont,11999,4.41,0.6661
+SFT 多训,v1_sft_cont,12499,9.52,0.675
+SFT 多训,v1_sft_cont,12599,10.54,0.6777
+SFT 多训,v1_sft_cont,12999,14.63,0.6743
+SFT 多训,v1_sft_cont,13499,19.76,0.6783
+SFT 多训,v1_sft_cont,13999,24.97,0.6833
+SFT 多训,v1_sft_cont,14199,27.02,0.6817
+SFT 多训,v1_sft_cont,14399,29.09,0.6809
+SFT 多训,v1_sft_cont,14499,30.12,0.6787
+GRPO,rlfix_lr5e-6_v2,199,5.85,0.6847
+GRPO,rlfix_lr5e-6_v2,399,11.74,0.6977
+GRPO,rlfix_lr5e-6_v2,599,17.05,0.6981
+GRPO,rlfix_lr5e-6_v2,799,23.01,0.6971
+GRPO,rlfix_lr5e-6_v2,999,29.06,0.7001
+GRPO,v1_grpo_from_sft_seed1,199,5.77,0.6859
+GRPO,v1_grpo_from_sft_seed1,399,11.28,0.6935
+GRPO,v1_grpo_from_sft_seed1,599,17.48,0.6962
+GRPO,v1_grpo_from_sft_seed1,799,23.07,0.7008
+GRPO,v1_grpo_from_sft_seed1,999,28.78,0.7011
+GRPO,v1_grpo_from_sft_seed2,199,5.79,0.6852
+GRPO,v1_grpo_from_sft_seed2,399,11.88,0.6921
+GRPO,v1_grpo_from_sft_seed2,599,17.66,0.6977
+GRPO,v1_grpo_from_sft_seed2,799,23.26,0.6985
+GRPO,v1_grpo_from_sft_seed2,899,26.12,0.7016
+GRPO,v1_grpo_from_sft_seed2,999,29.08,0.7074
+C,exp2_downsample4,199,3.43,0.6825
+C,exp2_downsample4,399,6.9,0.6995
+C,exp2_downsample4,599,10.08,0.6964
+C,exp2_downsample4,799,13.61,0.6982
+C,exp2_downsample4,899,15.33,0.6987
+C,exp2_downsample4,999,17.24,0.698
+C,exp2_downsample4_seed1,199,3.42,0.6751
+C,exp2_downsample4_seed1,399,6.62,0.6889
+C,exp2_downsample4_seed1,599,10.24,0.6987
+C,exp2_downsample4_seed1,799,13.49,0.6983
+C,exp2_downsample4_seed1,899,15.11,0.7073
+C,exp2_downsample4_seed1,999,16.8,0.703
+C,exp2_downsample4_seed2,199,3.45,0.6922
+C,exp2_downsample4_seed2,399,7.05,0.6986
+C,exp2_downsample4_seed2,599,10.43,0.7009
+C,exp2_downsample4_seed2,799,13.66,0.7021
+C,exp2_downsample4_seed2,999,17.11,0.7127
+A+C,exp2_ppo1_downsample4,199,2.03,0.6748
+A+C,exp2_ppo1_downsample4,399,4.08,0.687
+A+C,exp2_ppo1_downsample4,599,5.93,0.6939
+A+C,exp2_ppo1_downsample4,699,6.94,0.6945
+A+C,exp2_ppo1_downsample4,799,8.0,0.6968
+A+C,exp2_ppo1_downsample4,999,10.08,0.7005
+A+C,exp2_ppo1_downsample4_seed1,199,2.0,0.6743
+A+C,exp2_ppo1_downsample4_seed1,399,3.94,0.6825
+A+C,exp2_ppo1_downsample4_seed1,599,6.12,0.6873
+A+C,exp2_ppo1_downsample4_seed1,799,8.08,0.6939
+A+C,exp2_ppo1_downsample4_seed1,999,10.06,0.6968
+A+C,exp2_ppo1_downsample4_seed2,199,1.99,0.671
+A+C,exp2_ppo1_downsample4_seed2,399,4.12,0.6777
+A+C,exp2_ppo1_downsample4_seed2,599,6.1,0.6893
+A+C,exp2_ppo1_downsample4_seed2,799,8.03,0.6929
+A+C,exp2_ppo1_downsample4_seed2,999,10.06,0.6979
+B,exp2_shared_prefix,999,17.51,0.7032
+B,exp2_shared_prefix_seed1,899,15.39,0.7049
+B,exp2_shared_prefix_seed2,699,12.65,0.7012
