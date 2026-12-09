@@ -109,3 +109,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 09:40 q3: WMT26 C seed1 s899 generating; GPU 98%; no errors.
 - 09:50 q3: WMT26 C seed1 s899 generating; GPU 95%; no errors.
 - 10:00 q3: WMT26 C seed2 s599 generating (last of list 1–5); GPU 95%; no errors.
+- 10:10 q3: WMT26 C seed2 s599 generating; GPU 94%; no errors.
