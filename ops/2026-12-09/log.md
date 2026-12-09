@@ -63,3 +63,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 02:00 q2b: B seed1 step 389, ent50 1.44, val s299 35.7/11.21; 2.43 s/step; GPU 79%, 7.7 GB; no errors.
 - 02:10 q2b: B seed1 step 578, ent50 1.37, val s499 35.6/10.98; 2.68 s/step; GPU 69%, 9.2 GB; no errors.
 - 02:20 q2b: B seed1 step 768, ent50 1.46, val s699 36.0/10.96; 2.58 s/step; GPU 80%, 7.8 GB; no errors.
+- 02:30 q2b: B seed1 step 968, ent50 1.29, val s899 36.8/10.69; GPU 78%, 7.7 GB; no errors.
