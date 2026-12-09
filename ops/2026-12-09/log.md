@@ -129,3 +129,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 12:30 q3: reward_ref step 764, ent50 1.25, val s699 35.9/11.36; GPU 79%; no errors.
 - 12:40 q3: reward_ref step 923, ent50 1.32, val s899 36.4/10.97; GPU 79%; no errors.
 - 12:50 q3: reward_ref done (val-best s999); ntrex_dev eval scoring; then reward_ref_chrf; no errors.
+- 13:00 q3: reward_ref s999 ntrex_dev COMET-22 0.6971 = GRPO seed0 (QE reward) 0.6971, Δ -0.00 [-0.73,+0.69]; chrF++ +0.14 n.s. reward_ref_chrf step 160 (val s99 35.3/11.63); GPU 79%; no errors.
