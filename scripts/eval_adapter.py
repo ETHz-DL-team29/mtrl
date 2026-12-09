@@ -7,7 +7,9 @@
 Data, prompt and decoding come from the config's `eval` section (split, limit per
 direction, max_new_tokens, batch_size, copy_ratio_max, sampling); --split / --limit override them.
 Decoding is greedy unless eval.sampling ({temperature, top_p, top_k}) is set: then one
-sample per segment, seeded with the config's seed.
+sample per segment, seeded with the config's seed. --doc-split translates each segment (a WMT26
+document) sentence by sentence and joins the sentences back (mtrl.data.doc_split); the outputs
+and scores are per document, written under the label {split}_sent instead of {split}.
 Writes runs/{name}/eval/{split}_segments.jsonl and {split}_summary.json (light metrics,
 mtrl.train.evaluate), and runs/{name}/eval/{split}/ with the outputs as Rollout records
 and a score.yaml for scripts/score.py (COMET-22, COMETKiwi22 in the scoring env). name is
@@ -33,6 +35,9 @@ def main():
     ap.add_argument("--name", help="output name under runs/ (default: run name, or 'base')")
     ap.add_argument("--split")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--max-new-tokens", type=int, help="override eval.max_new_tokens")
+    ap.add_argument("--batch-size", type=int, help="override eval.batch_size")
+    ap.add_argument("--doc-split", action="store_true", help="translate sentence by sentence, score per document")
     args = ap.parse_args()
     run = load_train_config(args.config, args.env)
 
@@ -50,6 +55,11 @@ def main():
     t = run.train
     split = args.split or t.eval["split"]
     limit = args.limit if args.limit is not None else t.eval.get("limit")
+    if args.max_new_tokens:
+        t.eval["max_new_tokens"] = args.max_new_tokens
+    if args.batch_size:
+        t.eval["batch_size"] = args.batch_size
+    label = f"{split}_sent" if args.doc_split else split
     adapter = None
     if not args.base:
         adapter = args.adapter or latest_adapter(run.ckpt_dir)
@@ -75,28 +85,29 @@ def main():
                                         lid_model=load_lid(run.env.path("fasttext_lid")),
                                         copy_ratio_max=t.eval["copy_ratio_max"],
                                         max_reasoning_tokens=t.eval["max_reasoning_tokens"],
-                                        sampling=t.eval["sampling"])
+                                        sampling=t.eval["sampling"], doc_split=args.doc_split)
     finally:
         if proc is not None:
             stop_server(proc)
-    write_jsonl(out_dir / f"{split}_segments.jsonl", rows)
+    write_jsonl(out_dir / f"{label}_segments.jsonl", rows)
     summary["_meta"] = {"adapter": str(adapter) if adapter else None, "split": split, "limit": limit,
+                        "doc_split": args.doc_split,
                         "config": args.config, "max_new_tokens": t.eval["max_new_tokens"],
                         "max_reasoning_tokens": t.eval["max_reasoning_tokens"], "sampling": t.eval["sampling"]}
-    (out_dir / f"{split}_summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
-    score_dir = write_for_score(run, name, split, rolls)
+    (out_dir / f"{label}_summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False))
+    score_dir = write_for_score(run, name, split, rolls, label)
     print(json.dumps({k: v for k, v in summary.items() if k != "_meta"}, indent=1, ensure_ascii=False))
     print(f"[eval] COMET-22 / COMETKiwi22 (scoring env): python scripts/score.py --config {score_dir / 'score.yaml'}")
 
 
-def write_for_score(run, name: str, split: str, rolls) -> Path:
-    """runs/{name}/eval/{split}/: the outputs as Rollout records plus a zero-shot-style
+def write_for_score(run, name: str, split: str, rolls, label: str) -> Path:
+    """runs/{name}/eval/{label}/: the outputs as Rollout records plus a zero-shot-style
     config, so scripts/score.py scores them with the full metric set (run_name is the
     path below runs_dir, which is where score.py looks for rollouts.jsonl)."""
     from mtrl.common.jsonl_io import write_jsonl
 
     t = run.train
-    run_name = f"{name}/eval/{split}"
+    run_name = f"{name}/eval/{label}"
     d = run.env.path("runs_dir") / run_name
     d.mkdir(parents=True, exist_ok=True)
     write_jsonl(d / "rollouts.jsonl", [r.to_dict() for r in rolls])
