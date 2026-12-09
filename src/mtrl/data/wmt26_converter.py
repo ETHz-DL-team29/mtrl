@@ -51,9 +51,10 @@ def pseudoref_path(data_dir: Path) -> Path:
 
 
 def read_pseudoref(path: Path) -> dict[str, str]:
-    """{doc_id: synthetic reference} from data/systems/PseudoRef.jsonl."""
+    """{doc_id: hypothesis} of a data/systems/*.jsonl file: the synthetic references of
+    PseudoRef.jsonl, or a participant's outputs."""
     out = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):   # not splitlines(): outputs contain U+2028
         if line.strip():
             r = json.loads(line)
             out[r["doc_id"]] = r["hypothesis"]
@@ -81,4 +82,21 @@ def from_wmt26(path: Path, lang: dict, pseudoref: dict[str, str] | None = None) 
                      "has_video": bool(r.get("video")), "has_screenshot": bool(r.get("screenshot")),
                      "gold_transcript": html_to_text(r["gold_transcript"]) if r.get("gold_transcript") else None},
         })
+    return out
+
+
+def system_rollouts(hyps: dict[str, str], segs, model: str):
+    """One participant's outputs on our wmt26_test segments of one direction, as greedy Rollout
+    records (matched on meta.orig_id, HTML converted like the references), so scripts/score.py
+    scores them like our own systems. None if the system lacks any of the documents."""
+    from mtrl.common.records import Rollout
+
+    if any(s.meta["orig_id"] not in hyps for s in segs):
+        return None
+    out = []
+    for s in segs:
+        text = html_to_text(hyps[s.meta["orig_id"]])
+        out.append(Rollout(seg_id=s.seg_id, sample_idx=-1, model=model, thinking=False, temperature=0.0,
+                           raw_output=text, reasoning="", translation=text, n_prompt_tokens=0,
+                           n_reasoning_tokens=0, n_translation_tokens=0, finish_reason="stop", parse_ok=True))
     return out
