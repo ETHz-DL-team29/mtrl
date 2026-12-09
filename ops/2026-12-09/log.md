@@ -114,3 +114,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 10:30 q3: participants scored 5/36; GPU 100%; no errors.
 - 10:40 q3: participants scored 7/36; no errors.
 - 10:50 q3: participants scored 10/36 (~4 min each, all done ~12:40); no errors.
+- 11:00 q3: participants scored 15/36; no errors.
