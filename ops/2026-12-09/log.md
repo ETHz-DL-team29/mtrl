@@ -134,3 +134,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 13:20 q3: reward_ref_chrf step 496, ent50 1.32, val s399 36.4/11.53; GPU 87%; no errors.
 - 13:30 q3: reward_ref_chrf step 669, ent50 1.25, val s599 35.7/11.53; GPU 79%; no errors.
 - 13:40 q3: reward_ref_chrf step 817, ent50 1.26, val s799 35.9/11.36; GPU 99%; no errors.
+- 13:50 q3: reward_ref_chrf step 945 — late instability: from ~s850 entropy 1.3→2.1 (spikes to 4.7), truncated 3%→15%, gate pass 0.96→0.84, s/step 3→4.9. Not stopped (55 steps left); val-best by protocol is s399 (36.43) unless s999 beats it, so the selected checkpoint precedes the instability. Recorded as a #28 finding, not rerun (a fix would change a second variable).
