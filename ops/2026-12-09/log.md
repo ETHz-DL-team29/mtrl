@@ -57,3 +57,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 01:10 q2b: SFT cont evals s12499, s12599 done, s12999 running; q3 waiting; GPU 92%, 7.3 GB; no errors.
 - 01:20 q2b: SFT cont eval s13999 running (s12999, s13499 done); q3 waiting; GPU 93%, 7.3 GB; no errors.
 - 01:30 q2b: SFT cont scoring s14199 (s13999 done), then s14399, s14499, B seed1; q3 waiting; no errors.
+- 01:40 q2b: last SFT cont eval (s14499) scoring; B seed1 next; q3 waiting; no errors.
