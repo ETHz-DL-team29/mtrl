@@ -96,3 +96,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 07:30 q3: WMT26 base generation done 07:17 (18 min for 990 docs); scoring since 07:17; GPU 100%, 4.3 GB; no errors.
 - 07:40 q3: WMT26 base scored 07:20 (3.5 min); ~22 min per system → list 1–5 done ~10:20; now SFT s11576 WMT26 generating; GPU 100%, 11.1 GB; no errors.
 - 07:50 q3: WMT26 exp1_sft_s11576 generating; GPU 100%, 11.7 GB; no errors.
+- 08:00 q3: WMT26 SFT s11576 done; v1_sft_cont_s14399 generating; GPU 97%; no errors.
