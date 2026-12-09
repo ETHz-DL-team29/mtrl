@@ -123,3 +123,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 12:00 q3: all 36 participants scored (11:45); #28 reward_ref training (step 82, 3.25 s/step, GPU 80%); no errors.
   WMT26 leaderboard (ops/2026-12-09/board.py; hy/kk/be ranked by COMETKiwi22, is/cs by COMET-22): C 3 seeds ranks hy 24/32, kk 27/33, be 30/35, is 28/34, cs 30/34; above Qwen 3.5 9B on hy, above Tiny Aya Global on is; below Gemma 4 4B everywhere.
 - 11:52 correction: the check-in times above from "11:30" on were estimated and ran up to ~20 min ahead ("12:00" was ~11:48). From here times come from `date`. q3: reward_ref step 101 (started 11:45, 2.95 s/step, val s99 33.8/11.93); no errors.
+- 12:00 q3: reward_ref step 240, ent50 1.49, val s199 35.7/11.25; GPU 96%, 7.8 GB; no errors.
