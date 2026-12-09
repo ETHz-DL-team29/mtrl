@@ -15,7 +15,7 @@ summed sufficient statistics (`scripts/summarize_evals.py`).
 | #22 candidate B (prompt encoded once, no gradient) | +0.48 [+0.08, +0.91] over GRPO, at 17.5 vs 29.0 PF |
 | #22/#27 quality vs compute | C and B reach GRPO's quality with 40 % less compute; extra SFT stays far below all RL curves (figure) |
 | WMT26 (990 documents, fixed list) | same order as ntrex_dev: C > GRPO > SFT + 29 PF > SFT > base; GRPO +3.49 [+3.04, +3.99] over SFT |
-| WMT26 participants | our best (C) ranks 24th–30th of 32–35 systems per direction, below Gemma 4 4B everywhere |
+| WMT26 participants | our best (C) ranks 24th–30th among itself and the 27–30 participants per direction (last on en-cs), below Gemma 4 4B everywhere |
 | #28 reward (seed 0) | reference MetricX reward = QE reward on COMET-22; adding chrF++ raises chrF++ (+0.48) but not COMET-22 (−0.62, n.s.) and destabilised late training |
 | #26 ParIce | only arm R finished; no comparison between arms |
 
@@ -93,16 +93,17 @@ GRPO − SFT s14399: +2.60 [+2.03, +3.15]; C − GRPO: +0.36 [+0.12, +0.59].
 ### Against the WMT26 participants
 
 The participants' outputs (`data/systems/` of `wmt-conference/wmt26-general-mt`, commit `63aa5d2`, 36
-systems with complete directions) scored with the same pipeline (`scripts/wmt26_systems.py`). Rank of our
-C (3 seeds) per direction, by COMETKiwi22 (hy/kk/be) or COMET-22 (is/cs):
+systems, each scored on the directions it covers completely) scored with the same pipeline
+(`scripts/wmt26_systems.py`). Rank of our C (3 seeds) among itself and the participants of that direction,
+by COMETKiwi22 (hy/kk/be) or COMET-22 (is/cs):
 
 | Direction | Rank | C | Nearest participants |
 |---|---|---|---|
-| en-hy | 24 / 32 | 0.583 | GPT-OSS 20B 0.617 above; Qwen 3.5 9B 0.554 below |
-| en-kk | 27 / 33 | 0.651 | Ministral 3 14B 0.672 above |
-| en-be | 30 / 35 | 0.558 | Tiny Aya Global 0.573 above |
-| en-is | 28 / 34 | 0.587 | Gemma 4 4B 0.611 above; Tiny Aya Global 0.571 below |
-| en-cs | 30 / 34 | 0.574 | Gemma 4 4B 0.684 above |
+| en-hy | 24 / 28 | 0.583 | GPT-OSS 20B 0.617 above; Qwen 3.5 9B 0.554 below |
+| en-kk | 27 / 29 | 0.651 | Ministral 3 14B 0.672 above |
+| en-be | 30 / 31 | 0.558 | Tiny Aya Global 0.573 above |
+| en-is | 28 / 30 | 0.587 | Gemma 4 4B 0.611 above; Tiny Aya Global 0.571 below |
+| en-cs | 30 / 30 | 0.574 | Gemma 4 4B 0.684 above (lowest participant) |
 
 Top systems are at 0.76–0.78 COMETKiwi22 (hy/kk) and 0.83–0.87 COMET-22 (is/cs).
 
