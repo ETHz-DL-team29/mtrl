@@ -125,3 +125,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 11:52 correction: the check-in times above from "11:30" on were estimated and ran up to ~20 min ahead ("12:00" was ~11:48). From here times come from `date`. q3: reward_ref step 101 (started 11:45, 2.95 s/step, val s99 33.8/11.93); no errors.
 - 12:00 q3: reward_ref step 240, ent50 1.49, val s199 35.7/11.25; GPU 96%, 7.8 GB; no errors.
 - 12:10 q3: reward_ref step 410, ent50 1.32, val s399 36.3/11.18; GPU 63%, 8.0 GB; no errors.
+- 12:20 q3: reward_ref step 599, ent50 1.30, val s499 36.0/11.37; GPU 90%; no errors.
