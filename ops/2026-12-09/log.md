@@ -98,3 +98,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 07:50 q3: WMT26 exp1_sft_s11576 generating; GPU 100%, 11.7 GB; no errors.
 - 08:00 q3: WMT26 SFT s11576 done; v1_sft_cont_s14399 generating; GPU 97%; no errors.
 - 08:10 q3: WMT26 v1_sft_cont_s14399 generating; GPU 95%; no errors.
+- 08:20 q3: WMT26 SFT+29PF done; GRPO seed0 s799 generating; GPU 98%; no errors.
