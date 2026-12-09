@@ -138,3 +138,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 14:00 q3: reward_ref_chrf done (val-best s399); #28 (seed 0, vs QE-reward GRPO seed0): ref Δ COMET-22 -0.00 [-0.73,+0.69], chrF++ +0.14 n.s.; ref_chrf COMET-22 -0.62 [-1.35,+0.11], chrF++ +0.48 [+0.10,+0.91]. ParIce R SFT started 13:59. No errors.
 - 14:10 q3: parice_R step 775/2500 (~35 min per arm; 4 arms done ~16:20, then 6 WMT26 evals ~2.2 h → q3 ends ~18:30); val gate 0.82→0.90; GPU 61%, 10.1 GB; no errors.
 - 14:20 q3: parice_R step 1581, val s1499 chrF++ 35.0 (en-is); GPU 82%; no errors.
+- 14:30 q3: parice_R step 2411/2500, val s2249 chrF++ 35.0; no errors.
