@@ -133,3 +133,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 13:10 q3: reward_ref_chrf step 316, ent50 1.37, val s299 35.7/11.53; GPU 79%; no errors.
 - 13:20 q3: reward_ref_chrf step 496, ent50 1.32, val s399 36.4/11.53; GPU 87%; no errors.
 - 13:30 q3: reward_ref_chrf step 669, ent50 1.25, val s599 35.7/11.53; GPU 79%; no errors.
+- 13:40 q3: reward_ref_chrf step 817, ent50 1.26, val s799 35.9/11.36; GPU 99%; no errors.
