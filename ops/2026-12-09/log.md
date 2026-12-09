@@ -54,3 +54,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 01:00 q2b: B seed0 done 00:55 (rc=0, 51 min; val s999 36.9/10.71, best MX-ref 10.60 @ s899). Smoke WMT26 v2 OK: 20 docs, output/source chars 0.9–1.8, no doc ends at the 2048 cap (docs flagged `length` = some unit hit its 8×src+32 cap; base loops on hy/kk). Now SFT cont evals.
 - 01:03 merged PR #32 (doc split), #33 (external systems), #37 (candidate B) after green CI; server ~/mtrl → main 12af5e0. q2b's remaining B seeds still run from ~/mtrl-b 452677e (same training code as #37).
 - 01:03 queued q3 (tmux q3, waits for q2b ALL DONE; script ops/2026-12-09/q3.sh): WMT26 fixed list 1–5 → 36 participants scored → #28 reward ref/ref_chrf + val-best evals → #26 ParIce R/P_strict/P_huaq/RP_large + s2499 evals → WMT26 list item 6 (A+C ×3, B ×3 val-best).
+- 01:10 q2b: SFT cont evals s12499, s12599 done, s12999 running; q3 waiting; GPU 92%, 7.3 GB; no errors.
