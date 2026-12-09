@@ -91,3 +91,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 06:30 q2b: s999 round at v1_grpo_from_sft_seed1 (scoring); no errors.
 - 06:40 q2b: s999 round at exp2_downsample4 (scoring); no errors.
 - 06:50 q2b: s999 round at exp2_ppo1_downsample4; GPU 92%; no errors.
+- 07:00 q2b ALL DONE 06:58 (no failures). q3 began 06:59 at 12af5e0: WMT26 base (exp1_base) generating; GPU 99%, 10.2 GB.
