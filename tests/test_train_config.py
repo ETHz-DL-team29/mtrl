@@ -52,6 +52,7 @@ def test_validation_errors(tmp_path):
                        ({"algorithm": {"normalize_std": "yes"}}, "normalize_std"),
                        ({"algorithm": {"update_rollouts": 3}}, "update_rollouts"),
                        ({"algorithm": {"update_rollouts": 10}}, "update_rollouts"),
+                       ({"algorithm": {"shared_prefix": "yes"}}, "shared_prefix"),
                        ({"algorithm": {"loss_agg": "sum"}}, "loss_agg"),
                        ({"rollout": {"max_reasoning_tokens": 64}}, "thinking: true"),
                        ({"eval": {"max_reasoning_tokens": 64}}, "thinking: true"),
