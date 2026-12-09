@@ -76,3 +76,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 04:00 q2b: RL curve evals at exp2_downsample4_s199; no errors.
 - 04:10 q2b: RL curve evals at exp2_downsample4_seed2_s199; GPU 93%, 7.3 GB; no errors.
 - 04:20 q2b: RL curve evals at exp2_ppo1_downsample4_seed1 s199; GPU 92%, 7.3 GB; no errors.
+- 04:30 q2b: s199 round done (9 runs, ~50 min); now s399 round (rlfix_lr5e-6_v2); GPU 92%; no errors.
