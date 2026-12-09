@@ -16,6 +16,8 @@ summed sufficient statistics (`scripts/summarize_evals.py`).
 | #22/#27 quality vs compute | C and B reach GRPO's quality with 40 % less compute; extra SFT stays far below all RL curves (figure) |
 | WMT26 (990 documents, fixed list) | same order as ntrex_dev: C > GRPO ≫ SFT + 29 PF > SFT > base; GRPO +3.49 [+3.04, +3.99] over SFT |
 | WMT26 participants | our best (C) ranks 24th–30th of 32–35 systems per direction, below Gemma 4 4B everywhere |
+| #28 reward (seed 0) | reference MetricX reward = QE reward on COMET-22; adding chrF++ raises chrF++ (+0.48) but not COMET-22 (−0.62, n.s.) and destabilised late training |
+| #26 ParIce | only arm R finished; no comparison between arms |
 
 ## #23 Continued SFT at equal compute
 
@@ -106,14 +108,36 @@ Top systems are at 0.76–0.78 COMETKiwi22 (hy/kk) and 0.83–0.87 COMET-22 (is/
 
 ## #28 Reward ablation
 
-Pending (running).
+GRPO from SFT s11576, only the reward changed (`configs/train/reward/`), seed 0, val-best checkpoint, compared
+with GRPO seed 0 (QE reward: gate × (1 − MetricX-24-QE / 25)). `ref`: gate × (1 − MetricX-24-ref / 25). `ref_chrf`:
+gate × (0.5 (1 − MetricX-24-ref / 25) + 0.5 chrF++ / 100).
+
+| Reward | val-best | COMET-22 | chrF++ | BLEU | Δ COMET-22 | Δ chrF++ | Δ BLEU |
+|---|---|---|---|---|---|---|---|
+| QE (GRPO seed 0) | s799 | 0.6971 | 34.89 | 10.69 | – | – | – |
+| ref | s999 | 0.6971 | 35.03 | 10.86 | −0.00 [−0.73, +0.69] | +0.14 [−0.27, +0.55] | +0.17 [−0.38, +0.70] |
+| ref + chrF++ | s399 | 0.6909 | 35.37 | 10.74 | −0.62 [−1.35, +0.11] | +0.48 [+0.10, +0.91] | +0.05 [−0.50, +0.61] |
+
+- The QE reward needs no reference and does as well as the reference-based MetricX reward.
+- Adding chrF++ to the reward raises chrF++ significantly but not COMET-22, which goes down (not
+  significant).
+- `ref_chrf` became unstable after step ~850: entropy 1.3 → 2.1, truncated rollouts 3 % → 15 %, gate pass
+  0.96 → 0.84. The val-best checkpoint (s399) is from before that. The other two runs stayed stable.
+- One seed each; differences of ±0.7 COMET-22 are within seed noise.
 
 ## #26 ParIce en-is SFT
 
-Pending (queued).
+Four SFT arms from the base model on en-is only (`configs/train/parice/`, 2500 steps each). The queue was
+stopped at 14:46 on request: only arm R (`wmt_train` en-is, 20k) finished; P-strict stopped at step 887;
+P-huaq and R + P large did not start. There is no arm comparison.
+
+For reference, ntrex_dev en-is (200 segments): R s2499 COMET-22 0.5823, chrF++ 32.08; the 5-direction SFT
+s11576 0.5805, 31.43; base 0.5169, 27.13. R reaches the multilingual SFT's en-is level with
+en-is data alone.
 
 ## Not done
 
+- #26 arms P-strict, P-huaq, R + P large (queue stopped).
+- WMT26 list item 6: A + C and candidate B on WMT26 (queue stopped); both are evaluated on ntrex_dev above.
 - Huaqing's prefix-reuse port: code not available on `huaq`.
-- Huaqing's P96 adapter on our ntrex_dev en-is: low priority, not run.
-- B + C, and B on WMT26: B / A + C WMT26 evaluations are queued after the reward and ParIce runs.
+- Huaqing's P96 adapter on our ntrex_dev en-is.
