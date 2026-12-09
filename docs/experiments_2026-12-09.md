@@ -1,0 +1,119 @@
+# Experiment log, 2026-12-09
+
+Runs of 2026-12-08 22:20 to 2026-12-09, same server as on 2026-12-04 (RTX 4070 SUPER, 12 GB). Protocol
+unchanged: checkpoints selected on `ntrex_val` (best val chrF++, 200 segments) and reported on `ntrex_dev`
+(1000 segments, 200 per direction, greedy). Paired bootstrap, 1000 resamples, 95 % interval; Δ COMET-22
+is ×100. 3-seed rows average each segment's score over the seeds before the bootstrap. Compute
+$B = B_{test} + B_{back}$ in PFLOPs (PF), counted after SFT s11576. BLEU (#9) is sacrebleu corpus BLEU from
+summed sufficient statistics (`scripts/summarize_evals.py`).
+
+## Summary
+
+| Question | Result (ntrex_dev unless stated) |
+|---|---|
+| #23 RL vs SFT at equal compute | GRPO +1.74 [+0.98, +2.57] over SFT continued to the same 29 PF; A + C +1.40 [+0.51, +2.36] over SFT at 10 PF |
+| #22 candidate B (prompt encoded once, no gradient) | +0.48 [+0.08, +0.91] over GRPO, at 17.5 vs 29.0 PF |
+| #22/#27 quality vs compute | C and B reach GRPO's quality with 40 % less compute; extra SFT stays far below all RL curves (figure) |
+| WMT26 (990 documents, fixed list) | same order as ntrex_dev: C > GRPO ≫ SFT + 29 PF > SFT > base; GRPO +3.49 [+3.04, +3.99] over SFT |
+| WMT26 participants | our best (C) ranks 24th–30th of 32–35 systems per direction, below Gemma 4 4B everywhere |
+
+## #23 Continued SFT at equal compute
+
+SFT continued from s11576 (`configs/train/exp1_v1/sft_cont.yaml`, same data and lr, micro-batch 1 × 8
+accumulation, run `v1_sft_cont`) to s14499 (30.1 PF). Checkpoints evaluated every 500 steps, plus the ones
+nearest +10.1 PF (A + C) and +29.0 PF (GRPO), plus val-best.
+
+| System | B (PF) | COMET-22 | chrF++ | BLEU | Δ COMET-22 vs SFT s11576 |
+|---|---|---|---|---|---|
+| SFT s11576 | 0 | 0.6658 | 32.41 | 8.99 | – |
+| SFT s12599 (≈ A + C compute) | 10.5 | 0.6777 | 32.71 | 10.20 | +1.19 [+0.14, +2.23] |
+| SFT s14199 (val-best) | 27.0 | 0.6817 | 33.89 | 10.23 | +1.59 [+0.54, +2.55] |
+| SFT s14399 (≈ GRPO compute) | 29.1 | 0.6809 | 34.07 | 10.21 | +1.51 [+0.48, +2.48] |
+| GRPO, 3 seeds | 29.0 | 0.6983 | 34.94 | 11.01 | +3.26 [+2.46, +4.10] |
+
+| Comparison at equal compute | Δ COMET-22 | Δ chrF++ | Δ BLEU |
+|---|---|---|---|
+| GRPO (3 seeds) − SFT s14399 | **+1.74 [+0.98, +2.57]** | +0.87 [+0.39, +1.37] | +0.80 [+0.26, +1.43] |
+| C (3 seeds, 17 PF) − SFT s14399 | **+2.14 [+1.38, +2.94]** | +0.81 [+0.35, +1.31] | +0.87 [+0.27, +1.47] |
+| A + C (3 seeds) − SFT s12599 | **+1.40 [+0.51, +2.36]** | +1.72 [+1.15, +2.30] | +0.36 [−0.31, +0.97] |
+
+Extra SFT helps (+1.5) but gives under half of what RL gives with the same compute. The SFT val chrF++
+stays noisy (33.3–35.6) with no clear trend, so the SFT gain is not just a checkpoint choice.
+
+## #22 Candidate B: prompt prefix encoded once, without gradient
+
+`algorithm.shared_prefix: true` (`src/mtrl/train/rl.py`): all 8 rollouts of a group share the prompt, so the
+prompt is run once under `no_grad` and its cache (KV for the 6 attention layers, conv / recurrent state for
+the 18 GatedDeltaNet layers) is reused for the 8 completions. The prompt gets no gradient. Check
+(`scripts/pilots/check_shared_prefix.py`): log-prob gap to the full forward 0.0056 in fp32 (bf16 noise level),
+gradient cosine 0.81–0.99 per layer, update pass 0.63 → 0.39 s.
+
+| Run | val-best | COMET-22 | Δ vs GRPO (3 seeds) | B (PF) | Train h |
+|---|---|---|---|---|---|
+| B seed 0 (`exp2_shared_prefix`) | s999 | 0.7032 | +0.49 [−0.21, +1.16] | 17.5 | 0.74 |
+| B seed 1 | s899 | 0.7049 | +0.66 [+0.10, +1.19] | 17.1 | 0.75 |
+| B seed 2 | s699 | 0.7012 | +0.29 [−0.23, +0.83] | 17.9 | 0.77 |
+| **B, 3 seeds** | | **0.7031** | **+0.48 [+0.08, +0.91]** | 17.5 | 0.75 |
+| GRPO, 3 seeds | | 0.6983 | – | 29.0 | 0.87 |
+| C, 3 seeds | | 0.7023 | +0.40 [−0.05, +0.78] | 17.0 | 0.69 |
+
+B vs SFT: +3.73 [+2.95, +4.54]. chrF++ and BLEU do not differ from GRPO (−0.09 [−0.33, +0.17],
++0.13 [−0.17, +0.42]). B saves 40 % of B (as much as C) and 14 % of wall time, with no loss. B and C are
+independent changes; B + C was not run.
+
+Huaqing's prefix-reuse port: the code is not on `huaq`, so it was not compared.
+
+![COMET-22 against cumulative compute](figures/compute_curve_2026-12-09.png)
+
+`docs/figures/make_compute_curve_2026-12-09.py`. Curves: mean of 3 seeds at s199 … s999, band = min–max
+over seeds; B: val-best checkpoint of each seed. All RL variants rise fastest in the first 5–10 PF; GRPO
+needs about twice C's compute to reach the same COMET-22.
+
+## WMT26 (#9)
+
+Fixed list written in the ops log before testing (2026-12-08 22:30); each system tested once. All 198
+documents × 5 directions; documents split into sentences with pysbd (every newline is a boundary, code and
+URLs kept whole), translated per sentence (greedy, ≤ 8 × source tokens + 32 per sentence), joined back
+losslessly, scored per document. en-hy / en-kk / en-be have no human reference: their reference is the
+organisers' PseudoRef, built from the participants' outputs, so reference-based metrics there favour the
+participants; use COMETKiwi22 / MetricX-QE for those directions.
+
+| System | COMET-22 | COMETKiwi22 | MetricX-ref ↓ | chrF++ | BLEU | Δ COMET-22 vs SFT |
+|---|---|---|---|---|---|---|
+| base | 0.5380 | 0.5058 | 21.97 | 33.27 | 12.66 | −3.77 [−4.52, −3.04] |
+| SFT s11576 | 0.5757 | 0.5512 | 20.61 | 36.10 | 13.63 | – |
+| SFT s14399 (+29 PF) | 0.5845 | 0.5587 | 20.43 | 37.08 | 13.91 | +0.89 [+0.28, +1.50] |
+| GRPO, 3 seeds | 0.6105 | 0.5827 | 19.73 | 38.51 | 16.94 | +3.49 [+3.04, +3.99] |
+| C, 3 seeds | 0.6141 | 0.5854 | 19.61 | 38.64 | 17.34 | +3.85 [+3.41, +4.33] |
+
+GRPO − SFT s14399: +2.60 [+2.03, +3.15]; C − GRPO: +0.36 [+0.12, +0.59].
+
+### Against the WMT26 participants
+
+The participants' outputs (`data/systems/` of `wmt-conference/wmt26-general-mt`, commit `63aa5d2`, 36
+systems with complete directions) scored with the same pipeline (`scripts/wmt26_systems.py`). Rank of our
+C (3 seeds) per direction, by COMETKiwi22 (hy/kk/be) or COMET-22 (is/cs):
+
+| Direction | Rank | C | Nearest participants |
+|---|---|---|---|
+| en-hy | 24 / 32 | 0.583 | GPT-OSS 20B 0.617 above; Qwen 3.5 9B 0.554 below |
+| en-kk | 27 / 33 | 0.651 | Ministral 3 14B 0.672 above |
+| en-be | 30 / 35 | 0.558 | Tiny Aya Global 0.573 above |
+| en-is | 28 / 34 | 0.587 | Gemma 4 4B 0.611 above; Tiny Aya Global 0.571 below |
+| en-cs | 30 / 34 | 0.574 | Gemma 4 4B 0.684 above |
+
+Top systems are at 0.76–0.78 COMETKiwi22 (hy/kk) and 0.83–0.87 COMET-22 (is/cs).
+
+## #28 Reward ablation
+
+Pending (running).
+
+## #26 ParIce en-is SFT
+
+Pending (queued).
+
+## Not done
+
+- Huaqing's prefix-reuse port: code not available on `huaq`.
+- Huaqing's P96 adapter on our ntrex_dev en-is: low priority, not run.
+- B + C, and B on WMT26: B / A + C WMT26 evaluations are queued after the reward and ParIce runs.
