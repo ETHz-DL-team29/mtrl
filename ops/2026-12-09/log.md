@@ -105,3 +105,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 09:00 q3: WMT26 GRPO seed2 s899 generating; GPU 98%; no errors.
 - 09:10 q3: WMT26 GRPO seed2 s899 generating; GPU 95%; no errors.
 - 09:20 q3: WMT26 list items 1–4 done; C seed0 s899 generating; GPU 98%; no errors. WMT26 (990 docs, doc-level, Δ COMET-22 ×100 vs SFT): base -3.77, SFT+29PF +0.89 [+0.28,+1.50], GRPO 3 seeds +3.49 [+3.04,+3.99] — same ordering as ntrex_dev.
+- 09:30 q3: WMT26 C seed0 s899 generating; GPU 94%; no errors.
