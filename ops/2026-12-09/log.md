@@ -120,3 +120,5 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 11:30 q3: participants scored 25/36; no errors.
 - 11:40 q3: participants scored 28/36; no errors.
 - 11:50 q3: participants scored 33/36; no errors.
+- 12:00 q3: all 36 participants scored (11:45); #28 reward_ref training (step 82, 3.25 s/step, GPU 80%); no errors.
+  WMT26 leaderboard (ops/2026-12-09/board.py; hy/kk/be ranked by COMETKiwi22, is/cs by COMET-22): C 3 seeds ranks hy 24/32, kk 27/33, be 30/35, is 28/34, cs 30/34; above Qwen 3.5 9B on hy, above Tiny Aya Global on is; below Gemma 4 4B everywhere.
