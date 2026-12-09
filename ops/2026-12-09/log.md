@@ -117,3 +117,4 @@ The 4-document smoke test of the base model (`runs/smoke_wmt26_sent`) checks the
 - 11:00 q3: participants scored 15/36; no errors.
 - 11:10 q3: participants scored 18/36; no errors.
 - 11:20 q3: participants scored 21/36; no errors.
+- 11:30 q3: participants scored 25/36; no errors.
