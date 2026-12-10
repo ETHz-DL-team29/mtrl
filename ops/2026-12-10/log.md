@@ -50,3 +50,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 05:19 q2: reasoning generation done 05:14 (5000 segments, all with </think>; every one hit the 128-token reasoning budget and was closed by the budget-forcing sentence, mean 146 reasoning tokens incl. that sentence; this matches the eval-time budget of 128). SFT with model-reasoning prefix running (step 318, epoch 0.51, 0.7 s/step); GPU 98 %, 70 °C; no errors.
 - 05:29 q2: SFT with model-reasoning prefix done 05:27 (1000 steps, final loss 0.94); SFT without reasoning (same segments, thinking off) at step 106; GPU 75 %, 64 °C; no errors.
 - 05:39 q2: SFT without reasoning done 05:38; evaluating SFT-with-reasoning, thinking on (1/4 evals); GPU 90 %, 58 °C; no errors.
+- 05:49 q2: #25 evals 2/4 (SFT with reasoning: thinking on scored, thinking off scoring); GPU 100 %, 73 °C; no errors.
