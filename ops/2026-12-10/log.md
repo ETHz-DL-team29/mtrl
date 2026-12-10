@@ -121,3 +121,5 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 13:16 q9 done. WMT26 with repetition penalty: GRPO without gate s899 62.49, − GRPO with gate +0.76 [+0.45, +1.10]; outputs the gate would reject 1.5 % vs 1.0 %. q10 running (1/10); no errors.
 - 13:26 q10 5/10, no errors. WMT26 section in the results doc (PR #51), comments on #23, #28.
 - 13:36 q10 8/10, no errors. Prepared configs/train/tower/{grpo,quick}.yaml on branch feat/tower-grpo (GRPO on Tower-Plus-2B, en-cs/en-is, from the released model); smoke test after q10.
+- 13:46 q10 done: quality vs compute with repetition penalty (ntrex_dev, seed 0). Continued SFT 68.32 → 68.79 over 29 PF (flat); GRPO s199/399/599/799 69.23/69.97/69.90/69.65 (peak at 11.6 PF); prompt once without gradient s199/399/599/999 69.60/69.65/69.88/70.56. Doc + figure PR #53, comment on #22.
+- 13:48 Tower smoke test passed (4 steps, reward 0.81, val chrF++ 60.5); PR #52 merged. q11 started: Tower-Plus-2B with our eval pipeline (en-cs, en-is), then GRPO (max 1.5 h), val-best and last evaluated.
