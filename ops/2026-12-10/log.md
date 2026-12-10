@@ -73,3 +73,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 07:56 q5: GRPO thinking on step 605, gate pass 0.955, entropy 0.43, val chrF++ s599 31.43; GPU 78 %, 56 °C; no errors.
 - 08:06 q5: GRPO thinking on step 692, gate pass 0.912, entropy 0.42; GPU 78 %, 56 °C; no errors.
 - 08:16 q5: GRPO thinking on step 777, gate pass 0.95, entropy 0.42; GPU 78 %, 56 °C; no errors.
+- 08:26 q5: GRPO thinking on step 851, gate pass 0.938, entropy 0.43, val chrF++ s799 31.66 (best so far); GPU 78 %, 56 °C; no errors. Stops at max_hours 2.2 (~08:53).
