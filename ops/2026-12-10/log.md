@@ -95,3 +95,13 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 11:06 q6: GRPO from plain SFT done (val-best s799, val chrF++ 33.13), evaluating s799 then s999; q7 waiting; no errors.
 - 11:16 q6 done: GRPO thinking off from the plain short SFT, val-best s799 COMET-22 66.58 (s999 66.94), gate pass 98.5 %; +3.79 [+2.97, +4.62] over its start (62.79). GRPO from the SFT with reasoning in the loss (66.00) vs from the plain SFT: −0.57 [−1.44, +0.20]. → The +1.67 head start of training on the reasoning does not survive RL; both GRPO runs end at the same level.
 - q7 first result: SFT s11576 with greedy no_repeat_ngram_size 4: COMET-22 66.92 vs 63.67 greedy, +3.25 [+2.25, +4.22], gate pass 97.2 % (vs 89.7 %). A decoding constraint alone gives more than half of GRPO's +6.04; GRPO s799 (plain greedy) is still +2.79 [+1.97, +3.60] above the constrained SFT. GRPO with the constraint, and repetition penalty 1.1, still running.
+- 11:26 q7 done. ntrex_dev, greedy vs decoding constraints:
+  | System | COMET-22 | chrF++ | MetricX-QE | gate pass | loops |
+  | SFT s11576 greedy | 63.67 | 30.30 | 11.71 | 89.7 % | 7.6 % |
+  | SFT s11576 no_repeat_ngram 4 | 66.92 | 32.41 | 10.79 | 97.2 % | 0.2 % |
+  | SFT s11576 repetition penalty 1.1 | 68.32 | 32.96 | 10.02 | 98.3 % | 0.2 % |
+  | GRPO s799 greedy | 69.71 | 34.89 | 9.04 | 97.8 % | 1.6 % |
+  | GRPO s799 no_repeat_ngram 4 | 69.74 | 34.53 | 9.17 | 99.2 % | 0.1 % |
+  | GRPO s799 repetition penalty 1.1 | 69.65 | 34.68 | 9.05 | 99.0 % | 0.1 % |
+  Repetition penalty on SFT: +4.65 [+3.65, +5.63] COMET-22, i.e. 77 % of GRPO's +6.04. GRPO greedy vs SFT with repetition penalty: +1.39 [+0.59, +2.22]. The constraints do nothing for GRPO (±0.1). → Most of the RL gain measured so far is removing repetition loops, which a decoding setting also does; the RL-specific part is ~1.4 COMET-22.
+- 11:26 q8 started: repetition penalty 1.1 on the 2026-12-09 systems (SFT continued s14399, prompt once without gradient, PODS, PODS + one epoch, GRPO without gate), to recheck those comparisons with loops removed.
