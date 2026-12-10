@@ -66,3 +66,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 06:49 user: no 11:00 limit any more; run until told to stop. Check-in loop re-created without the end time and without the 10:00 cut-off for new training.
 - 06:56 q5: GRPO thinking on step 117, gate pass 0.845, entropy 0.52; no errors.
 - 07:06 q5: GRPO thinking on step 199, gate pass 0.948 (up from 0.85), entropy 0.50; GPU 90 %, 57 °C; no errors.
+- 07:16 q5: GRPO thinking on step 278, gate pass 0.92, entropy 0.50, val chrF++ s199 31.29; GPU 76 %, 56 °C; no errors.
