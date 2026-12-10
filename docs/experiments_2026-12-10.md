@@ -237,3 +237,23 @@ continued SFT at the same compute) is reached by step 399 (11.6 PF) and does not
 60 % of its compute adds nothing on this metric. Prompt once without gradient reaches GRPO's best level with
 3.5–10.5 PF and is the only curve still rising at the end. Under greedy decoding (dashed) these curves were
 dominated by how fast each method removes loops.
+
+## GRPO on a strong MT model: Tower-Plus-2B
+
+`configs/train/tower/grpo.yaml` (PR #52): the GRPO recipe of `exp1_v1/grpo_from_sft.yaml` (QE reward with
+the rule gate, 1000 steps, lr 5e-6) on Tower-Plus-2B, from the released model, on en-cs and en-is, where it is
+already above NLLB-600M (released model in our pipeline: 90.19 / 86.93 COMET-22). ntrex_dev, 400 segments,
+paired against the released model:
+
+| Checkpoint | COMET-22 | COMETKiwi-22 | MetricX-QE (reward) | MetricX-ref | chrF++ |
+|---|---|---|---|---|---|
+| s199 (val-best) | −0.04 [−0.59, +0.51] | −0.20 [−0.79, +0.33] | −0.54 [−0.76, −0.30] | −0.29 [−0.54, −0.04] | −1.97 [−2.81, −1.04] |
+| s999 | −1.67 [−2.32, −1.03] | −2.08 [−2.80, −1.40] | −0.79 [−1.08, −0.50] | −0.06 [−0.39, +0.26] | −11.67 [−13.09, −10.34] |
+
+(MetricX: lower is better.) Validation chrF++ fell from 53.5 at s199 to 46.2 at s799 while the reward kept
+improving. The outputs become longer (+14 %) free paraphrases of the source ("Teď máme skvělý vztah." →
+"Nyní máme vztah, který je opravdu výjimečný.") and 9/400 switch to a neighbouring language (Polish for
+Czech), which the gate catches only in part. On a model that is already good and does not loop, this GRPO
+improves only the QE metric it is trained on; reference-based quality does not improve and degrades with
+longer training. Together with the decoding results above, the gains of this RL recipe on Qwen3.5-2B come
+mostly from repairing a weak SFT model, not from the QE reward teaching better translation.
