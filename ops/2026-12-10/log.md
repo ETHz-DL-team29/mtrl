@@ -60,3 +60,5 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 06:09 q4 started: SFT with reasoning in the loss.
 - 06:19 q4: SFT with reasoning in the loss step 743 (loss 0.35, mostly reasoning tokens now trained), ~0.8 s/step; GPU 99 %, 70 °C; no errors.
 - 06:29 q4: SFT with reasoning in the loss done 06:22; thinking-on eval running; GPU 91 %, 59 °C; no errors.
+- 06:39 q4 done. SFT with the base model's reasoning in the loss (PR #45): ntrex_dev COMET-22 thinking on 63.48 (0 parse failures; gate pass 88.9 %, mostly length ratio 94), thinking off 64.46 (gate pass 91.3 %). This fixes the thinking-on collapse (3.2 / 4.9 for the masked-reasoning and plain arms). Reasoning at eval hits the 128-token budget in 997/1000.
+- 06:41 q5 started (PR #46): GRPO thinking on (128-token budget, max 2.2 h), then GRPO thinking off (max 1.2 h), both from the SFT with reasoning in the loss; val-best and last checkpoint evaluated.
