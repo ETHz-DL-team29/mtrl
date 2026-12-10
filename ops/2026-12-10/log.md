@@ -80,3 +80,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 09:06 q5: GRPO thinking off (control) step 80, gate pass 0.825 (length 52, parse_fail 2 of 400), entropy 1.72, length 61 tokens; GPU 100 %, 59 °C; no errors.
 - 09:16 q5: GRPO thinking off step 241, gate pass 0.90, entropy 1.66, val chrF++ s199 32.57 (thinking on s199: 31.29); GPU 100 %, 68 °C; no errors.
 - 09:26 q5: GRPO thinking off step 410, gate pass 0.89, entropy 1.49, val chrF++ s399 31.88 (s199 32.57); GPU 62 %, 59 °C; no errors.
+- 09:36 q5: GRPO thinking off step 599, gate pass 0.953, entropy 1.45; GPU 91 %, 57 °C; no errors.
