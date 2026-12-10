@@ -64,3 +64,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 06:41 q5 started (PR #46): GRPO thinking on (128-token budget, max 2.2 h), then GRPO thinking off (max 1.2 h), both from the SFT with reasoning in the loss; val-best and last checkpoint evaluated.
 - 06:49 q5: GRPO thinking on step 59, ~8.5 s/step (completions ~200 tokens incl. reasoning; will stop at max_hours 2.2 h, around step 900), last-50 gate pass 0.855 (length 43, wrong_lang 13 of 400), entropy 0.60; GPU 79 %, 55 °C; no errors.
 - 06:49 user: no 11:00 limit any more; run until told to stop. Check-in loop re-created without the end time and without the 10:00 cut-off for new training.
+- 06:56 q5: GRPO thinking on step 117, gate pass 0.845, entropy 0.52; no errors.
