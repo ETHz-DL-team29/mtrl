@@ -113,3 +113,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 11:56 q9 1/5 running (SFT s11576 on WMT26); no errors; GPU 94 %, 63 °C.
 - 12:06 q9 2/5. WMT26 SFT s11576: greedy 57.57 → repetition penalty 60.00 COMET-22 (GRPO s799 greedy 61.19); no errors; GPU 98 %, 65 °C.
 - 12:16 q9 2/5 (SFT continued on WMT26); no errors; GPU 100 %, 64 °C.
+- 12:26 q9 3/5. WMT26 SFT continued s14399: greedy 58.45 → repetition penalty 61.21, the same as GRPO s799 greedy (61.19); no errors; GPU 94 %.
