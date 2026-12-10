@@ -217,3 +217,23 @@ COMETKiwi-22 +1.61 [+1.20, +2.07], MetricX-24-ref −0.45 [−0.62, −0.27] (lo
 reference-free ones, closest to the QE reward, gain most. On WMT26 the RL-over-SFT margin at equal compute
 shrinks by 80 % with fair decoding but stays significant; prompt once without gradient and GRPO without gate
 stay ahead of GRPO.
+
+### Quality against compute with repetition penalty
+
+![quality against compute](figures/compute_curve_2026-12-10.png)
+
+`docs/figures/make_compute_curve_2026-12-10.py`; seed 0, ntrex_dev, every checkpoint decoded with repetition
+penalty 1.1 (solid) and greedy (dashed, where evaluated).
+
+| Checkpoint | Compute (PF) | COMET-22, repetition penalty |
+|---|---|---|
+| SFT s11576 | 0 | 68.32 |
+| SFT continued s11999 / s12599 / s13199 / s13799 / s14399 | 4.4 / 10.5 / 16.7 / 22.9 / 29.1 | 68.43 / 68.49 / 68.64 / 68.62 / 68.79 |
+| GRPO s199 / s399 / s599 / s799 | 5.8 / 11.6 / 17.4 / 23.2 | 69.23 / **69.97** / 69.90 / 69.65 |
+| Prompt once without gradient s199 / s399 / s599 / s999 | 3.5 / 7.0 / 10.5 / 17.5 | 69.60 / 69.65 / 69.88 / **70.56** |
+
+With loops removed by decoding, continued SFT is flat (+0.5 over 29 PF). GRPO's own gain (+1.2 over
+continued SFT at the same compute) is reached by step 399 (11.6 PF) and does not grow afterwards; the later
+60 % of its compute adds nothing on this metric. Prompt once without gradient reaches GRPO's best level with
+3.5–10.5 PF and is the only curve still rising at the end. Under greedy decoding (dashed) these curves were
+dominated by how fast each method removes loops.
