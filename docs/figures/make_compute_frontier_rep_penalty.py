@@ -1,4 +1,4 @@
-"""docs/figures/compute_curve_2026-12-10.png: ntrex_dev COMET-22 against cumulative training compute after
+"""docs/figures/compute_frontier_rep_penalty.png: ntrex_dev COMET-22 against cumulative training compute after
 1-epoch SFT (step 11576, PFLOPs), seed 0, every checkpoint decoded greedily with repetition penalty 1.1
 (configs/train/ablations/eval_rep_penalty.yaml), next to standard greedy decoding (dashed).
 Reads runs/<run>/train_log.jsonl and runs/<run>_s<step>[_rep_penalty]/eval/ntrex_dev/scores.jsonl."""
@@ -50,4 +50,4 @@ ax.spines[["top", "right"]].set_visible(False)
 ax.set_xlim(left=0)
 ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
 fig.tight_layout()
-fig.savefig(ROOT / "docs/figures/compute_curve_2026-12-10.png", dpi=150)
+fig.savefig(ROOT / "docs/figures/compute_frontier_rep_penalty.png", dpi=150)

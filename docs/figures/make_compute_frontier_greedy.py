@@ -1,4 +1,4 @@
-"""docs/figures/compute_curve_2026-12-09.png: ntrex_dev COMET-22 against cumulative training compute
+"""docs/figures/compute_frontier_greedy.png: ntrex_dev COMET-22 against cumulative training compute
 B = B_test + B_back (PFLOPs) after 1-epoch SFT (step 11576), for continued SFT, GRPO,
 GRPO + PODS 4/8, GRPO + PPO-1 + PODS 4/8 (s199 ... s999, mean of 3 seeds; band = min-max over seeds),
 and GRPO + Prompt Stop-Grad (val-best checkpoint of each seed).
@@ -59,4 +59,4 @@ ax.spines[["top", "right"]].set_visible(False)
 ax.set_xlim(left=0)
 ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
 fig.tight_layout()
-fig.savefig(ROOT / "docs/figures/compute_curve_2026-12-09.png", dpi=150)
+fig.savefig(ROOT / "docs/figures/compute_frontier_greedy.png", dpi=150)
