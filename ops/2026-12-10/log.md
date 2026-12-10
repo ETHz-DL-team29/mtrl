@@ -79,3 +79,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 08:56 GRPO thinking on s999 (ntrex_dev): COMET-22 65.30, chrF++ 31.0, gate pass 95.5 %. vs its start (SFT with reasoning in the loss, thinking on 63.48): +1.82 [+0.94, +2.65]; vs that SFT thinking off: +0.85 [−0.07, +1.80]. For scale: GRPO from SFT s11576 (thinking off) gained +6.0 over its start (63.67 → 69.71) in the same 1000 steps; GRPO thinking on cost 2.07 h vs ~0.9 h. Control (GRPO thinking off from the same SFT) starting now.
 - 09:06 q5: GRPO thinking off (control) step 80, gate pass 0.825 (length 52, parse_fail 2 of 400), entropy 1.72, length 61 tokens; GPU 100 %, 59 °C; no errors.
 - 09:16 q5: GRPO thinking off step 241, gate pass 0.90, entropy 1.66, val chrF++ s199 32.57 (thinking on s199: 31.29); GPU 100 %, 68 °C; no errors.
+- 09:26 q5: GRPO thinking off step 410, gate pass 0.89, entropy 1.49, val chrF++ s399 31.88 (s199 32.57); GPU 62 %, 59 °C; no errors.
