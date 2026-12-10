@@ -19,7 +19,7 @@ rollout: {temperature: 0.9, top_p: 1.0, rep_penalty: 1.0, max_new_tokens: 224, m
 reward:
   mode: qe                     # qe: MetricX-24 QE (the proposal's reward). ref: MetricX-24 with the
                                # reference, for results/ym reproduction and ablations only
-  gate: main                   # main: mtrl.scoring.rule_gate.gate; ym_compat: results/ym gate
+  gate: main                   # main: mtrl.scoring.rule_gate.gate; ym_compat: results/ym gate; off: main gate logged only, reward = metric term
   copy_ratio_max: 0.8
   scorer_n_params: 1.2e9       # MetricX-24-Hybrid-Large, for B_test (as scorer_params in configs/zeroshot.yaml)
 mask: {name: full}             # see mtrl.train.masks.MASKS

@@ -3,6 +3,8 @@
 The zero-shot stage uses MetricX-QE. Training can also use reference-based MetricX
 (`reward.mode: ref`); the formula is the same. `reward.mode: ref_chrf` (#28 ablation) averages
 it with sentence chrF++: gate x (0.5 (1 - MetricX-ref / 25) + 0.5 chrF++ / 100).
+`reward.gate: off` (gate ablation) still runs and logs the main gate but scores every parsed
+output, so the reward is the metric term alone.
 """
 from __future__ import annotations
 
@@ -17,7 +19,8 @@ def score_translations(items, *, mode: str, gate_mode: str, scorer, lid_model=No
 
     items: [(segment, translation, parse_ok, lang_cfg)]. MetricX is computed only for
     outputs that pass the gate (failing ones get reward 0 and metricx None), in one
-    request. Returns [{gate_ok, gate_reason, metricx, reward}] in input order.
+    request; with gate_mode "off" for every parsed output, gate_ok/gate_reason then only
+    report what the main gate would have done. Returns [{gate_ok, gate_reason, metricx, reward}] in input order.
     """
     from mtrl.scoring.rule_gate import gate, ym_gate
 
@@ -28,7 +31,10 @@ def score_translations(items, *, mode: str, gate_mode: str, scorer, lid_model=No
         else:
             g = gate(seg, hyp, ok, lang, lid_model=lid_model, copy_ratio_max=copy_ratio_max)
         out.append({"gate_ok": g[0], "gate_reason": g[1], "metricx": None, "reward": 0.0})
-    todo = [i for i, o in enumerate(out) if o["gate_ok"]]
+    if gate_mode == "off":
+        todo = [i for i, (_, _, ok, _) in enumerate(items) if ok]
+    else:
+        todo = [i for i, o in enumerate(out) if o["gate_ok"]]
     if todo:
         srcs = [items[i][0].src for i in todo]
         hyps = [items[i][1].strip() for i in todo]

@@ -35,3 +35,16 @@ def test_score_translations_ref_chrf(monkeypatch):
     assert qe[0]["reward"] == pytest.approx(0.8)
     assert both[0]["reward"] == pytest.approx(0.5 * 0.8 + 0.5 * 1.0)   # MetricX 5 -> 0.8, exact match chrF++ 100
     assert both[1]["reward"] == 0.0 and both[1]["metricx"] is None
+
+
+def test_score_translations_gate_off(monkeypatch):
+    from mtrl.common.records import Segment
+    from mtrl.scoring import reward as R
+
+    monkeypatch.setattr("mtrl.scoring.rule_gate.gate", lambda seg, hyp, ok, lang, **kw: (hyp == "köttur", "ok" if hyp == "köttur" else "wrong_lang"))
+    seg = Segment("en-is/x/0", "en-is", "the cat", "köttur")
+    items = [(seg, "köttur", True, {}), (seg, "the cat", True, {}), (seg, "", False, {})]
+    out = R.score_translations(items, mode="qe", gate_mode="off", scorer=_FakeScorer())
+    assert [o["gate_ok"] for o in out] == [True, False, False]
+    assert out[1]["gate_reason"] == "wrong_lang" and out[1]["reward"] == pytest.approx(0.8)   # scored anyway
+    assert out[2]["reward"] == 0.0 and out[2]["metricx"] is None                               # unparsed: no score

@@ -24,7 +24,7 @@ REWARD_MODES = ("qe", "ref", "ref_chrf")   # ref, ref_chrf: results/ym reproduct
                                            # ablation only; the proposal trains on QE (reference-based
                                            # MetricX is a diagnostic)
 LOSS_AGG = ("token", "sequence", "constant")   # DAPO token mean / GRPO per-sequence mean / Dr. GRPO B*G*max_new_tokens
-GATE_MODES = ("main", "ym_compat")
+GATE_MODES = ("main", "ym_compat", "off")
 INIT_BASE = "base"
 BUDGET_ROOM = 32   # tokens after max_reasoning_tokens: forced closing (~20 tokens) + a translation
 
