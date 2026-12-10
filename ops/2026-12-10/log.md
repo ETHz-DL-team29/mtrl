@@ -46,3 +46,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   Outputs the gate would reject on the test set: 2.1 % / 2.3 % without gate vs 2.2 % with gate (mostly length ratio).
   → In 1000 steps, removing the gate did not cause reward hacking and was not worse; the gate's effect here is not measurable.
   (Single seed; GRPO seed spread on COMET-22 was 0.54.)
+- 05:09 q2: reasoning generation for the thinking fix (#25) running since 04:55: base model, thinking on, wmt_train 1000 per direction = 5000 segments, no progress output (writes at the end); GPU 96 %, 64 °C; no errors. If still running at 06:15, re-plan.
