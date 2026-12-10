@@ -119,3 +119,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 12:56 q9 5/5 running; no errors. q10 queued: quality vs compute with repetition penalty on ntrex_dev — GRPO s199/399/599, prompt once without gradient s199/399/599, SFT continued s11999/12599/13199/13799 — to redraw the 12-09 quality-vs-compute comparison with loops removed and see how early RL's own gain appears.
 - 13:06 q9 5/5 scoring. WMT26 with repetition penalty: prompt once without gradient s999 62.28; − GRPO +0.55 [+0.22, +0.90]; − SFT at equal compute (vs SFT s14399 at 29 PF; prompt once used 17.5 PF) +1.07 [+0.67, +1.51]. No errors.
 - 13:16 q9 done. WMT26 with repetition penalty: GRPO without gate s899 62.49, − GRPO with gate +0.76 [+0.45, +1.10]; outputs the gate would reject 1.5 % vs 1.0 %. q10 running (1/10); no errors.
+- 13:26 q10 5/10, no errors. WMT26 section in the results doc (PR #51), comments on #23, #28.
