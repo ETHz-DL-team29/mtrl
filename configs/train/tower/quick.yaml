@@ -1,0 +1,6 @@
+# Smoke test for tower/grpo.yaml: a few steps end to end.
+base: grpo.yaml
+run_name: quick_tower
+data: {train_limit: 20, val_limit: 4}
+schedule: {steps: 4, ckpt_every: 2, val_every: 2, max_hours: null}
+eval: {limit: 8}
