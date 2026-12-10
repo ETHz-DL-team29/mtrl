@@ -154,6 +154,10 @@ def train(run) -> None:
     G = a["group"]
     U = a["update_rollouts"] or G             # rollouts per group that enter the update
     shared = a["shared_prefix"]               # Exp II candidate B: prompt encoded once per group, no gradient
+    translation_base = None
+    if a.get("translation_prefix", False):
+        from mtrl.train.translation_prefix import check_model, translation_logprobs
+        translation_base = check_model(s.model)
     mask_cfg = dict(t.mask)
     mask_name = mask_cfg.pop("name")
     vocab_file = mask_cfg.pop("vocab_file", None)
@@ -259,14 +263,20 @@ def train(run) -> None:
                 loss_sum = ent_sum = ratio_sum = kl_sum = 0.0
                 n_tok = n_clip = 0
                 gn = 0.0
+                packed_positions = 0
                 for epoch in range(a["ppo_epochs"]):
                     s.optimizer.zero_grad(set_to_none=True)
                     for batch, A, old, ref, sampled, weights in groups:
                         pre = encode_prefix(s.model, batch) if shared else None     # per epoch: the policy moved
                         for i in range(0, U, mb):
                             sl = slice(i, i + mb)
-                            logp, ent = token_logprobs(s.model, batch.input_ids[sl], batch.attention_mask[sl],
-                                                       batch.tokens[sl], want_entropy=True, prefix=pre)
+                            if translation_base is None:
+                                logp, ent = token_logprobs(s.model, batch.input_ids[sl], batch.attention_mask[sl],
+                                                           batch.tokens[sl], want_entropy=True, prefix=pre)
+                            else:
+                                logp, ent, positions = translation_logprobs(
+                                    translation_base, batch.input_ids[sl], batch.attention_mask[sl], batch.tokens[sl])
+                                packed_positions += positions
                             loss, st = pg_loss(logp, old[sl] if old is not None else logp.detach(), A[sl], weights[sl],
                                                clip_low=a["clip_low"], clip_high=a["clip_high"], agg=a["loss_agg"],
                                                denom=denom, logp_ref=ref[sl] if ref is not None else None,
@@ -290,6 +300,18 @@ def train(run) -> None:
                 b_back = ((train_flops(n_rows, n_params) + forward_flops(n_prefix, n_params)) * a["ppo_epochs"]
                           + forward_flops(n_rows + n_prefix, n_params) * n_extra_fwd)
                 n_update = sum(int((g[5] > 0).sum()) for g in groups)
+                if translation_base is not None:
+                    # B_back uses the ordinary unpacked 6N/2N proxy. Recurrent
+                    # mixers still execute separate paths; node counts are not FLOPs.
+                    epochs = a["ppo_epochs"]
+                    chunks = (U + mb - 1) // mb
+                    prompt_savings = sum((U - chunks) * g[0].prompt_len for g in groups) * epochs
+                    # Each rollout's last token is a target only in the packed forward.
+                    ordinary_positions = (n_exec - N) * epochs
+                    rec.update(B_back_flops_basis="unpacked_reference_proxy",
+                               tree_positions_all_epochs=packed_positions,
+                               tree_prompt_positions_saved=prompt_savings,
+                               tree_translation_positions_saved=ordinary_positions - packed_positions - prompt_savings)
                 s.extra["update_tokens"] = s.extra.get("update_tokens", 0) + n_update * a["ppo_epochs"]
                 n_gen = sum(int(g[0].valid.sum()) for g in groups)
                 reasons = {}
