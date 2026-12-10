@@ -34,6 +34,9 @@ def main():
     from mtrl.data.segment_loader import segments_path
 
     e = cfg.exp
+    # segments per scorer call (and resume granularity); the env can raise it above the generation
+    # chunk so the GPU is not idle between many small calls (each COMET predict() rebuilds its trainer)
+    chunk_size = cfg.env.scoring.get("chunk_size", e.chunk_size)
     run_dir = cfg.run_dir
     parts = run_dir / "score_parts"
     cp_path = run_dir / "compute.jsonl"
@@ -93,8 +96,8 @@ def main():
                 for r in rs:
                     by_seg[r.seg_id].append(r)
                 seg_ids = sorted(by_seg)
-                for c in range(0, len(seg_ids), e.chunk_size):
-                    chunk = [r for sid in seg_ids[c:c + e.chunk_size] for r in by_seg[sid]]
+                for c in range(0, len(seg_ids), chunk_size):
+                    chunk = [r for sid in seg_ids[c:c + chunk_size] for r in by_seg[sid]]
                     srcs = [segs[r.seg_id].src for r in chunk]
                     hyps = [r.translation for r in chunk]
                     refs = [segs[r.seg_id].ref for r in chunk] if metric in M.NEEDS_REF else None
