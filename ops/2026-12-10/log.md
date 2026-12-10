@@ -38,3 +38,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 04:09 q2: GRPO without gate step 395, last-50 gate pass 0.943 (length 17, wrong_lang 6 of 400), entropy 1.38, val chrF++ s299 36.13; GPU 84 %, 58 °C; no errors.
 - 04:19 q2: GRPO without gate step 571, last-50 gate pass 0.968 (length 9, wrong_lang 4), entropy 1.14, val chrF++ s499 35.84 (best s299 36.13); GPU 78 %, 54 °C; no errors.
 - 04:29 q2: GRPO without gate step 732, last-50 gate pass 0.925 (length 17, script 8, wrong_lang 3, copy 2), entropy 1.40, val chrF++ s699 35.57 (best s299 36.13); GPU 78 %, 56 °C; no errors.
+- 04:39 q2: GRPO without gate step 899, last-50 gate pass 0.94 (length 10, script 7, wrong_lang 7), entropy 1.35, val chrF++ s799 36.04 (best s299 36.13); GPU 89 %, 56 °C; no errors.
