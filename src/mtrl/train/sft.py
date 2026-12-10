@@ -25,10 +25,13 @@ def end_of_turn_id(tok) -> int:
     return tok(after, add_special_tokens=False).input_ids[0]
 
 
-def encode_example(tok, seg, lang, template, thinking, max_len, eot):
+def encode_example(tok, seg, lang, template, thinking, max_len, eot, reasoning=None):
+    """Prompt tokens are masked out of the loss. `reasoning` (thinking on only): text the model
+    wrote after `<think>\n`, up to and including `</think>\n\n`; it goes between the prompt and
+    the reference and is masked out too, so only the translation is trained."""
     from mtrl.generation.hf_generate import chat_prompts
 
-    prompt = chat_prompts(tok, [seg], [lang], template, thinking)[0]
+    prompt = chat_prompts(tok, [seg], [lang], template, thinking)[0] + (reasoning or "")
     p_ids = tok(prompt, add_special_tokens=False).input_ids
     t_ids = tok(seg.ref, add_special_tokens=False).input_ids + [eot]
     if len(p_ids) >= max_len:
@@ -36,6 +39,20 @@ def encode_example(tok, seg, lang, template, thinking, max_len, eot):
     ids = (p_ids + t_ids)[:max_len]
     labels = ([-100] * len(p_ids) + t_ids)[:max_len]
     return ids, labels
+
+
+def load_reasoning(path) -> dict[str, str]:
+    """seg_id -> completion prefix up to and including `</think>\n\n`, from an eval_adapter
+    rollouts.jsonl run with thinking on (greedy, one row per segment); rows without `</think>` skipped."""
+    from mtrl.common.jsonl_io import read_jsonl
+    from mtrl.generation.hf_generate import THINK_CLOSE
+
+    out = {}
+    for r in read_jsonl(path):
+        raw = r["raw_output"]
+        if THINK_CLOSE in raw:
+            out[r["seg_id"]] = raw[:raw.index(THINK_CLOSE) + len(THINK_CLOSE)] + "\n\n"
+    return out
 
 
 def collate(examples, pad_id):
@@ -79,6 +96,13 @@ def train(run) -> None:
     t = s.cfg
     sc, sched = t.sft, t.schedule
     segs = [x for x in s.train_segs if x.ref]
+    reasoning = None
+    if sc.get("reasoning_from"):     # #25: train only on segments with a reasoning pass of the base model
+        reasoning = load_reasoning(sc["reasoning_from"])
+        segs = [x for x in segs if x.seg_id in reasoning]
+        print(f"[sft] {len(segs)} segments with reasoning from {sc['reasoning_from']}", flush=True)
+        if not t.thinking:          # control arm: the same segments, plain targets
+            reasoning = None
     stream = ExampleStream(segs, t.seed)
     eot = end_of_turn_id(s.tok)
     per_step = sc["batch_size"] * sc["grad_accum"]
@@ -98,7 +122,8 @@ def train(run) -> None:
                 for k in range(sc["batch_size"]):
                     seg = stream[step * per_step + micro * sc["batch_size"] + k]      # global example index
                     examples.append(encode_example(s.tok, seg, s.lang_of(seg), t.prompt_template, t.thinking,
-                                                   sc["max_len"], eot))
+                                                   sc["max_len"], eot,
+                                                   reasoning=reasoning[seg.seg_id] if reasoning else None))
                 ids, att, lab = collate(examples, s.tok.pad_token_id)
                 out = s.model(input_ids=ids, attention_mask=att, labels=lab, use_cache=False)
                 if run.env.dtype != "fp16" and not torch.isfinite(out.loss):     # fp16: the loss scaler handles inf
