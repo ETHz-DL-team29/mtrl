@@ -112,3 +112,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 11:46 q9 started: WMT26 (990 documents) with repetition penalty for SFT s11576, SFT continued s14399, GRPO s799, prompt once without gradient s999, GRPO without gate s899 (~22 min each).
 - 11:56 q9 1/5 running (SFT s11576 on WMT26); no errors; GPU 94 %, 63 °C.
 - 12:06 q9 2/5. WMT26 SFT s11576: greedy 57.57 → repetition penalty 60.00 COMET-22 (GRPO s799 greedy 61.19); no errors; GPU 98 %, 65 °C.
+- 12:16 q9 2/5 (SFT continued on WMT26); no errors; GPU 100 %, 64 °C.
