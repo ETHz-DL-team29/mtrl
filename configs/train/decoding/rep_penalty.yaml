@@ -1,0 +1,4 @@
+# Eval-only: greedy decoding with repetition penalty 1.1 (HF repetition_penalty); see no_repeat4.yaml.
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: decoding_rep_penalty
+eval: {decode_kwargs: {repetition_penalty: 1.1}}
