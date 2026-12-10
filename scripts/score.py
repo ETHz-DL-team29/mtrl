@@ -88,10 +88,10 @@ def main():
                 continue
             if metric in M.NEEDS_REF and not seg.ref:
                 continue
-            groups[(direction_of(r.seg_id), r.model, r.thinking)].append(r)
+            groups[(r.model, r.thinking)].append(r)     # all directions in one call: fewer idle gaps
         print(f"[score] {metric}: {sum(map(len, groups.values()))} pending")
         try:
-            for (d, model, thinking), rs in sorted(groups.items()):
+            for (model, thinking), rs in sorted(groups.items()):
                 by_seg = defaultdict(list)
                 for r in rs:
                     by_seg[r.seg_id].append(r)
@@ -106,13 +106,18 @@ def main():
                     wall = time.time() - t0
                     append_jsonl(mpath, [{**dict(zip(KEY_FIELDS, r.key())), "value": float(v)}
                                          for r, v in zip(chunk, vals)])
-                    n_tok = M.count_scorer_tokens(metric, srcs, hyps, refs)
                     n_par = e.scorer_params.get(metric, 0.0)
-                    append_jsonl(cp_path, [{
-                        "type": "score", "metric": metric, "direction": d, "model": model,
-                        "thinking": thinking, "n_inputs": len(chunk), "n_tokens": n_tok,
-                        "flops": scoring_cost(len(chunk), n_tok / max(len(chunk), 1), n_par),
-                        "wall_s": round(wall, 2), "gpu_mem_used_gb": gpu_mem_used_gb()}])
+                    recs = []
+                    for d in sorted({direction_of(r.seg_id) for r in chunk}):   # cost per direction, wall by share
+                        ix = [i for i, r in enumerate(chunk) if direction_of(r.seg_id) == d]
+                        n_tok = M.count_scorer_tokens(metric, [srcs[i] for i in ix], [hyps[i] for i in ix],
+                                                      [refs[i] for i in ix] if refs is not None else None)
+                        recs.append({"type": "score", "metric": metric, "direction": d, "model": model,
+                                     "thinking": thinking, "n_inputs": len(ix), "n_tokens": n_tok,
+                                     "flops": scoring_cost(len(ix), n_tok / len(ix), n_par),
+                                     "wall_s": round(wall * len(ix) / len(chunk), 2),
+                                     "gpu_mem_used_gb": gpu_mem_used_gb()})
+                    append_jsonl(cp_path, recs)
         except M.MetricUnavailable as ex:
             warnings.warn(f"skipping {metric}: {ex}")
         finally:
