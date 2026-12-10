@@ -47,3 +47,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   → In 1000 steps, removing the gate did not cause reward hacking and was not worse; the gate's effect here is not measurable.
   (Single seed; GRPO seed spread on COMET-22 was 0.54.)
 - 05:09 q2: reasoning generation for the thinking fix (#25) running since 04:55: base model, thinking on, wmt_train 1000 per direction = 5000 segments, no progress output (writes at the end); GPU 96 %, 64 °C; no errors. If still running at 06:15, re-plan.
+- 05:19 q2: reasoning generation done 05:14 (5000 segments, all with </think>; every one hit the 128-token reasoning budget and was closed by the budget-forcing sentence, mean 146 reasoning tokens incl. that sentence; this matches the eval-time budget of 128). SFT with model-reasoning prefix running (step 318, epoch 0.51, 0.7 s/step); GPU 98 %, 70 °C; no errors.
