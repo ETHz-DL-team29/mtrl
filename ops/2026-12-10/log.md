@@ -110,3 +110,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   With repetition penalty: GRPO − SFT at equal compute +0.86 [+0.02, +1.70] (greedy, 3 seeds, 12-09: +1.74); prompt once without gradient − SFT at equal compute +1.77 [+0.93, +2.64], − GRPO +0.92 [+0.29, +1.52]; PODS − GRPO +0.48 [−0.15, +1.07]; PODS + one epoch − GRPO +0.33 [−0.33, +0.94]; without gate − GRPO +0.85 [+0.19, +1.51].
   → Orderings of the 12-09 comparisons hold; the RL-over-SFT margin roughly halves once loops are removed by decoding. Continued SFT already removes most loops itself (68.09 greedy).
 - 11:46 q9 started: WMT26 (990 documents) with repetition penalty for SFT s11576, SFT continued s14399, GRPO s799, prompt once without gradient s999, GRPO without gate s899 (~22 min each).
+- 11:56 q9 1/5 running (SFT s11576 on WMT26); no errors; GPU 94 %, 63 °C.
