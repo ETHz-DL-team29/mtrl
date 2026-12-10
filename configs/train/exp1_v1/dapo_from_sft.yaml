@@ -1,7 +1,0 @@
-# Experiment I v1: DAPO from the 1-epoch SFT adapter, lr 5e-6, else as ../exp1/dapo.yaml.
-base: ../exp1/dapo.yaml
-run_name: v1_dapo_from_sft
-init: {from: runs/exp1_sft/ckpt/step_011576/adapter}
-optim: {lr: 5.0e-6}
-schedule: {steps: 1000, ckpt_every: 100, keep_ckpts: 20, val_every: 100}
-notes: "Exp I v1: DAPO from SFT s11576, lr 5e-6"

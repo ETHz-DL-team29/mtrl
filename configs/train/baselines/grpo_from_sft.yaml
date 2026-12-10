@@ -1,0 +1,7 @@
+# Standard GRPO starting from the 1-epoch SFT adapter (step 11576), lr 5e-6, no KL.
+# Serves as the full-compute RL baseline (~29.0 PFLOPs over 1000 steps) for compute-efficiency comparisons.
+base: grpo_from_base.yaml
+run_name: grpo_from_sft
+init: {from: runs/exp1_sft/ckpt/step_011576/adapter}
+algorithm: {kl_coef: 0.0}
+notes: "GRPO from 1-epoch SFT (step 11576), MetricX-QE reward, 2 PPO epochs, G=8, lr 5e-6"

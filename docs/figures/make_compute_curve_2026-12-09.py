@@ -1,6 +1,7 @@
 """docs/figures/compute_curve_2026-12-09.png: ntrex_dev COMET-22 against cumulative training compute
-B = B_test + B_back (PFLOPs) after SFT s11576, for continued SFT (#23), GRPO, C, A + C (s199 ... s999,
-mean of 3 seeds; band = min-max over seeds) and candidate B (val-best checkpoint of each seed, #22).
+B = B_test + B_back (PFLOPs) after 1-epoch SFT (step 11576), for continued SFT, GRPO,
+GRPO + PODS 4/8, GRPO + PPO-1 + PODS 4/8 (s199 ... s999, mean of 3 seeds; band = min-max over seeds),
+and GRPO + Prompt Stop-Grad (val-best checkpoint of each seed).
 Reads runs/<run>/train_log.jsonl and runs/<run>_s<step>/eval/ntrex_dev/scores.jsonl."""
 import json
 from pathlib import Path
@@ -11,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "runs"
 GROUPS = [  # label, runs (seeds 0-2), color (categorical slots, fixed order)
     ("GRPO", ["rlfix_lr5e-6_v2", "v1_grpo_from_sft_seed1", "v1_grpo_from_sft_seed2"], "#257de0"),
-    ("C", ["exp2_downsample4", "exp2_downsample4_seed1", "exp2_downsample4_seed2"], "#00b894"),
-    ("A + C", ["exp2_ppo1_downsample4", "exp2_ppo1_downsample4_seed1", "exp2_ppo1_downsample4_seed2"], "#f2a600"),
+    ("GRPO + PODS 4/8", ["exp2_downsample4", "exp2_downsample4_seed1", "exp2_downsample4_seed2"], "#00b894"),
+    ("GRPO + PPO-1 + PODS 4/8", ["exp2_ppo1_downsample4", "exp2_ppo1_downsample4_seed1", "exp2_ppo1_downsample4_seed2"], "#f2a600"),
 ]
 B_RUNS = ["exp2_shared_prefix", "exp2_shared_prefix_seed1", "exp2_shared_prefix_seed2"]
 STEPS = [199, 399, 599, 799, 999]
@@ -51,7 +52,7 @@ for r in B_RUNS:
     val = [v for v in map(json.loads, open(R / r / "val_log.jsonl"))]
     s = max(val, key=lambda v: v["val_chrf"])["step"]
     b.append((cum_pf(r)[s], comet(f"{r}_s{s}")))
-ax.scatter(*zip(*b), color="#e0457b", marker="D", s=36, zorder=3, label="candidate B (val-best, 3 seeds)")
+ax.scatter(*zip(*b), color="#e0457b", marker="D", s=36, zorder=3, label="GRPO + Prompt Stop-Grad (val-best, 3 seeds)")
 ax.set(xlabel="cumulative training compute after SFT s11576 (PFLOPs)", ylabel="COMET-22 (ntrex_dev, 1000 segments)")
 ax.grid(color="#e6e6e6", lw=0.8)
 ax.spines[["top", "right"]].set_visible(False)

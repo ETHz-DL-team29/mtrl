@@ -3,7 +3,7 @@
 # HF generation everywhere (training rollouts and evaluation use it anyway).
 # Course account dl_jobs: max 12 h per job, 1 running + 2 queued, so long runs rely on
 # checkpoint resume (set schedule.max_hours below 12).
-# Storage, as in readme_1127.md (cluster handbook):
+# D-INFK student cluster storage paths:
 #   /scratch/users/<nethz>     100 GB, NO backup: caches and checkpoints while training
 #   /work/courses/dl/team-29    50 GB, shared by the team: only final checkpoints
 #                               (copy them there by hand, e.g. rsync the selected step)
@@ -26,7 +26,7 @@ use_vllm: false
 vllm: {}
 scoring:
   batch_size: 8
-python:                        # venvs on scratch as in readme_1127.md; no install script for the cluster yet
+python:                        # venvs on scratch; no install script for the cluster yet
   score: /scratch/users/${USER}/venvs/mtrl-score/bin/python    # MetricX service, transformers 4.x
   mtdata: /scratch/users/${USER}/venvs/mtdata/bin/python       # training-data download only
 train:

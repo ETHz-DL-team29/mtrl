@@ -10,12 +10,12 @@ algorithm:
   zero_var_retries: 2          # resample when every group has low reward variance (DAPO dynamic sampling)
   zero_var_eps: 0.02           # drop groups with reward std <= zero_var_eps (matches pilot low_variance_eps)
   update_rollouts: null        # k < G: update on the k max-variance rollouts of each group (PODS); null = all G
-  shared_prefix: false         # true: Exp II candidate B, the prompt is encoded once per group without gradient (rl.token_logprobs)
+  shared_prefix: false         # true: Prompt-Once Stop-Gradient, encode the shared prompt once per group without gradient (rl.token_logprobs)
   normalize_std: true          # true: GRPO/DAPO (r-mean)/(std+eps); false: Dr. GRPO (r-mean)
   ent_coef: 0.0                # entropy bonus, normalised by all policy-sampled tokens of the step
   loss_agg: token              # token: DAPO; sequence: GRPO per-rollout mean; constant: Dr. GRPO (B*G*max_new_tokens)
   kl_coef: 0.0                 # > 0 adds GRPO's k3 KL to the init policy: the base model (init.from: base) or a frozen copy of the init adapter
-rollout: {temperature: 0.9, top_p: 1.0, rep_penalty: 1.0, max_new_tokens: 224, max_reasoning_tokens: null}   # temp 0.9 = results/ym default (override to 1.0 for Exp I v1); with thinking: true also raise max_new_tokens (e.g. 128/384 short, 256/512 long)
+rollout: {temperature: 0.9, top_p: 1.0, rep_penalty: 1.0, max_new_tokens: 224, max_reasoning_tokens: null}   # temp 0.9 = default; with thinking: true also raise max_new_tokens (e.g. 128/384 short, 256/512 long)
 reward:
   mode: qe                     # qe: MetricX-24 QE (the proposal's reward). ref: MetricX-24 with the
                                # reference, for results/ym reproduction and ablations only

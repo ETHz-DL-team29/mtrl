@@ -60,10 +60,10 @@ def no_grad_checkpointing(model):
 
 
 def encode_prefix(model, batch):
-    """Exp II candidate B (#22): the group's prompt, identical in every row, encoded once without
-    gradient: the cache (KV of the attention layers, conv and recurrent states of the GatedDeltaNet
-    layers) after all prompt tokens but the last. The last prompt token is recomputed with the
-    completion, so its logits (the first completion token) keep their gradient."""
+    """Prompt-once stop-gradient prefix sharing: encode the group's shared prompt once without
+    gradient and return the cache (KV of attention layers, conv and recurrent states of
+    GatedDeltaNet layers) up to the second-to-last prompt token. The last prompt token is
+    recomputed with each completion so the first completion token logits keep their gradient."""
     import torch
 
     P = batch.prompt_len
@@ -153,7 +153,7 @@ def train(run) -> None:
     a, sched = t.algorithm, t.schedule
     G = a["group"]
     U = a["update_rollouts"] or G             # rollouts per group that enter the update
-    shared = a["shared_prefix"]               # Exp II candidate B: prompt encoded once per group, no gradient
+    shared = a["shared_prefix"]               # Prompt-Once Stop-Gradient: encode prompt once per group, no gradient
     translation_base = None
     if a.get("translation_prefix", False):
         from mtrl.train.translation_prefix import check_model, translation_logprobs

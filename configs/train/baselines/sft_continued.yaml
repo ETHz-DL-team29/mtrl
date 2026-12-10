@@ -1,0 +1,10 @@
+# Equal-compute continued SFT baseline: resumes from step 11576 (the shared RL starting point)
+# with identical settings, optimizer state, and data order. ~10.2 TFLOPs/step, so +2,900 steps
+# (~29.6 PFLOPs) matches full GRPO (29.0 PFLOPs) and step 12599 (~10.5 PFLOPs) matches
+# GRPO + Single PPO Epoch + PODS 4/8 (10.1 PFLOPs).
+# Uses micro-batch 1 x 8 accumulation (same 8 examples/step) to stay within 12 GB VRAM next to MetricX.
+base: sft.yaml
+run_name: sft_continued
+sft: {batch_size: 1, grad_accum: 8}
+schedule: {steps: 14500, max_hours: null, ckpt_every: 100, keep_ckpts: 40, val_every: 100}
+notes: "Equal-compute continued SFT from step 11576 (+29 PFLOPs)"

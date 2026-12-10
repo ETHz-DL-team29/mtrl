@@ -1,0 +1,10 @@
+# Supervised Fine-Tuning (SFT) baseline on Qwen3.5-2B across all 5 directions (100k pairs = 12,500 steps).
+# Checkpoint step_011576 (~1 epoch, 119 PFLOPs) serves as the shared RL starting point.
+base: ../_base_sft.yaml
+run_name: sft_1epoch
+schedule:
+  steps: 12500
+  ckpt_every: 250
+  keep_ckpts: 10
+  val_every: 100
+notes: "SFT baseline: Qwen3.5-2B, all-layer LoRA, 5 directions, lr 1e-4, 1 epoch"

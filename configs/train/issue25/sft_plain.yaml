@@ -1,6 +1,0 @@
-# #25 control: the same segments and steps as sft_reasoning.yaml, thinking off, plain (source, reference) targets.
-base: sft_reasoning.yaml
-run_name: issue25_sft_plain
-thinking: false
-eval: {max_new_tokens: 256, max_reasoning_tokens: null}
-notes: "#25 control: plain SFT on the same segments, thinking off"

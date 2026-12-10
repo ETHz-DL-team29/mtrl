@@ -113,7 +113,7 @@ lower variance may matter for longer runs.
 
 ## Next
 
-1. Exp I v1 (`configs/train/exp1_v1/`): GRPO and DAPO at lr 5e-6 from SFT and from base, and
+1. Stabilized SFT / RL baselines (`configs/train/baselines/`): GRPO and DAPO at lr 5e-6 from SFT and from base, and
    seeds 1 and 2 for GRPO from SFT. ≈ 1 h per run.
 2. A replacement for #6 / #7 (cheaper RL updates with thinking off), as a new issue.
 3. #9: WMT26 test evaluation and the cESA audit, before the first report.

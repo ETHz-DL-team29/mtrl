@@ -119,5 +119,5 @@ A language-faithfulness term in the reward would be needed to bring such directi
 - [ ] Test the D-INFK cluster env (1080 Ti, fp16; no install recipe yet) and the Colab A100 / T4 envs.
 - [ ] Convert ym's checkpoints (`/work/courses/dl/team-29/w_night-exp/ckpt/`) with `convert_ym_ckpt.py` and evaluate them next to new runs.
 - [ ] Speed: `causal_conv1d`, `prompts_per_step > 1`, vLLM rollouts.
-- [ ] Reasoning prefix encoded without gradient (real $B_{\text{back}}$ savings) and prefix reuse (`train/prefixes.py`): separate PR; Qwen3.5's linear-attention layers need their recurrent and conv states carried across the gradient boundary.
-- [ ] Final WMT26 test evaluation (document-level inputs; length handling to decide).
+- [x] Prompt encoded once per group without gradient (`algorithm.shared_prefix` in `train/rl.py`): real $B_{\text{back}}$ savings (~40% total RL compute) handling Qwen3.5's hybrid attention + GatedDeltaNet recurrent/conv cache.
+- [x] Final WMT26 test evaluation (sentence-split decoding via `mtrl.data.doc_split`).

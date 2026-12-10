@@ -1,6 +1,0 @@
-# Exp II candidate A (scratchpad issue draft): GRPO from SFT s11576 as exp1_v1/grpo_from_sft.yaml,
-# one PPO epoch (on-policy, clipping inactive, no old-logprob forward): B_back 14N -> 6N per token.
-base: ../exp1_v1/grpo_from_sft.yaml
-run_name: exp2_ppo1
-algorithm: {ppo_epochs: 1}
-notes: "Exp II candidate A: GRPO from SFT, lr 5e-6, ppo_epochs 1"

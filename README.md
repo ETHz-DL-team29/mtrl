@@ -9,9 +9,9 @@ Compute-efficient reinforcement learning (GRPO-style) for low-resource English-t
 3. When sampling G = 8 translations per segment at T = 1.0, how much does the reward vary within a group? Near-zero variance means GRPO gets no learning signal.
 4. How often do outputs fail the rule-based gate (parse failure, empty output, copied source, wrong language, abnormal length), and for which reasons?
 
-**Post-training:** LoRA SFT and group policy-gradient RL (GRPO / DAPO) on the MetricX-QE reward with Qwen3.5-2B, trained on WMT26 mtdata corpora (en-hy, en-kk, en-be, en-is, en-cs control) and developed on NTREX-128; WMT26 stays the untouched test set. Directions and data, with reasons: [docs/data.md](docs/data.md). Usage, outputs and platforms: [docs/training.md](docs/training.md). The migration from the `results/ym` scripts and the exploration results: [docs/train_merge_plan.md](docs/train_merge_plan.md).
+**Post-training:** LoRA SFT and compute-efficient group policy-gradient RL (GRPO, DAPO, Prompt-Once Stop-Gradient, PODS max-variance rollout down-sampling, and lossless prefix reuse) on the MetricX-24 QE reward with Qwen3.5-2B, trained on WMT26 mtdata corpora (`en-hy`, `en-kk`, `en-be`, `en-is`, plus `en-cs` control) and developed on NTREX-128; WMT26 is the held-out test set. See [docs/research_plan.md](docs/research_plan.md) for the locked research scope and verified results, [docs/data.md](docs/data.md) for directions and data, [docs/training.md](docs/training.md) for usage and platforms, and [docs/train_merge_plan.md](docs/train_merge_plan.md) for the migration from `results/ym`.
 
-**Core data convention:** every model output is split into a *reasoning* part and a *translation* part, and the tokens of each part are counted separately (`Rollout.reasoning`, `Rollout.translation`). Both planned methods, selective token updates and reasoning-prefix reuse, depend on this split.
+**Core data convention:** every model output is split into a *reasoning* part and a *translation* part (`Rollout.reasoning`, `Rollout.translation`) with separate token counts. Because zero-shot and RL pilots showed that thinking mode hurts quality and inflates token cost 3x-58x on Qwen3.5-2B, all main post-training runs operate with thinking disabled and focus compute reduction on prompt encoding (Prompt-Once Stop-Gradient) and rollout selection (PODS 4/8 down-sampling).
 
 Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX 4070 Super, 12 GB).
 
@@ -25,7 +25,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `configs/quick.yaml` | Quick end-to-end check: en-is only, Qwen3.5-0.8B, thinking off, 5 documents; results go to `runs/quick/` |
 | `configs/env/local_4070S_12G.yaml` | Hardware and paths: dtype, vLLM memory settings, scoring batch size |
 | `configs/env/dinfk_1080Ti_11G.yaml` | D-INFK student cluster (GTX 1080 Ti, fp16, no vLLM); written, not yet tested |
-| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `quick_*` smoke tests, `ym/` presets with the results/ym settings |
+| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `baselines/` (SFT, continued SFT, GRPO, DAPO), `efficiency/` (Prompt-Once Stop-Gradient, PODS 4/8, Single PPO Epoch, combinations, lossless translation prefix reuse), `ablations/` (reward, gate, decoding diagnostics), `quick_*` smoke tests, and `ym/` historical presets |
 | `configs/train_data.yaml` | Training / development / test data definition (`scripts/prepare_train_data.py`) |
 | `configs/languages.yaml` | Per target language: English name, fastText label, allowed length ratio, WMT26 language code |
 | `src/mtrl/common/` | Shared foundation used by every stage |
@@ -44,7 +44,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `src/mtrl/scoring/metrics.py` | MetricX-24 (QE and reference-based), CometKiwi22, chrF++, COMET-22 behind one signature |
 | `src/mtrl/scoring/reward.py` | `reward = gate * (1 - MetricX_QE / 25)` |
 | `src/mtrl/analysis/zeroshot_stats.py` | Summary tables and figures |
-| `src/mtrl/train/` | Training: `policy` (LoRA), `advantage`, `losses`, `masks`, `rl`, `sft`, `checkpoint`, `evaluate`; `prefixes.py` is still a placeholder (see docs/training.md) |
+| `src/mtrl/train/` | Training: `policy` (LoRA), `advantage`, `losses`, `masks`, `rl` (GRPO/DAPO, Prompt-Once Stop-Gradient, PODS down-sampling), `sft`, `translation_prefix` (lossless Qwen3.5 prefix reuse), `checkpoint`, `evaluate` |
 | `src/mtrl/common/train_config.py` | Training config loader and validation |
 | `src/mtrl/data/parallel_corpus.py`, `ntrex_converter.py` | Training pairs from mtdata (cleaning, deduplication, decontamination, cap); NTREX-128 development splits |
 | `src/mtrl/data/flores_converter.py` | FLORES+ reader (decontamination list; the first exploration trained on it) |
@@ -269,11 +269,10 @@ Main columns of `summary`:
 
 ---
 
-## 7. Open items
+## 7. Known hardware and metric notes
 
-- **Never run on a GPU yet.** vLLM generation, MetricX / COMET scoring and the NVML GPU check have only been written, not executed. Expect fixes after the first quick check.
-- **MetricX equivalence.** MetricX is computed with `MT5ForConditionalGeneration` instead of the official `MT5ForRegression` (see Section 6). Run `scripts/verify_metricx.py` (Section 3.7) on the server before trusting the rewards.
-- **MetricX input length.** MetricX truncates its input (source + translation) to 1536 tokens. Roughly the longest 10-15% of WMT26 documents exceed this, so their QE score covers only the beginning of the document.
-- **Qwen3.5 in vLLM.** The small Qwen3.5 models are published as image-text-to-text. Text-only prompts worked on this server in October 2026 with `limit_mm_per_prompt={image: 0, video: 0}`; re-check after a vLLM upgrade.
-- **CometKiwi22 access.** Access worked in October 2026; re-check if the token or account changes.
-- **MetricX bf16 checkpoint.** Confirm that `google/metricx-24-hybrid-large-v2p6-bfloat16` exists. If it does not, `download` and `score` fall back to the fp32 checkpoint loaded in the env dtype.
+- **MetricX equivalence verified.** `scripts/verify_metricx.py` verified that our `MT5ForConditionalGeneration` wrapper matches the official `MT5ForRegression` within bf16 rounding tolerance (0.25).
+- **MetricX input length.** MetricX truncates its input (source + translation) to 1536 tokens. On WMT26 document-level evaluation (`--doc-split`), documents are split into sentences for translation and rejoined for scoring; roughly the longest 10-15% of WMT26 documents exceed 1536 tokens.
+- **Qwen3.5 in vLLM.** The small Qwen3.5 models are published as image-text-to-text. Text-only prompts work with `limit_mm_per_prompt={image: 0, video: 0}`.
+- **CometKiwi22 access.** Requires an accepted gated-model agreement on Hugging Face for the token in `.env`.
+- **Byte-level BPE caveat for repetition penalty.** Do not use `repetition_penalty > 1.0` as the primary decoding protocol on Qwen3.5: scripts split into single UTF-8 bytes (such as Armenian, `en-hy`) suffer severe quality degradation (-2.0 to -2.6 COMET-22) under repetition penalty. Use standard greedy decoding as the primary evaluation protocol.

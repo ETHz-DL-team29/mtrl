@@ -1,0 +1,8 @@
+# Prompt-Once Stop-Gradient: encode the shared prompt once per group without gradient
+# (`algorithm.shared_prefix: true`), then reuse the cache across all G = 8 completions.
+# Cuts total RL compute by ~40% (17.5 vs 29.0 PFLOPs) while acting as an implicit regularizer
+# against orthogonal prompt-path gradient noise.
+base: ../baselines/grpo_from_sft.yaml
+run_name: grpo_prompt_stopgrad
+algorithm: {shared_prefix: true}
+notes: "GRPO + Prompt-Once Stop-Gradient from 1-epoch SFT (step 11576), lr 5e-6"

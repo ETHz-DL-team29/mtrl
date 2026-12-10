@@ -1,6 +1,6 @@
 """docs/figures/compute_curve_2026-12-10.png: ntrex_dev COMET-22 against cumulative training compute after
-SFT s11576 (PFLOPs), seed 0, every checkpoint decoded greedily with repetition penalty 1.1
-(configs/train/decoding/rep_penalty.yaml), next to the greedy curves of 2026-12-09 (dashed).
+1-epoch SFT (step 11576, PFLOPs), seed 0, every checkpoint decoded greedily with repetition penalty 1.1
+(configs/train/ablations/eval_rep_penalty.yaml), next to standard greedy decoding (dashed).
 Reads runs/<run>/train_log.jsonl and runs/<run>_s<step>[_rep_penalty]/eval/ntrex_dev/scores.jsonl."""
 import json
 from pathlib import Path
@@ -29,11 +29,11 @@ SERIES = [  # label, run, eval name for step s (repetition penalty), greedy eval
     ("continued SFT", "v1_sft_cont", "v1_sft_cont_s{}_rep_penalty", "v1_sft_cont_s{}",
      [11999, 12599, 13199, 13799, 14399], "#7a7a7a"),
     ("GRPO", "rlfix_lr5e-6_v2", "rlfix_s{}_rep_penalty", "rlfix_lr5e-6_v2_s{}", [199, 399, 599, 799], "#257de0"),
-    ("prompt once, without gradient", "exp2_shared_prefix", "exp2_shared_prefix_s{}_rep_penalty",
+    ("GRPO + Prompt Stop-Grad", "exp2_shared_prefix", "exp2_shared_prefix_s{}_rep_penalty",
      "exp2_shared_prefix_s{}", [199, 399, 599, 999], "#e0457b"),
 ]
 fig, ax = plt.subplots(figsize=(8.8, 4.4))
-sft_rep, sft_greedy = comet("exp1_sft_rep_penalty"), comet("exp1_sft")
+sft_rep, sft_greedy = comet("exp1_sft_rep_penalty"), comet("exp1_sft_s11576")
 for label, run, rep, greedy, steps, color in SERIES:
     pf = cum_pf(run)
     x = [0.0] + [pf[s] for s in steps]

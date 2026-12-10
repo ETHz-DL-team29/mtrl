@@ -1,0 +1,4 @@
+base: grpo_pods4.yaml
+run_name: grpo_pods4_seed2
+seed: 2
+notes: "GRPO + PODS 4/8 rollout down-sampling from 1-epoch SFT (step 11576), lr 5e-6, seed 2"

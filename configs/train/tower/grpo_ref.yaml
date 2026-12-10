@@ -1,7 +1,0 @@
-# As tower/grpo.yaml, but the reward is MetricX-24 with the reference (reward.mode: ref) instead of the
-# QE reward. With the QE reward, GRPO on Tower-Plus-2B improved only MetricX-QE and drifted into free
-# paraphrases (chrF++ −11.7 at s999); this tests whether a reference-based reward avoids that.
-base: grpo.yaml
-run_name: tower_grpo_ref
-reward: {mode: ref}
-notes: "GRPO on Tower-Plus-2B with the reference MetricX reward"

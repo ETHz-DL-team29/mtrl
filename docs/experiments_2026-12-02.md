@@ -13,7 +13,7 @@ local checkout (git-ignored).
 
 | # | Experiment | Result | Decision |
 |---|---|---|---|
-| 1 | Exp I v0 review | GRPO s599 beats SFT on COMET (0.658 vs 0.637) but not on chrF++, checkpoint chosen on the report split | v0 is not yet evidence; re-evaluate all checkpoints (val select, dev report) |
+| 1 | Initial SFT / RL baseline review | GRPO s599 beats SFT on COMET (0.658 vs 0.637) but not on chrF++, checkpoint chosen on the report split | Initial run is not yet evidence; re-evaluate all checkpoints (val select, dev report) |
 | 2 | Reasoning budget smoke test (PR #16) | truncation 0.31 → 0.06; every capped sample switches to the translation after the closing phrase | PR #16 works |
 | 3 | #11: base model, thinking off vs 128 / 256 budget | thinking loses 6.5 / 7.3 COMET-22, 3.2× / 5.0× the tokens; all 5 languages, CIs exclude 0 | **No-Go** for thinking |
 | 4 | #11 follow-up: natural reasoning length | 0 / 100 close `</think>` within 4096 tokens; ≥ 58× the tokens; −15.1 COMET-22 | full reasoning unaffordable and worse |
@@ -41,7 +41,7 @@ All systems on the same 1000 segments (means over scored segments; sentence chrF
 \* only the 107 / 1000 segments that parsed; the other 893 have no translation.
 † corpus chrF++ from Gemini's summary, not recomputed here.
 
-## 1. Exp I v0 review
+## 1. Initial SFT / RL baseline review
 
 Gemini's v0 table (ntrex_dev, 1000 segments): base 0.6275 COMET-22; SFT (2500 steps, 25.96 PF)
 0.6367; GRPO s199 (6.72 PF) 0.6315, s599 (20.15 PF) 0.6575 with chrF++ 29.69, gate 0.969,
@@ -185,7 +185,7 @@ against its tables): mid-training gives the large step (2B translation dev score
 61 non-core languages 0.517 → 0.657 with 100+-language coverage); SFT → RL adds +2.4 FLORES
 COMET-22 on low-resource languages (9B); MOPD mainly halves off-target outputs (4.2 % → 2.2 %)
 and trades off other skills. Mid-training compute ≈ $6 \times 2\cdot10^{9} \times 1.68\cdot10^{11}
-\approx 2\cdot10^{21}$ FLOPs, about $10^{5}$ times our Exp I budget. NTREX is not mentioned
+\approx 2\cdot10^{21}$ FLOPs, about $10^{5}$ times our single-GPU RL budget. NTREX is not mentioned
 in their decontamination; it may be in their training data.
 
 Index-Translate shares Qwen3.5's tokenizer, so logit-level on-policy distillation from it into
@@ -205,7 +205,7 @@ our Qwen3.5-2B is technically possible (an option for the project, not decided).
 
 The equal-FLOPs budget (22.5 PF, set as "1000 RL steps" in the proposal) limits SFT to 0.2
 epoch; lr was never tuned (nor RL's 2e-5). Proposed: lr sweep for SFT (1e-4 / 3e-4 / 1e-3,
-1000 steps each, ≈ 25 min each) and RL, then extend Exp I to about one SFT epoch (≈ 110 PF;
+1000 steps each, ≈ 25 min each) and RL, then extend SFT to about one epoch (≈ 110 PF;
 SFT ≈ 4 h, GRPO / DAPO ≈ 6 h each). With a constant lr and dense checkpoints, a long run's
 early checkpoints are the short-budget results.
 
@@ -223,7 +223,7 @@ early checkpoints are the short-budget results.
 3. **Second starting point.** Index-Translate-2B as an RL / distillation starting point or
    teacher, next to the base model.
 4. **Budget.** Server time to the end of the project (~35 days) is ≈ 840 GPU hours; the first
-   report is in 2–3 weeks. Exp I at ≈ 110 PF fits easily.
+   report is in 2–3 weeks. A ~110 PF SFT baseline + ~29 PF RL runs fit easily.
 
 ## Files
 

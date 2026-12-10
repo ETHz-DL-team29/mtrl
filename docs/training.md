@@ -17,7 +17,7 @@ function plus one YAML.
 | `method` | `rl`, `sft` | `train/rl.py`, `train/sft.py` |
 | `init.from` | `base`, a run name, an adapter dir | `train/common.py` |
 | `adapter` | LoRA `targets: all/attn/mlp`, `layers: all` or a subset, `r`, `alpha` | `train/policy.py` |
-| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `zero_var_eps`, `normalize_std`, `ent_coef`, `loss_agg: token/sequence/constant`, `kl_coef` | `train/rl.py`, `train/advantage.py`, `train/losses.py` |
+| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `zero_var_eps`, `update_rollouts` (PODS max-variance down-sampling), `shared_prefix` (Prompt-Once Stop-Gradient), `translation_prefix` (lossless Qwen3.5 prefix reuse), `normalize_std`, `ent_coef`, `loss_agg: token/sequence/constant`, `kl_coef` | `train/rl.py`, `train/advantage.py`, `train/losses.py`, `train/translation_prefix.py` |
 | `reward` | `mode: qe` (`ref`: results/ym reproduction / ablation only), `gate: main/ym_compat`, `scorer_n_params` | `scoring/reward.py`, `scoring/rule_gate.py` |
 | `mask` | `full`, `randpos`, `semi`, `block`, `vocab`, `content`, `highent`, `lowent`; with `thinking: true` also `translation` (regime ii) and `translation_q` (regime iii) | `train/masks.py` |
 
@@ -38,9 +38,11 @@ function plus one YAML.
   forwarded in its own group of `G` rollouts (no left padding across prompts; peak VRAM stays
   constant in `B`), accumulating gradients across all live groups before one optimizer step.
 - **Masks are loss masks.** The thinking-mode masks get the first token after `</think>` per
-  rollout (a rollout cut off inside its reasoning has no translation tokens). Encoding the
-  reasoning prefix without gradient, which would actually cut $B_{\text{back}}$, is not
-  implemented yet (`train/prefixes.py`).
+  rollout (a rollout cut off inside its reasoning has no translation tokens). Real $B_{\text{back}}$
+  compute reduction in non-thinking MT RL is achieved via **Prompt-Once Stop-Gradient**
+  (`algorithm.shared_prefix: true`, encoding the shared prompt once per group without gradient) and
+  **PODS Max-Variance Rollout Down-Sampling** (`algorithm.update_rollouts: 4`, updating only on the
+  2 highest-reward and 2 lowest-reward rollouts of each group of 8).
 - **Memory knobs live in the env config** (`train.micro_batch`, `train.grad_checkpointing`):
   the micro-batch size never changes the objective, because every normaliser is computed once
   per step.

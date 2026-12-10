@@ -1,0 +1,17 @@
+# Standard DAPO starting directly from the Qwen3.5-2B base model (no SFT warm-up).
+# Token-level loss aggregation, asymmetric clip-higher [0.8, 1.28], no KL, dynamic sampling, 2 PPO epochs, lr 5e-6.
+base: ../_base_rl.yaml
+run_name: dapo_from_base
+optim: {lr: 5.0e-6}
+algorithm:
+  loss_agg: token
+  ppo_epochs: 2
+  clip_low: 0.2
+  clip_high: 0.28
+  kl_coef: 0.0
+  zero_var_retries: 2
+  zero_var_eps: 1.0e-6
+reward:
+  mode: qe
+schedule: {steps: 1000, ckpt_every: 100, keep_ckpts: 20, val_every: 100}
+notes: "DAPO from base Qwen3.5-2B, MetricX-QE reward, token agg, clip-higher, dynamic sampling, lr 5e-6"

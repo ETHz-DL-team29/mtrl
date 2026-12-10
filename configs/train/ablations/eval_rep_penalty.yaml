@@ -1,0 +1,8 @@
+# Eval-only diagnostic: greedy decoding with repetition_penalty=1.1.
+# WARNING: Do NOT use as the primary multilingual evaluation protocol. On byte-fragmented scripts
+# such as Armenian (en-hy) in Qwen3.5 BPE, repetition_penalty=1.1 penalizes recurring UTF-8 leading
+# bytes and degrades clean RL outputs by -2.0 to -2.6 COMET-22 (122/200 segments worse).
+base: ../baselines/grpo_from_sft.yaml
+run_name: eval_rep_penalty
+eval: {decode_kwargs: {repetition_penalty: 1.1}}
+notes: "Eval diagnostic: greedy decoding with repetition_penalty=1.1 (caveat: degrades byte-BPE en-hy)"

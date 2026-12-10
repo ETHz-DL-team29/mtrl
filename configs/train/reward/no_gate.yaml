@@ -1,7 +1,0 @@
-# #28 gate ablation: no gate, reward = 1 - MetricX-QE / 25 for every parsed output; the main gate is still
-# run and logged (train_log gate_pass / gate_reasons), so its failure rate over training shows reward hacking.
-# Else as GRPO from SFT (QE arm: exp1_v1/grpo_from_sft seed 0).
-base: ../exp1_v1/grpo_from_sft.yaml
-run_name: reward_no_gate
-reward: {gate: "off"}
-notes: "#28 gate ablation: no gate, MetricX-QE reward, GRPO from SFT, lr 5e-6"

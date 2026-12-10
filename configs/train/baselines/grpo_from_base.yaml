@@ -1,0 +1,17 @@
+# Standard GRPO starting directly from the Qwen3.5-2B base model (no SFT warm-up).
+# Sequence-level loss aggregation, symmetric clip [0.8, 1.2], k3 KL 0.04 to base, 2 PPO epochs, lr 5e-6.
+base: ../_base_rl.yaml
+run_name: grpo_from_base
+optim: {lr: 5.0e-6}
+algorithm:
+  loss_agg: sequence
+  ppo_epochs: 2
+  clip_low: 0.2
+  clip_high: 0.2
+  kl_coef: 0.04
+  zero_var_retries: 0
+  zero_var_eps: 1.0e-6
+reward:
+  mode: qe
+schedule: {steps: 1000, ckpt_every: 100, keep_ckpts: 20, val_every: 100}
+notes: "GRPO from base Qwen3.5-2B, MetricX-QE reward, k3 KL 0.04, lr 5e-6"

@@ -1,8 +1,0 @@
-# #25 third arm: like sft_reasoning.yaml, but the base model's reasoning is part of the target
-# (in the loss), i.e. the model is also trained to write it. With the reasoning masked
-# (sft_reasoning.yaml) thinking-on decoding still collapsed: the model wrote the translation right
-# after `<think>` and stopped without `</think>` (93 % parse failures on ntrex_dev).
-base: sft_reasoning.yaml
-run_name: issue25_sft_reasoning_loss
-sft: {reasoning_loss: true}
-notes: "#25: SFT with the model's own reasoning in the target and in the loss, thinking on"

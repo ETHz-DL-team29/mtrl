@@ -1,7 +1,0 @@
-# #25: control for grpo_nothink.yaml. Same GRPO (thinking off), but from the plain SFT on the same
-# 5000 segments (sft_plain.yaml, reference-only targets) instead of the SFT with the base model's
-# reasoning in the loss. Tells whether the +1.7 COMET-22 head start of that SFT survives RL.
-base: grpo_nothink.yaml
-run_name: issue25_grpo_nothink_from_plain
-init: {from: runs/issue25_sft_plain/ckpt/step_000999/adapter}
-notes: "#25: GRPO thinking off from the plain SFT (control for grpo_nothink)"

@@ -1,0 +1,7 @@
+# PODS Max-Variance Rollout Down-Sampling (8 -> 4): generate and score G = 8 rollouts per prompt,
+# then update only on the 2 highest-reward and 2 lowest-reward rollouts (`algorithm.update_rollouts: 4`).
+# Cuts backward compute by ~50% and total RL compute by ~41% (17.0 vs 29.0 PFLOPs).
+base: ../baselines/grpo_from_sft.yaml
+run_name: grpo_pods4
+algorithm: {update_rollouts: 4}
+notes: "GRPO + PODS 4/8 rollout down-sampling from 1-epoch SFT (step 11576), lr 5e-6"

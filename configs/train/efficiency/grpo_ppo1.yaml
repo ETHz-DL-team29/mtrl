@@ -1,0 +1,6 @@
+# Single PPO Epoch (purely on-policy, clipping inactive, no old-logprob pass):
+# Cuts update compute from 14N to 6N per token (~15.2 vs 29.0 PFLOPs).
+base: ../baselines/grpo_from_sft.yaml
+run_name: grpo_ppo1
+algorithm: {ppo_epochs: 1}
+notes: "GRPO + Single PPO Epoch from 1-epoch SFT (step 11576), lr 5e-6"

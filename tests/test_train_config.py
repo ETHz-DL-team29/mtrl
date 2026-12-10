@@ -87,6 +87,13 @@ def test_validation_errors(tmp_path):
         load_train_config(_write(tmp_path, bad), "local_4070S_12G")
 
 
+def test_combined_prompt_stopgrad_and_pods4_loads():
+    cfg = load_train_config(ROOT / "configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml", "local_4070S_12G").train
+    assert cfg.algorithm["shared_prefix"] is True
+    assert cfg.algorithm["update_rollouts"] == 4
+    assert cfg.algorithm["ppo_epochs"] == 2
+
+
 def test_cyclic_base(tmp_path):
     _write(tmp_path, {"base": "b.yaml"}, "a.yaml")
     _write(tmp_path, {"base": "a.yaml"}, "b.yaml")
