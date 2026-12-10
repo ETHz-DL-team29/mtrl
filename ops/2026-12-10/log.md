@@ -131,3 +131,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   val-best s199: COMET-22 −0.04 [−0.59, +0.51], COMETKiwi −0.20, MetricX-QE −0.54 [−0.76, −0.30] (better, the reward), MetricX-ref −0.29 [−0.54, −0.04] (better), chrF++ −1.97 [−2.81, −1.04].
   last s999: COMET-22 −1.67 [−2.32, −1.03], COMETKiwi −2.08, MetricX-QE −0.79 (better), MetricX-ref −0.06 (n.s.), chrF++ −11.67 [−13.09, −10.34]; outputs 14 % longer; 9/400 in the wrong language (e.g. Polish for Czech).
   Outputs become free paraphrases ("Teď máme skvělý vztah" → "Nyní máme vztah, který je opravdu výjimečný"). → On a strong MT model this GRPO with the QE reward does not improve anything but the reward itself; longer training exploits MetricX-QE and moves away from the references.
+- 14:4x q12 started (PR #55): GRPO on Tower-Plus-2B with the reference MetricX reward.
