@@ -1,0 +1,6 @@
+# #25 follow-up control: as grpo_think.yaml but thinking off (same start adapter).
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: issue25_grpo_nothink
+init: {from: runs/issue25_sft_reasoning_loss/ckpt/step_000999/adapter}
+schedule: {val_every: 200, max_hours: 1.2}
+notes: "#25: GRPO thinking off from SFT with reasoning in the loss (control for grpo_think)"
