@@ -31,3 +31,8 @@ def test_reasoning_is_masked(tmp_path):
     # thinking off without reasoning: the same trained tokens after the empty think block
     ids0, labels0 = encode_example(_CharTok(), seg, lang, "{src}", False, 100, 0)
     assert "".join(chr(i) for i, lab in zip(ids0, labels0) if lab != -100 and i) == "köttur"
+    # reasoning_loss: same sequence, the reasoning is trained too
+    ids1, labels1 = encode_example(_CharTok(), seg, lang, "{src}", True, 100, 0,
+                                   reasoning=reasoning[seg.seg_id], reasoning_loss=True)
+    assert ids1 == ids
+    assert "".join(chr(i) for i, lab in zip(ids1, labels1) if lab != -100 and i) == "hmm\n</think>\n\nköttur"
