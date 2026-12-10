@@ -90,3 +90,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 10:26 q6 step 300, gate pass 0.96, val chrF++ s199 32.24; no errors. Checked: the resolved configs of rlfix_lr5e-6_v2 and issue25_grpo_nothink differ only in the start adapter (and val_every/max_hours), so the +6.0 vs +1.5 gap is the start, not the GRPO settings.
 - 10:36 q6 step 486, gate pass 0.94, val chrF++ s399 32.03; no errors.
 - 10:46 q6 step 684, gate pass 0.95, val chrF++ s599 32.65; GPU 79 %; no errors.
+- 10:56 q6 step 874, val chrF++ s799 33.13; no errors.
