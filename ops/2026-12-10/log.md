@@ -105,3 +105,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   | GRPO s799 repetition penalty 1.1 | 69.65 | 34.68 | 9.05 | 99.0 % | 0.1 % |
   Repetition penalty on SFT: +4.65 [+3.65, +5.63] COMET-22, i.e. 77 % of GRPO's +6.04. GRPO greedy vs SFT with repetition penalty: +1.39 [+0.59, +2.22]. The constraints do nothing for GRPO (±0.1). → Most of the RL gain measured so far is removing repetition loops, which a decoding setting also does; the RL-specific part is ~1.4 COMET-22.
 - 11:26 q8 started: repetition penalty 1.1 on the 2026-12-09 systems (SFT continued s14399, prompt once without gradient, PODS, PODS + one epoch, GRPO without gate), to recheck those comparisons with loops removed.
+- 11:36 q8: 3/5 (PODS s899 with repetition penalty); no errors; GPU 89 %, 59 °C.
