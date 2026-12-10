@@ -40,3 +40,9 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 04:29 q2: GRPO without gate step 732, last-50 gate pass 0.925 (length 17, script 8, wrong_lang 3, copy 2), entropy 1.40, val chrF++ s699 35.57 (best s299 36.13); GPU 78 %, 56 °C; no errors.
 - 04:39 q2: GRPO without gate step 899, last-50 gate pass 0.94 (length 10, script 7, wrong_lang 7), entropy 1.35, val chrF++ s799 36.04 (best s299 36.13); GPU 89 %, 56 °C; no errors.
 - 04:49 q2: GRPO without gate done (04:46). Last-50 gate pass 0.915 (length 23, wrong_lang 8, script 3), entropy 1.74 (rising at the end), mean length 65.7 tokens; val chrF++ best s899 36.47, s999 35.71. Evaluating s899 and s999 on ntrex_dev; no errors.
+- 05:0x GRPO without gate vs GRPO with gate (rlfix_lr5e-6_v2 s799, same seed), ntrex_dev 1000 segments, paired bootstrap 95 % CI:
+  s899 (val-best): COMET-22 +0.88 [+0.19, +1.61], chrF++ +0.26 [−0.15, +0.68], MetricX-QE −0.33 (better), COMETKiwi22 +0.58 [−0.04, +1.21];
+  s999: COMET-22 +0.76 [+0.06, +1.48], chrF++ +0.09, MetricX-QE −0.36, COMETKiwi22 +0.76 [+0.13, +1.42].
+  Outputs the gate would reject on the test set: 2.1 % / 2.3 % without gate vs 2.2 % with gate (mostly length ratio).
+  → In 1000 steps, removing the gate did not cause reward hacking and was not worse; the gate's effect here is not measurable.
+  (Single seed; GRPO seed spread on COMET-22 was 0.54.)
