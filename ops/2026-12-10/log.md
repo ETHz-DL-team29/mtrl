@@ -114,3 +114,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 12:06 q9 2/5. WMT26 SFT s11576: greedy 57.57 → repetition penalty 60.00 COMET-22 (GRPO s799 greedy 61.19); no errors; GPU 98 %, 65 °C.
 - 12:16 q9 2/5 (SFT continued on WMT26); no errors; GPU 100 %, 64 °C.
 - 12:26 q9 3/5. WMT26 SFT continued s14399: greedy 58.45 → repetition penalty 61.21, the same as GRPO s799 greedy (61.19); no errors; GPU 94 %.
+- 12:36 q9 4/5. WMT26 (990 documents, COMET-22, seed 0): GRPO s799 greedy 61.19 → repetition penalty 61.73. GRPO − SFT at equal compute: greedy +2.74 [+2.15, +3.29] → both with repetition penalty +0.52 [+0.10, +0.96]. GRPO − SFT s11576: greedy +3.63 [+3.13, +4.13] → +1.73 [+1.31, +2.14]. On WMT26 the RL-over-SFT margin at equal compute shrinks by 80 % once both decode with a repetition penalty; it stays significant but small.
