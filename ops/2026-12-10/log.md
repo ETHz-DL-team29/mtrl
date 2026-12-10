@@ -24,3 +24,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 4. Strong base check and reward-model cost share (from logs), if time remains.
 
 ## Check-ins
+- 03:17 q1 (gate probe set: 6 synthetic output types × 1000 ntrex_dev segments, scoring) running. PR #41 (reward.gate off) and #42 (SFT with the model's own reasoning, #25) merged. q2 queued: GRPO without gate (seed 0) → #25 reasoning generation (5 × 1000 wmt_train, base model, 128-token budget), SFT with reasoning vs plain SFT (1000 steps each), evals thinking on/off. q3 queued: gradient decomposition at SFT start and GRPO s799 (40 groups each), Tower-Plus-2B on ntrex_dev (downloaded). Plan change: no lossless-sharing training run — it equals the standard GRPO update by construction, so the gradient question is answered by the decomposition, and its cost is computable.
