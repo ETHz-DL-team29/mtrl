@@ -85,7 +85,8 @@ def main():
                                         lid_model=load_lid(run.env.path("fasttext_lid")),
                                         copy_ratio_max=t.eval["copy_ratio_max"],
                                         max_reasoning_tokens=t.eval["max_reasoning_tokens"],
-                                        sampling=t.eval["sampling"], doc_split=args.doc_split)
+                                        sampling=t.eval["sampling"], doc_split=args.doc_split,
+                                        decode_kwargs=t.eval.get("decode_kwargs"))
     finally:
         if proc is not None:
             stop_server(proc)

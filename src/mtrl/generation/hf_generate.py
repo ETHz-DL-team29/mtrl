@@ -189,9 +189,11 @@ def select_rows(batch: Batch, rows: list[int]) -> Batch:
 
 def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, template: str,
                     thinking: bool, max_new_tokens: int, batch_size: int, model_name: str,
-                    max_reasoning_tokens: int | None = None, sampling: dict | None = None) -> list[Rollout]:
+                    max_reasoning_tokens: int | None = None, sampling: dict | None = None,
+                    decode_kwargs: dict | None = None) -> list[Rollout]:
     """One output per segment, longest prompts first to surface OOM early. Greedy (sample_idx = -1)
-    unless `sampling` ({temperature, top_p, top_k}) is given: then one sample (sample_idx = 0)."""
+    unless `sampling` ({temperature, top_p, top_k}) is given: then one sample (sample_idx = 0).
+    `decode_kwargs` go to `model.generate` as is (e.g. {no_repeat_ngram_size: 4})."""
     import torch
 
     order = sorted(range(len(segs)), key=lambda i: len(segs[i].src), reverse=True)
@@ -208,7 +210,8 @@ def generate_greedy(model, tok, segs: list[Segment], lang_cfgs: list[dict], *, t
         extra = {"logits_processor": [proc]} if proc is not None else {}
         with torch.inference_mode():
             seqs = model.generate(**enc, max_new_tokens=max_new_tokens, pad_token_id=tok.pad_token_id, eos_token_id=eos,
-                                  **({"do_sample": True, **sampling} if sampling else {"do_sample": False}), **extra)
+                                  **({"do_sample": True, **sampling} if sampling else {"do_sample": False}), **extra,
+                                  **(decode_kwargs or {}))
         tokens = seqs[:, P:]
         valid, stopped = completion_mask(tokens, eos)
         capped = None

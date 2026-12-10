@@ -90,7 +90,7 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens, batch_size,
-             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None, sampling=None,
+             model_name, scorer, lid_model, copy_ratio_max, max_reasoning_tokens=None, sampling=None, decode_kwargs=None,
              doc_split=False):
     """Greedy outputs (or one sample each with `sampling`), scored. Returns (rollouts, rows, summary). The model is put back in
     training mode even when generation fails (eval mode would also switch off gradient
@@ -108,7 +108,7 @@ def evaluate(model, tok, segs, lang_cfgs, *, template, thinking, max_new_tokens,
     was_training = model.training
     model.eval()
     kw = dict(template=template, thinking=thinking, batch_size=batch_size, model_name=model_name,
-              max_reasoning_tokens=max_reasoning_tokens, sampling=sampling)
+              max_reasoning_tokens=max_reasoning_tokens, sampling=sampling, decode_kwargs=decode_kwargs)
     try:
         if not doc_split:
             rolls = generate_greedy(model, tok, gen_segs, gen_langs, max_new_tokens=max_new_tokens, **kw)

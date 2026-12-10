@@ -1,0 +1,6 @@
+# Eval-only: greedy decoding that never repeats a 4-token sequence (HF no_repeat_ngram_size), to see
+# how much of GRPO's gain over SFT a decoding constraint gives (SFT s11576 has 7.6 % repetition loops
+# on ntrex_dev, GRPO 1.6 %). Use with scripts/eval_adapter.py --adapter.
+base: ../exp1_v1/grpo_from_sft.yaml
+run_name: decoding_no_repeat4
+eval: {decode_kwargs: {no_repeat_ngram_size: 4}}
