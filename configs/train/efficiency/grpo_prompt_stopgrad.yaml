@@ -3,6 +3,6 @@
 # Cuts total RL compute by ~40% (17.5 vs 29.0 PFLOPs) while acting as an implicit regularizer
 # against orthogonal prompt-path gradient noise.
 base: ../baselines/grpo_from_sft.yaml
-run_name: grpo_prompt_stopgrad
+run_name: exp2_shared_prefix   # historical run_name preserved to match existing runs/ checkpoints
 algorithm: {shared_prefix: true}
 notes: "GRPO + Prompt-Once Stop-Gradient from 1-epoch SFT (step 11576), lr 5e-6"

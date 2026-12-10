@@ -3,12 +3,13 @@
 (configs/train/ablations/eval_rep_penalty.yaml), next to standard greedy decoding (dashed).
 Reads runs/<run>/train_log.jsonl and runs/<run>_s<step>[_rep_penalty]/eval/ntrex_dev/scores.jsonl."""
 import json
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
-R = ROOT / "runs"
+R = Path(os.environ.get("MTRL_RUNS_DIR", ROOT / "runs"))
 
 
 def cum_pf(run):
@@ -25,14 +26,14 @@ def comet(name):
     return sum(v) / len(v)
 
 
-SERIES = [  # label, run, eval name for step s (repetition penalty), greedy eval name, steps, color
-    ("continued SFT", "v1_sft_cont", "v1_sft_cont_s{}_rep_penalty", "v1_sft_cont_s{}",
+SERIES = [  # canonical method name, run, eval name (rep penalty), eval name (greedy), steps, color
+    ("Continued SFT", "v1_sft_cont", "v1_sft_cont_s{}_rep_penalty", "v1_sft_cont_s{}",
      [11999, 12599, 13199, 13799, 14399], "#7a7a7a"),
-    ("GRPO", "rlfix_lr5e-6_v2", "rlfix_s{}_rep_penalty", "rlfix_lr5e-6_v2_s{}", [199, 399, 599, 799], "#257de0"),
-    ("GRPO + Prompt Stop-Grad", "exp2_shared_prefix", "exp2_shared_prefix_s{}_rep_penalty",
+    ("Standard GRPO", "rlfix_lr5e-6_v2", "rlfix_s{}_rep_penalty", "rlfix_lr5e-6_v2_s{}", [199, 399, 599, 799], "#257de0"),
+    ("GRPO + Prompt-Once Stop-Gradient", "exp2_shared_prefix", "exp2_shared_prefix_s{}_rep_penalty",
      "exp2_shared_prefix_s{}", [199, 399, 599, 999], "#e0457b"),
 ]
-fig, ax = plt.subplots(figsize=(8.8, 4.4))
+fig, ax = plt.subplots(figsize=(9.8, 4.4))
 sft_rep, sft_greedy = comet("exp1_sft_rep_penalty"), comet("exp1_sft_s11576")
 for label, run, rep, greedy, steps, color in SERIES:
     pf = cum_pf(run)

@@ -1,7 +1,7 @@
 # Standard GRPO starting directly from the Qwen3.5-2B base model (no SFT warm-up).
 # Sequence-level loss aggregation, symmetric clip [0.8, 1.2], k3 KL 0.04 to base, 2 PPO epochs, lr 5e-6.
 base: ../_base_rl.yaml
-run_name: grpo_from_base
+run_name: v1_grpo              # historical run_name preserved to match existing runs/ checkpoints
 optim: {lr: 5.0e-6}
 algorithm:
   loss_agg: sequence

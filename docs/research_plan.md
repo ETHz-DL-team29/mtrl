@@ -40,6 +40,8 @@ abbreviations such as `SFT`, `GRPO`, `DAPO`, `PODS`, `PPO`, `KL`, `QE` are fine;
 | **GRPO + Prompt-Once Stop-Gradient + PODS 4/8** | `configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml` | Combines `shared_prefix: true` and `update_rollouts: 4` while keeping 2 PPO epochs (expected ~60 %+ compute reduction) |
 | **GRPO + Lossless Translation Prefix Reuse** | `configs/train/efficiency/grpo_translation_prefix.yaml` | Lossless tree-packed prompt + translation prefix sharing on Qwen3.5 full-attention + MLP layers (`translation_prefix: true`) |
 
+*(Note: historical configs for completed runs preserve their original on-disk `run_name` such as `exp1_sft` or `exp2_shared_prefix` so `eval_adapter.py` and `init.from` resolve existing checkpoints cleanly; all new configs, file paths, figures, and prose use the canonical method names above.)*
+
 ## 3. Verified Findings So Far (Standard Greedy Protocol)
 
 All headline evaluations use **standard greedy decoding** on `ntrex_dev` (1,000 segments, 200 per direction)
@@ -69,7 +71,7 @@ and held-out `wmt26_test` (990 sentence-split documents, 198 per direction), wit
      `repetition_penalty=1.1` applied to both systems, Prompt-Once Stop-Gradient (17.5 PF) still beats
      equal-compute Continued SFT (29.1 PF) on clean `Both-Gate-OK` segments by **+1.70 dev / +1.03 WMT26**.
 2. **Why Prompt-Once Stop-Gradient outperforms full GRPO while saving 40 % compute:**
-   - Gradient decomposition (`grad_decomp.py`) shows the prompt-path gradient has 30–33 % of the translation-path
+   - Gradient decomposition (`ops/2026-12-10:ops/2026-12-10/grad_decomp.py`) shows the prompt-path gradient has 30–33 % of the translation-path
      gradient norm and is **nearly orthogonal** to it (`cos ≈ 0.002–0.004`).
    - In noisy small-batch (`B=1`) QE-RL with LoRA, dropping this orthogonal prompt gradient eliminates source-encoding
      variance, preventing the post-step-400 plateau seen in full GRPO and achieving the highest training gate pass

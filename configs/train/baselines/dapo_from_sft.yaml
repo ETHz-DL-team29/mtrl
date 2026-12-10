@@ -1,5 +1,5 @@
 # Standard DAPO starting from the 1-epoch SFT adapter (step 11576), lr 5e-6.
 base: dapo_from_base.yaml
-run_name: dapo_from_sft
+run_name: v1_dapo_from_sft     # historical run_name preserved to match existing runs/ checkpoints
 init: {from: runs/exp1_sft/ckpt/step_011576/adapter}
 notes: "DAPO from 1-epoch SFT (step 11576), MetricX-QE reward, lr 5e-6"

@@ -1,6 +1,7 @@
 # Lossless Qwen3.5 Prompt + Translation Prefix Reuse (with gradients through shared nodes).
 # Packs full-attention layers and MLPs onto the prefix tree; GatedDeltaNet linear-attention layers
 # still unroll separate paths. Requires env train.micro_batch >= 2 to share across candidates.
+# Note: B_back_flops in train_log.jsonl is the unpacked reference estimate; profile to measure actual savings.
 base: ../baselines/grpo_from_sft.yaml
 run_name: grpo_translation_prefix
 algorithm: {translation_prefix: true}

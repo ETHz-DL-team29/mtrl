@@ -1,7 +1,7 @@
 # Standard DAPO starting directly from the Qwen3.5-2B base model (no SFT warm-up).
 # Token-level loss aggregation, asymmetric clip-higher [0.8, 1.28], no KL, dynamic sampling, 2 PPO epochs, lr 5e-6.
 base: ../_base_rl.yaml
-run_name: dapo_from_base
+run_name: v1_dapo              # historical run_name preserved to match existing runs/ checkpoints
 optim: {lr: 5.0e-6}
 algorithm:
   loss_agg: token

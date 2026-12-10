@@ -125,7 +125,7 @@ In standard GRPO (29.0 PF), backward updates consume **83 % of total FLOPs** (ge
 
 ### 3.2 Mechanistic Analysis: Why Prompt-Once Stop-Gradient Outperforms Full GRPO
 
-1. **Orthogonal prompt-path gradient (`grad_decomp.py`, 40 live GRPO groups):**
+1. **Orthogonal prompt-path gradient (`ops/2026-12-10:ops/2026-12-10/grad_decomp.py`, 40 live GRPO groups):**
    - Relative norm `‖prompt-path grad‖ / ‖translation-path grad‖` is **0.30** (at SFT s11576) and **0.33**
      (at GRPO s799).
    - Cosine similarity between prompt-path and translation-path gradients is **0.004 / 0.002 (nearly orthogonal)**;

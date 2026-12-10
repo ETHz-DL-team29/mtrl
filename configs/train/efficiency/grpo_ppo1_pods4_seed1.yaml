@@ -1,4 +1,4 @@
 base: grpo_ppo1_pods4.yaml
-run_name: grpo_ppo1_pods4_seed1
+run_name: exp2_ppo1_downsample4_seed1  # historical run_name preserved to match existing runs/ checkpoints
 seed: 1
 notes: "GRPO + Single PPO Epoch + PODS 4/8 from 1-epoch SFT (step 11576), lr 5e-6, seed 1"

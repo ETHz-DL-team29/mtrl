@@ -2,11 +2,13 @@
 against prompts seen (B x steps), for lr 2e-5, lr 2e-5 + KL to SFT, lr 5e-6, and lr 5e-6 with B = 4.
 Reads runs/<run>/{train_log,val_log}.jsonl (synced from the server)."""
 import json
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[2]
+R = Path(os.environ.get("MTRL_RUNS_DIR", ROOT / "runs"))
 RUNS = [  # run, label, prompts per step, color (categorical slots 1-4, fixed order)
     ("exp1_grpo_from_sft", "lr 2e-5", 1, "#f47230"),
     ("rlfix_kl0.04", "lr 2e-5 + KL 0.04 to SFT", 1, "#f2a600"),
@@ -16,7 +18,7 @@ RUNS = [  # run, label, prompts per step, color (categorical slots 1-4, fixed or
 
 
 def read(run, name):
-    return [json.loads(line) for line in open(ROOT / "runs" / run / name)]
+    return [json.loads(line) for line in open(R / run / name)]
 
 
 fig, (ax_v, ax_e) = plt.subplots(1, 2, figsize=(12, 4.2))

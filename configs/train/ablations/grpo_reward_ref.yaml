@@ -1,5 +1,5 @@
 # Reward ablation: reference-based MetricX-24 instead of reference-free MetricX-24 QE (gate unchanged).
 base: ../baselines/grpo_from_sft.yaml
-run_name: grpo_reward_ref
+run_name: reward_ref           # historical run_name preserved to match existing runs/ checkpoints
 reward: {mode: ref}
 notes: "Reward ablation: GRPO with reference MetricX-24 reward, lr 5e-6"
