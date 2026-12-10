@@ -92,3 +92,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 10:46 q6 step 684, gate pass 0.95, val chrF++ s599 32.65; GPU 79 %; no errors.
 - 10:56 q6 step 874, val chrF++ s799 33.13; no errors.
 - 11:0x Repetition loops (a word pair repeated ≥ 4 times) on ntrex_dev: SFT s11576 7.6 % (COMET-22 ≈ 30 on those), GRPO with gate s799 1.6 %, GRPO without gate 1.3 %, short plain SFT 4.8 %, short SFT with reasoning in the loss 4.1 %, NLLB-600M 0.2 %. The Icelandic jump of GRPO from SFT s11576 (51.3 → 62.3) is mostly loops. q7 queued after q6 (PR #49): eval-only greedy decoding with no_repeat_ngram_size 4 and with repetition_penalty 1.1, on SFT s11576 and GRPO s799 — how much of GRPO's gain a decoding constraint gives without RL.
+- 11:06 q6: GRPO from plain SFT done (val-best s799, val chrF++ 33.13), evaluating s799 then s999; q7 waiting; no errors.
