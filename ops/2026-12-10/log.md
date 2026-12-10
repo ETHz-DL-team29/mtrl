@@ -59,3 +59,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   * Tower-Plus-2B (Tower+ prompt, greedy): COMET-22 cs 90.3, is 87.1 (NLLB-600M: 85.3, 80.6); hy 63.7 (199/200 wrong script), kk 70.1 (200/200 wrong language), be 65.2 (136/200 wrong language). Tower+ does not cover hy/kk/be; on cs/is it beats NLLB-600M by 5–6 COMET.
 - 06:09 q4 started: SFT with reasoning in the loss.
 - 06:19 q4: SFT with reasoning in the loss step 743 (loss 0.35, mostly reasoning tokens now trained), ~0.8 s/step; GPU 99 %, 70 °C; no errors.
+- 06:29 q4: SFT with reasoning in the loss done 06:22; thinking-on eval running; GPU 91 %, 59 °C; no errors.
