@@ -1,0 +1,4 @@
+base: grpo_prompt_stopgrad.yaml
+run_name: exp2_shared_prefix_seed2  # historical run_name preserved to match existing runs/ checkpoints
+seed: 2
+notes: "GRPO + Prompt-Once Stop-Gradient from 1-epoch SFT (step 11576), lr 5e-6, seed 2"

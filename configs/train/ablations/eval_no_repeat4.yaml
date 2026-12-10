@@ -1,0 +1,6 @@
+# Eval-only diagnostic: greedy decoding with no_repeat_ngram_size=4 to separate repetition-loop
+# removal from non-looping translation quality improvements. Use with scripts/eval_adapter.py --adapter.
+base: ../baselines/grpo_from_sft.yaml
+run_name: eval_no_repeat4
+eval: {decode_kwargs: {no_repeat_ngram_size: 4}}
+notes: "Eval diagnostic: greedy decoding with no_repeat_ngram_size=4"

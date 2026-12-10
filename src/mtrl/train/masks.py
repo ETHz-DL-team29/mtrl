@@ -18,7 +18,7 @@ are rejected in mtrl.common.train_config):
   translation_q  regime (iii): all translation tokens, plus each reasoning token kept
                  independently with probability q
 Both are loss masks: the reasoning prefix is still part of the backward pass, so they do
-not cut B_back yet (encoding the prefix without gradient is a separate step, prefixes.py).
+not reduce backward FLOPs directly.
 A rollout cut off inside its reasoning has translation_start = T: no translation tokens.
 All masks are drawn independently of the rewards, so they subsample the full objective.
 """

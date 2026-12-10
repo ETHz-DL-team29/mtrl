@@ -1,0 +1,5 @@
+# Reward ablation: gate x (0.5 * (1 - MetricX-ref / 25) + 0.5 * chrF++ / 100).
+base: ../baselines/grpo_from_sft.yaml
+run_name: reward_ref_chrf      # historical run_name preserved to match existing runs/ checkpoints
+reward: {mode: ref_chrf}
+notes: "Reward ablation: GRPO with reference MetricX-24 + chrF++ reward, lr 5e-6"

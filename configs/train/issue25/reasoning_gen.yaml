@@ -1,6 +1,0 @@
-# #25 step 1: the base model's own reasoning for training segments (thinking on, 128-token budget, greedy):
-#   python scripts/eval_adapter.py configs/train/issue25/reasoning_gen.yaml --base --split wmt_train --limit 1000 --name issue25_reasoning
-base: ../exp1/sft.yaml
-run_name: issue25_reasoning
-thinking: true
-eval: {max_new_tokens: 384, max_reasoning_tokens: 128, batch_size: 32}

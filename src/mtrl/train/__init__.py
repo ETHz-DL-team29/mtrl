@@ -7,5 +7,5 @@
     rl, sft     trainers; common holds their shared setup
     checkpoint  atomic save / resume
     evaluate    greedy evaluation shared by validation and scripts/eval_adapter.py
-    prefixes    reasoning-prefix reuse (planned, not implemented)
+    translation_prefix  lossless Qwen3.5 prompt + translation prefix reuse
 """

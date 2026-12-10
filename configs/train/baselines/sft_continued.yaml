@@ -1,0 +1,16 @@
+# Equal-compute continued SFT baseline: resumes from step 11576 (the shared RL starting point)
+# with identical settings, optimizer state, and data order (~10.3 TF/step average; measured
+# cumulative compute after step 11576 is 10.54 PF at step 12599 and 29.09 PF at step 14399,
+# matching Single PPO Epoch + PODS 4/8 at 10.1 PF and Standard GRPO at 29.0 PF).
+#
+# IMPORTANT — required setup before launching (otherwise training starts from step 0):
+# Copy runs/exp1_sft/ckpt/step_011576 (adapter + trainer_state.pt) to
+# runs/v1_sft_cont/ckpt/step_011576 and write "step_011576" into runs/v1_sft_cont/ckpt/latest,
+# so train.py resumes cleanly while leaving runs/exp1_sft untouched.
+#
+# Uses micro-batch 1 x 8 accumulation (same 8 examples/step) to stay within 12 GB VRAM next to MetricX.
+base: sft.yaml
+run_name: v1_sft_cont          # historical run_name preserved to match existing runs/ checkpoints
+sft: {batch_size: 1, grad_accum: 8}
+schedule: {steps: 14500, max_hours: null, ckpt_every: 100, keep_ckpts: 40, val_every: 100}
+notes: "Equal-compute continued SFT from step 11576 (+29.1 PFLOPs at step 14399)"

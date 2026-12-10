@@ -1,4 +1,0 @@
-base: downsample4.yaml
-run_name: exp2_downsample4_seed2
-seed: 2
-notes: "Exp II: exp2/downsample4.yaml with seed 2"

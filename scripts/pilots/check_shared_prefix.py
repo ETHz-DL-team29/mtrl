@@ -1,4 +1,4 @@
-"""GPU check for Exp II candidate B (#22, `algorithm.shared_prefix`): the prompt encoded once per
+"""GPU check for Prompt-Once Stop-Gradient (`algorithm.shared_prefix`): the prompt encoded once per
 group without gradient, the completions run on the copied cache (mtrl.train.rl.token_logprobs).
 
 0. In fp32 on two fixed completions: split and full forward agree (max |d logp| < 0.02); in bf16

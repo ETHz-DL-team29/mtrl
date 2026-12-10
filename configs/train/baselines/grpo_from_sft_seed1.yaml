@@ -1,0 +1,4 @@
+base: grpo_from_sft.yaml
+run_name: v1_grpo_from_sft_seed1  # historical run_name preserved to match existing runs/ checkpoints
+seed: 1
+notes: "GRPO from 1-epoch SFT (step 11576), MetricX-QE reward, lr 5e-6, seed 1"

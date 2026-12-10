@@ -1,5 +1,0 @@
-# Exp II candidate B (#22): the prompt is encoded once per group without gradient; else as GRPO from SFT.
-base: ../exp1_v1/grpo_from_sft.yaml
-run_name: exp2_shared_prefix
-algorithm: {shared_prefix: true}
-notes: "Exp II candidate B: GRPO from SFT, lr 5e-6, prompt without gradient, shared per group"

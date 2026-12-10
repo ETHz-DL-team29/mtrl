@@ -1,4 +1,0 @@
-base: shared_prefix.yaml
-run_name: exp2_shared_prefix_seed2
-seed: 2
-notes: "Exp II candidate B: GRPO from SFT, lr 5e-6, prompt without gradient, shared per group, seed 2"
