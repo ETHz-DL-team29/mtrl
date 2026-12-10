@@ -25,15 +25,21 @@ def end_of_turn_id(tok) -> int:
     return tok(after, add_special_tokens=False).input_ids[0]
 
 
-def encode_example(tok, seg, lang, template, thinking, max_len, eot, reasoning=None):
+def encode_example(tok, seg, lang, template, thinking, max_len, eot, reasoning=None, reasoning_loss=False):
     """Prompt tokens are masked out of the loss. `reasoning` (thinking on only): text the model
     wrote after `<think>\n`, up to and including `</think>\n\n`; it goes between the prompt and
-    the reference and is masked out too, so only the translation is trained."""
+    the reference and is masked out too, so only the translation is trained, unless
+    `reasoning_loss`: then it is part of the target (self-distillation of the base model's reasoning)."""
     from mtrl.generation.hf_generate import chat_prompts
 
-    prompt = chat_prompts(tok, [seg], [lang], template, thinking)[0] + (reasoning or "")
+    prompt = chat_prompts(tok, [seg], [lang], template, thinking)[0]
+    target = seg.ref
+    if reasoning_loss:
+        target = (reasoning or "") + target
+    else:
+        prompt += reasoning or ""
     p_ids = tok(prompt, add_special_tokens=False).input_ids
-    t_ids = tok(seg.ref, add_special_tokens=False).input_ids + [eot]
+    t_ids = tok(target, add_special_tokens=False).input_ids + [eot]
     if len(p_ids) >= max_len:
         raise ValueError(f"{seg.seg_id}: prompt has {len(p_ids)} tokens, sft.max_len={max_len} leaves no target")
     ids = (p_ids + t_ids)[:max_len]
@@ -123,7 +129,8 @@ def train(run) -> None:
                     seg = stream[step * per_step + micro * sc["batch_size"] + k]      # global example index
                     examples.append(encode_example(s.tok, seg, s.lang_of(seg), t.prompt_template, t.thinking,
                                                    sc["max_len"], eot,
-                                                   reasoning=reasoning[seg.seg_id] if reasoning else None))
+                                                   reasoning=reasoning[seg.seg_id] if reasoning else None,
+                                                   reasoning_loss=sc.get("reasoning_loss", False)))
                 ids, att, lab = collate(examples, s.tok.pad_token_id)
                 out = s.model(input_ids=ids, attention_mask=att, labels=lab, use_cache=False)
                 if run.env.dtype != "fp16" and not torch.isfinite(out.loss):     # fp16: the loss scaler handles inf
