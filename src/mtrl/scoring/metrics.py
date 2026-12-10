@@ -142,12 +142,13 @@ def _comet(model_name, data, batch_size) -> list[float]:
 
 
 def cometkiwi22(srcs, hyps, refs, *, batch_size, env_cfg):
-    return _comet(COMETKIWI_MODEL, [{"src": s, "mt": h} for s, h in zip(srcs, hyps)], batch_size)
+    return _comet(COMETKIWI_MODEL, [{"src": s, "mt": h} for s, h in zip(srcs, hyps)],
+                  env_cfg.scoring.get("comet_batch_size", batch_size))
 
 
 def comet22(srcs, hyps, refs, *, batch_size, env_cfg):
     data = [{"src": s, "mt": h, "ref": r} for s, h, r in zip(srcs, hyps, refs)]
-    return _comet(COMET22_MODEL, data, batch_size)
+    return _comet(COMET22_MODEL, data, env_cfg.scoring.get("comet_batch_size", batch_size))
 
 
 # ---------------------------------------------------------------- chrF++
