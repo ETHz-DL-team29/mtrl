@@ -190,3 +190,30 @@ With repetition penalty for every system (seed 0, paired, COMET-22):
 The decoding constraint does nothing for the RL checkpoints, which already rarely loop, and lifts the SFT
 checkpoints, so every RL-over-SFT margin shrinks; the 1000 GRPO steps largely teach what a repetition penalty
 gives for free. The comparisons among RL variants are unchanged. WMT26 with repetition penalty is running.
+
+### WMT26 with repetition penalty
+
+Same 990 WMT26 documents and sentence-split decoding as on 2026-12-09 (seed-0 systems), COMET-22:
+
+| System | Compute (PF) | Greedy | Repetition penalty 1.1 |
+|---|---|---|---|
+| SFT s11576 | 0 | 57.57 | 60.00 |
+| SFT continued, s14399 | 29.1 | 58.45 | 61.21 |
+| GRPO s799 | 29.0 | 61.19 | 61.73 |
+| Prompt once without gradient, s999 | 17.5 | – | 62.28 |
+| GRPO without gate, s899 | 29.0 | – | 62.49 |
+
+| Comparison (paired) | Greedy | Repetition penalty 1.1 |
+|---|---|---|
+| GRPO − SFT at equal compute | +2.74 [+2.15, +3.29] | **+0.52 [+0.10, +0.96]** |
+| GRPO − SFT s11576 | +3.63 [+3.13, +4.13] | +1.73 [+1.31, +2.14] |
+| Prompt once without gradient − GRPO | – | +0.55 [+0.22, +0.90] |
+| Prompt once without gradient − SFT at equal compute | – | +1.07 [+0.67, +1.51] |
+| GRPO without gate − GRPO | – | +0.76 [+0.45, +1.10] |
+
+GRPO − SFT at equal compute, both with repetition penalty, per metric: COMET-22 +0.52 [+0.10, +0.96],
+COMETKiwi-22 +1.61 [+1.20, +2.07], MetricX-24-ref −0.45 [−0.62, −0.27] (lower is better), MetricX-24-QE
+−0.69 [−0.89, −0.48], chrF++ +0.84 [+0.51, +1.14], BLEU +0.88 [+0.50, +1.23]. All metrics agree; the
+reference-free ones, closest to the QE reward, gain most. On WMT26 the RL-over-SFT margin at equal compute
+shrinks by 80 % with fair decoding but stays significant; prompt once without gradient and GRPO without gate
+stay ahead of GRPO.
