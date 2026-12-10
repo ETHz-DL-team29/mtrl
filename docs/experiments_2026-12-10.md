@@ -16,6 +16,9 @@ bootstrap, 1000 resamples, 95 % interval; COMET-22 ×100. All runs here are sing
 | #22 Is sharing the translation prefixes among the 8 samples worth it? | No: the 8 samples of a group share 5–7 % of their translation tokens, i.e. at most that much extra saving. |
 | Baseline | Tower-Plus-2B beats NLLB-600M on en-cs and en-is by 5–6 COMET-22 but does not translate into hy, kk or be. |
 | Scoring | `scripts/score.py` now runs each metric as one call (#43, #44); scores unchanged, the GPU no longer switches between full load and idle twice a second (that caused audible coil whine). |
+| #25 Does GRPO benefit from thinking? | No: from the same SFT, GRPO thinking on ends at 65.30, thinking off at 66.00 (+0.70 [−0.11, +1.56] for off), and thinking on takes 2.3× the time. |
+| #25 Does training on the reasoning still help after GRPO? | No: its +1.67 head start over plain SFT disappears; GRPO from either SFT ends at the same level (−0.57 [−1.44, +0.20]). |
+| #23 How much of the RL gain is removing repetition loops? | Most of it. SFT s11576 has 7.6 % looping outputs; greedy decoding with repetition penalty 1.1 removes them and gives +4.65 [+3.65, +5.63] COMET-22, 77 % of GRPO's +6.04. GRPO over that SFT: +1.39 [+0.59, +2.22]; over SFT continued to the same compute: +0.86 [+0.02, +1.70]. The orderings of 2026-12-09 hold. |
 
 ## #28 Gate probe: synthetic bad outputs
 
@@ -76,8 +79,23 @@ With thinking on, the two arms whose loss covers only the translation write the 
 thing after `<think>` and end without `</think>`, so the parser finds no answer. Putting the reasoning in
 the context changes what the model sees, not what it is trained to write first. Training on the reasoning
 (self-distillation of the base model's reasoning) keeps thinking on usable and, with thinking off, is also
-1.7 COMET-22 better than plain SFT on the same segments. GRPO with thinking on vs off from this SFT is
-running (`configs/train/issue25/grpo_{think,nothink}.yaml`, PR #46).
+1.7 COMET-22 better than plain SFT on the same segments.
+
+### GRPO with thinking on vs off
+
+GRPO as `rlfix_lr5e-6_v2` (1000 steps), thinking on with the same 128-token budget in rollouts and eval, or
+off (`configs/train/issue25/grpo_{think,nothink,nothink_from_plain}.yaml`, PRs #46, #48).
+
+| Start | Thinking | Checkpoint | COMET-22 | Gate passes | Δ over its start | Train h |
+|---|---|---|---|---|---|---|
+| SFT with reasoning in the loss | on | s999 (val-best) | 65.30 | 95.5 % | +1.82 [+0.94, +2.65] | 2.07 |
+| SFT with reasoning in the loss | off | s599 (val-best) | 66.00 | 96.4 % | +1.55 [+0.63, +2.49] | 0.9 |
+| Plain SFT, same segments | off | s799 (val-best) | 66.58 | 98.5 % | +3.79 [+2.97, +4.62] | 0.9 |
+
+Thinking off vs on from the same start: +0.70 [−0.11, +1.56]. From the SFT with reasoning vs from the plain
+SFT: −0.57 [−1.44, +0.20]. Thinking does not help GRPO here and costs 2.3× the time; training on the reasoning
+helps SFT but not the end result after RL. All three end 3–4 COMET-22 below GRPO from SFT s11576 (69.71),
+whose start had more repetition loops for GRPO to remove (next section).
 
 ## #22 Gradient through the prompt
 
@@ -139,3 +157,36 @@ call per metric across directions (#44) make each metric one continuous busy spa
 chrF++, COMET-22 and COMETKiwi-22 identical, MetricX mean per-segment difference 0.016 (bf16 batching),
 corpus means unchanged to three decimals. GRPO training itself still alternates generation and update every
 few seconds; only a power limit changes that.
+
+## #23 Repetition loops and decoding
+
+An output "loops" when a word pair occurs at least 4 times. On `ntrex_dev`: SFT s11576 7.6 % (COMET-22 ≈ 30
+on those outputs, mostly hy, kk, is), GRPO s799 1.6 %, NLLB-600M 0.2 %. About half of GRPO's +6.04 over
+SFT s11576 sits in the 95 segments whose SFT output the gate rejects and whose GRPO output it accepts
+(+30.7 each); the Icelandic jump 51.3 → 62.3 is mostly loops. Greedy decoding with a constraint
+(`eval.decode_kwargs`, PR #49; `configs/train/decoding/`), evaluation only:
+
+| System | Greedy | No repeated 4-gram | Repetition penalty 1.1 | Loops (greedy → penalty) |
+|---|---|---|---|---|
+| SFT s11576 | 63.67 | 66.92 | **68.32** | 7.6 % → 0.2 % |
+| SFT continued to GRPO's compute, s14399 | 68.09 | – | 68.79 | – |
+| GRPO s799 | 69.71 | 69.74 | 69.65 | 1.6 % → 0.1 % |
+| Prompt once without gradient, s999 | 70.32 | – | 70.56 | – |
+| PODS (update the 4 most different of 8), s899 | 69.87 | – | 70.12 | – |
+| PODS + one epoch per batch, s699 | 69.45 | – | 69.97 | – |
+| GRPO without gate, s899 | 70.60 | – | 70.50 | – |
+
+With repetition penalty for every system (seed 0, paired, COMET-22):
+
+| Comparison | Greedy (2026-12-09, 3 seeds) | Repetition penalty 1.1 |
+|---|---|---|
+| GRPO − SFT s11576 | +6.04 (seed 0) | +1.39 [+0.59, +2.22] |
+| GRPO − SFT at equal compute (s14399) | +1.74 [+0.98, +2.57] | +0.86 [+0.02, +1.70] |
+| Prompt once without gradient − SFT at equal compute | – | +1.77 [+0.93, +2.64] |
+| Prompt once without gradient − GRPO | +0.48 [+0.08, +0.91] | +0.92 [+0.29, +1.52] |
+| PODS − GRPO | – | +0.48 [−0.15, +1.07] |
+| GRPO without gate − GRPO | +0.88 (seed 0) | +0.85 [+0.19, +1.51] |
+
+The decoding constraint does nothing for the RL checkpoints, which already rarely loop, and lifts the SFT
+checkpoints, so every RL-over-SFT margin shrinks; the 1000 GRPO steps largely teach what a repetition penalty
+gives for free. The comparisons among RL variants are unchanged. WMT26 with repetition penalty is running.
