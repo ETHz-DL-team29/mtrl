@@ -127,3 +127,7 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
 - 14:06 q11: GRPO on Tower-Plus-2B step 453. Validation diverges: MetricX-QE (the reward) improves 2.54 → 2.13 from s199 to s399 while MetricX with reference worsens 2.94 → 3.43 and chrF++ drops 53.5 → 48.5; train gate pass 0.86 (length ratio 31 of 400). On a strong model the QE reward is being exploited. No errors; letting it finish (val-best s199 and last get evaluated).
 - 14:16 q11: Tower GRPO step 711; val s599 chrF++ 49.72, MetricX-ref 3.24, MetricX-QE 2.68 (still below s199 on reference metrics); no errors.
 - 14:26 q11: Tower GRPO step 972; val chrF++ s799 46.23 (falling: 53.5 → 48.5 → 49.7 → 46.2); no errors. Evals of s199 (val-best) and last follow.
+- 14:36 q11 done. GRPO on Tower-Plus-2B (en-cs, en-is, ntrex_dev 400 segments) vs the released model, paired:
+  val-best s199: COMET-22 −0.04 [−0.59, +0.51], COMETKiwi −0.20, MetricX-QE −0.54 [−0.76, −0.30] (better, the reward), MetricX-ref −0.29 [−0.54, −0.04] (better), chrF++ −1.97 [−2.81, −1.04].
+  last s999: COMET-22 −1.67 [−2.32, −1.03], COMETKiwi −2.08, MetricX-QE −0.79 (better), MetricX-ref −0.06 (n.s.), chrF++ −11.67 [−13.09, −10.34]; outputs 14 % longer; 9/400 in the wrong language (e.g. Polish for Czech).
+  Outputs become free paraphrases ("Teď máme skvělý vztah" → "Nyní máme vztah, který je opravdu výjimečný"). → On a strong MT model this GRPO with the QE reward does not improve anything but the reward itself; longer training exploits MetricX-QE and moves away from the references.
