@@ -35,3 +35,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   English: gate 42 %, QE 0.362. → MetricX-QE is blind to wrong language and rewards repetition; the gate covers both. Copy,
   truncation and mixed English are already penalised by QE. Pooled (5 bad types vs references): precision 99.9 %, recall 81.9 %, F1 0.90.
 - 03:59 q2: GRPO without gate step 216, last-50 gate pass 0.963 (would-be rejections: length 8, wrong_lang 5, copy 1, script 1 of 400), entropy 1.56, val chrF++ s199 35.87; GPU 65 %, 58 °C; no errors.
+- 04:09 q2: GRPO without gate step 395, last-50 gate pass 0.943 (length 17, wrong_lang 6 of 400), entropy 1.38, val chrF++ s299 36.13; GPU 84 %, 58 °C; no errors.
