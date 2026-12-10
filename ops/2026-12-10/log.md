@@ -133,3 +133,4 @@ New from the 12-09/10 discussion: single seed per arm (no extra seeds); method n
   Outputs become free paraphrases ("Teď máme skvělý vztah" → "Nyní máme vztah, který je opravdu výjimečný"). → On a strong MT model this GRPO with the QE reward does not improve anything but the reward itself; longer training exploits MetricX-QE and moves away from the references.
 - 14:4x q12 started (PR #55): GRPO on Tower-Plus-2B with the reference MetricX reward.
 - 14:46 q12: Tower GRPO with reference reward step 185, gate pass 0.96, entropy 0.26, length 33; no errors; GPU 95 %, 67 °C.
+- 14:50 stopped by the user: Tower GRPO with reference reward killed at step 298 (not evaluated; run dir kept). User's point: small-data RL with a QE reward cannot add translation capability; the gap to NLLB-600M is knowledge, which needs large-scale continued pre-training. No new experiments until the user decides the direction. Check-in loop deleted; GPU idle, no tmux sessions.
