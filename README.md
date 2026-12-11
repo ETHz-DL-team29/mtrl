@@ -25,7 +25,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `configs/quick.yaml` | Quick end-to-end check: en-is only, Qwen3.5-0.8B, thinking off, 5 documents; results go to `runs/quick/` |
 | `configs/env/local_4070S_12G.yaml` | Hardware and paths: dtype, vLLM memory settings, scoring batch size |
 | `configs/env/dinfk_1080Ti_11G.yaml` | D-INFK student cluster (GTX 1080 Ti, fp16, no vLLM); written, not yet tested |
-| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `baselines/` (SFT, continued SFT, GRPO, DAPO), `efficiency/` (Prompt-Once Stop-Gradient, PODS 4/8, Single PPO Epoch, combinations, lossless translation prefix reuse), `ablations/` (reward, gate, decoding diagnostics), `quick_*` smoke tests, and `ym/` historical presets |
+| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `baselines/` (SFT, continued SFT, GRPO, DAPO), `efficiency/` (Prompt-Once Stop-Gradient, PODS 4/8, Single PPO Epoch, combinations, lossless translation prefix reuse), `ablations/` (reward, gate, decoding diagnostics, Random 4/8 control for PODS 4/8), `quick_*` smoke tests, and `ym/` historical presets |
 | `configs/train_data.yaml` | Training / development / test data definition (`scripts/prepare_train_data.py`) |
 | `configs/languages.yaml` | Per target language: English name, fastText label, allowed length ratio, WMT26 language code |
 | `src/mtrl/common/` | Shared foundation used by every stage |

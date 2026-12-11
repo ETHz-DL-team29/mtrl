@@ -1,7 +1,8 @@
 """docs/figures/compute_frontier_greedy.png: ntrex_dev COMET-22 against cumulative training compute
 B = B_test + B_back (PFLOPs) after 1-epoch SFT (step 11576), for Continued SFT, Standard GRPO,
 GRPO + PODS 4/8, GRPO + Single PPO Epoch + PODS 4/8 (s199 ... s999, mean of 3 seeds; band = min-max
-over seeds), and GRPO + Prompt-Once Stop-Gradient (val-best checkpoint of each seed).
+over seeds), and the val-best checkpoint of each seed for GRPO + Prompt-Once Stop-Gradient,
+GRPO + Prompt-Once Stop-Gradient + PODS 4/8 and GRPO + Random 4/8.
 Reads runs/<run>/train_log.jsonl and runs/<run>_s<step>/eval/ntrex_dev/scores.jsonl."""
 import json
 import os
@@ -17,7 +18,13 @@ GROUPS = [  # canonical method name, runs (seeds 0-2), color
     ("GRPO + Single PPO Epoch + PODS 4/8",
      ["exp2_ppo1_downsample4", "exp2_ppo1_downsample4_seed1", "exp2_ppo1_downsample4_seed2"], "#f2a600"),
 ]
-STOPGRAD_RUNS = ["exp2_shared_prefix", "exp2_shared_prefix_seed1", "exp2_shared_prefix_seed2"]
+VAL_BEST = [  # evaluated only at the val-best checkpoint: method name, runs (seeds 0-2), color, marker
+    ("GRPO + Prompt-Once Stop-Gradient", ["exp2_shared_prefix", "exp2_shared_prefix_seed1", "exp2_shared_prefix_seed2"],
+     "#e0457b", "D"),
+    ("GRPO + Prompt-Once Stop-Gradient + PODS 4/8",
+     ["grpo_prompt_stopgrad_pods4", "grpo_prompt_stopgrad_pods4_seed1", "grpo_prompt_stopgrad_pods4_seed2"], "#7b3fd0", "*"),
+    ("GRPO + Random 4/8", ["grpo_random4", "grpo_random4_seed1", "grpo_random4_seed2"], "#333333", "x"),
+]
 STEPS = [199, 399, 599, 799, 999]
 
 
@@ -49,13 +56,13 @@ for label, runs, color in GROUPS:
     ys = [[p[1] for p in row] for row in pts]
     ax.fill_between([0] + x, [sft0] + [min(y) for y in ys], [sft0] + [max(y) for y in ys], color=color, alpha=0.15, lw=0)
     ax.plot([0] + x, [sft0] + [sum(y) / 3 for y in ys], color=color, lw=2, marker="o", ms=4, label=label)
-pts_sg = []
-for r in STOPGRAD_RUNS:
-    val = [v for v in map(json.loads, open(R / r / "val_log.jsonl"))]
-    s = max(val, key=lambda v: v["val_chrf"])["step"]
-    pts_sg.append((cum_pf(r)[s], comet(f"{r}_s{s}")))
-ax.scatter(*zip(*pts_sg), color="#e0457b", marker="D", s=36, zorder=3,
-           label="GRPO + Prompt-Once Stop-Gradient (val-best, 3 seeds)")
+for label, runs, color, marker in VAL_BEST:
+    pts = []
+    for r in runs:
+        s = max(map(json.loads, open(R / r / "val_log.jsonl")), key=lambda v: v["val_chrf"])["step"]
+        pts.append((cum_pf(r)[s], comet(f"{r}_s{s}")))
+    ax.scatter(*zip(*pts), color=color, marker=marker, s=60 if marker == "*" else 36, zorder=3,
+               label=f"{label} (val-best, 3 seeds)")
 ax.set(xlabel="cumulative training compute after SFT s11576 (PFLOPs)", ylabel="COMET-22 (ntrex_dev, 1000 segments)")
 ax.grid(color="#e6e6e6", lw=0.8)
 ax.spines[["top", "right"]].set_visible(False)
