@@ -1,8 +1,8 @@
 """docs/figures/compute_frontier_greedy.png: ntrex_dev COMET-22 against cumulative training compute
 B = B_test + B_back (PFLOPs) after 1-epoch SFT (step 11576), for Continued SFT, Standard GRPO,
-GRPO + PODS 4/8, GRPO + Single PPO Epoch + PODS 4/8 (s199 ... s999, mean of 3 seeds; band = min-max
+GRPO + PODS, GRPO + Single PPO Epoch + PODS (s199 ... s999, mean of 3 seeds; band = min-max
 over seeds), and the val-best checkpoint of each seed for GRPO + Prompt-Once Stop-Gradient,
-GRPO + Prompt-Once Stop-Gradient + PODS 4/8 and GRPO + Random 4/8.
+GRPO + Prompt-Once Stop-Gradient + PODS and GRPO + Random Down-Sampling.
 Reads runs/<run>/train_log.jsonl and runs/<run>_s<step>/eval/ntrex_dev/scores.jsonl."""
 import json
 import os
@@ -14,16 +14,16 @@ ROOT = Path(__file__).resolve().parents[2]
 R = Path(os.environ.get("MTRL_RUNS_DIR", ROOT / "runs"))
 GROUPS = [  # canonical method name, runs (seeds 0-2), color
     ("Standard GRPO", ["rlfix_lr5e-6_v2", "v1_grpo_from_sft_seed1", "v1_grpo_from_sft_seed2"], "#257de0"),
-    ("GRPO + PODS 4/8", ["exp2_downsample4", "exp2_downsample4_seed1", "exp2_downsample4_seed2"], "#00b894"),
-    ("GRPO + Single PPO Epoch + PODS 4/8",
+    ("GRPO + PODS", ["exp2_downsample4", "exp2_downsample4_seed1", "exp2_downsample4_seed2"], "#00b894"),
+    ("GRPO + Single PPO Epoch + PODS",
      ["exp2_ppo1_downsample4", "exp2_ppo1_downsample4_seed1", "exp2_ppo1_downsample4_seed2"], "#f2a600"),
 ]
 VAL_BEST = [  # evaluated only at the val-best checkpoint: method name, runs (seeds 0-2), color, marker
     ("GRPO + Prompt-Once Stop-Gradient", ["exp2_shared_prefix", "exp2_shared_prefix_seed1", "exp2_shared_prefix_seed2"],
      "#e0457b", "D"),
-    ("GRPO + Prompt-Once Stop-Gradient + PODS 4/8",
+    ("GRPO + Prompt-Once Stop-Gradient + PODS",
      ["grpo_prompt_stopgrad_pods4", "grpo_prompt_stopgrad_pods4_seed1", "grpo_prompt_stopgrad_pods4_seed2"], "#7b3fd0", "*"),
-    ("GRPO + Random 4/8", ["grpo_random4", "grpo_random4_seed1", "grpo_random4_seed2"], "#333333", "x"),
+    ("GRPO + Random Down-Sampling", ["grpo_random4", "grpo_random4_seed1", "grpo_random4_seed2"], "#333333", "x"),
 ]
 STEPS = [199, 399, 599, 799, 999]
 

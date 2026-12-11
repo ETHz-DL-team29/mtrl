@@ -17,7 +17,7 @@ function plus one YAML.
 | `method` | `rl`, `sft` | `train/rl.py`, `train/sft.py` |
 | `init.from` | `base`, a run name, an adapter dir | `train/common.py` |
 | `adapter` | LoRA `targets: all/attn/mlp`, `layers: all` or a subset, `r`, `alpha` | `train/policy.py` |
-| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `zero_var_eps`, `update_rollouts` (PODS max-variance down-sampling), `update_selection: pods/random` (which rollouts `update_rollouts` keeps; `random` is the Random 4/8 control), `shared_prefix` (Prompt-Once Stop-Gradient), `translation_prefix` (lossless Qwen3.5 prefix reuse), `normalize_std`, `ent_coef`, `loss_agg: token/sequence/constant`, `kl_coef` | `train/rl.py`, `train/advantage.py`, `train/losses.py`, `train/translation_prefix.py` |
+| `algorithm` | `group`, `prompts_per_step`, `ppo_epochs`, `clip_low/high`, `zero_var_retries`, `zero_var_eps`, `update_rollouts` (PODS max-variance down-sampling), `update_selection: pods/random` (which rollouts `update_rollouts` keeps; `random` is the Random Down-Sampling control), `shared_prefix` (Prompt-Once Stop-Gradient), `translation_prefix` (lossless Qwen3.5 prefix reuse), `normalize_std`, `ent_coef`, `loss_agg: token/sequence/constant`, `kl_coef` | `train/rl.py`, `train/advantage.py`, `train/losses.py`, `train/translation_prefix.py` |
 | `reward` | `mode: qe` (`ref`: results/ym reproduction / ablation only), `gate: main/ym_compat`, `scorer_n_params` | `scoring/reward.py`, `scoring/rule_gate.py` |
 | `mask` | `full`, `randpos`, `semi`, `block`, `vocab`, `content`, `highent`, `lowent`; with `thinking: true` also `translation` (regime ii) and `translation_q` (regime iii) | `train/masks.py` |
 

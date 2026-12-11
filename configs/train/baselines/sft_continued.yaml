@@ -1,7 +1,7 @@
 # Equal-compute continued SFT baseline: resumes from step 11576 (the shared RL starting point)
 # with identical settings, optimizer state, and data order (~10.3 TF/step average; measured
 # cumulative compute after step 11576 is 10.54 PF at step 12599 and 29.09 PF at step 14399,
-# matching Single PPO Epoch + PODS 4/8 at 10.1 PF and Standard GRPO at 29.0 PF).
+# matching Single PPO Epoch + PODS at 10.1 PF and Standard GRPO at 29.0 PF).
 #
 # IMPORTANT — required setup before launching (otherwise training starts from step 0):
 # Copy runs/exp1_sft/ckpt/step_011576 (adapter + trainer_state.pt) to

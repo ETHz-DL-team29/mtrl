@@ -1,9 +1,9 @@
-# Random 4/8 rollout down-sampling control (uniform subset without replacement).
-# Matches PODS 4/8 (`configs/train/efficiency/grpo_pods4.yaml`) at identical update compute
+# Random Down-Sampling control (uniform subset without replacement).
+# Matches PODS (`configs/train/efficiency/grpo_pods4.yaml`) at identical update compute
 # (~17.0 PFLOPs) to test whether max-variance selection beats uniform random down-sampling.
 base: ../baselines/grpo_from_sft.yaml
 run_name: grpo_random4
 algorithm:
   update_rollouts: 4
   update_selection: random
-notes: "Control ablation: GRPO + Random 4/8 rollout down-sampling (seed 0) vs PODS 4/8"
+notes: "Control ablation: GRPO + Random Down-Sampling (seed 0) vs PODS"
