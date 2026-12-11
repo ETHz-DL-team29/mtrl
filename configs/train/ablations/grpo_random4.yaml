@@ -1,6 +1,6 @@
 # Random Down-Sampling control (uniform subset without replacement).
-# Matches PODS (`configs/train/efficiency/grpo_pods4.yaml`) at identical update compute
-# (~17.0 PFLOPs) to test whether max-variance selection beats uniform random down-sampling.
+# Same rollout counts as PODS (`configs/train/efficiency/grpo_pods4.yaml`), nearly the same compute
+# (16.7 vs 17.0 PF), to test whether max-variance selection beats uniform random down-sampling.
 base: ../baselines/grpo_from_sft.yaml
 run_name: grpo_random4
 algorithm:

@@ -38,7 +38,7 @@ abbreviations such as `SFT`, `GRPO`, `DAPO`, `PODS`, `PPO`, `KL`, `QE` are fine;
 | **GRPO + Single PPO Epoch** | `configs/train/efficiency/grpo_ppo1.yaml` | On-policy single epoch (`ppo_epochs: 1`, no old-logprob forward), cutting ~48 % RL compute |
 | **GRPO + Single PPO Epoch + PODS** | `configs/train/efficiency/grpo_ppo1_pods4.yaml` | Combines `ppo_epochs: 1` and `update_rollouts: 4`, cutting ~65 % RL compute |
 | **GRPO + Prompt-Once Stop-Gradient + PODS** | `configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml` | Combines `shared_prefix: true` and `update_rollouts: 4` while keeping 2 PPO epochs, cutting 60 % RL compute |
-| **GRPO + Random Down-Sampling** (control) | `configs/train/ablations/grpo_random4.yaml` | Control for PODS: keeps the same number of rollouts, drawn uniformly at random (`update_selection: random`), at the same update compute |
+| **GRPO + Random Down-Sampling** (control) | `configs/train/ablations/grpo_random4.yaml` | Control for PODS: keeps the same number of rollouts, drawn uniformly at random (`update_selection: random`), at nearly the same compute (16.7 vs 17.0 PF) |
 | **GRPO + Lossless Translation Prefix Reuse** | `configs/train/efficiency/grpo_translation_prefix.yaml` | Lossless tree-packed prompt + translation prefix sharing on Qwen3.5 full-attention + MLP layers (`translation_prefix: true`) |
 
 *Rollout counts are configuration, not part of a method name: `algorithm.group` rollouts are generated per prompt and `algorithm.update_rollouts` of them are updated. All down-sampling runs here use 8 and 4.*

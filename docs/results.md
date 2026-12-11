@@ -8,8 +8,11 @@ All runs were executed on a single RTX 4070 SUPER (12 GB) server unless noted.
 on `ntrex_dev` (1,000 segments, 200 per direction) and the held-out `wmt26_test` set (990 sentence-split
 documents, 198 per direction) under **standard greedy decoding**. Paired bootstrap uses 1,000 resamples
 (95 % CI; Δ COMET-22 is reported in ×100 points). Three-seed rows average segment scores across seeds 0–2
-before bootstrapping. Compute $B = B_{\text{test}} + B_{\text{back}}$ is reported in PFLOPs (PF) after the
-shared 1-epoch SFT starting point (`step_011576`, 119 PF).
+before bootstrapping, so the intervals cover segment sampling, not seed-to-seed variation; with only 3 seeds,
+per-seed values are listed next to the main claims. Intervals come from `scripts/summarize_evals.py`. Compute
+$B = B_{\text{test}} + B_{\text{back}}$ is reported in PFLOPs (PF) after the shared 1-epoch SFT starting point
+(`step_011576`, 119 PF). Run directories (`runs/`, not in git) are on the team's RTX 4070 SUPER server under
+`~/mtrl/runs/`.
 
 ---
 
@@ -111,32 +114,37 @@ In standard GRPO (29.0 PF), backward updates consume **83 % of total FLOPs** (ge
 |---|---:|---:|---:|---:|---:|---|---:|
 | Standard GRPO (full update, `G=8`, 2 epochs) | 3 | 29.0 | – | 0.87 | 69.83 | – | 0.11 |
 | **GRPO + Prompt-Once Stop-Gradient** (`shared_prefix: true`) | 3 | **17.5** | **−40 %** | 0.75 | **70.31** | **+0.48 [+0.08, +0.91]** | **0.21** |
-| **GRPO + PODS** (`update_rollouts: 4`) | 3 | **17.0** | **−41 %** | 0.69 | **70.23** | +0.40 [−0.02, +0.84] | **0.21** |
+| **GRPO + PODS** (`update_rollouts: 4`) | 3 | **17.0** | **−41 %** | 0.69 | **70.23** | +0.40 [−0.05, +0.78] | **0.21** |
 | GRPO + Single PPO Epoch (`ppo_epochs: 1`) | 1 | 15.2 | −48 % | 0.65 | 69.31 | −0.40 [−1.13, +0.28] | 0.18 |
 | GRPO + Single PPO Epoch + PODS | 3 | 10.1 | −65 % | 0.58 | 69.17 | −0.67 [−1.09, −0.22] | 0.26 |
 | **GRPO + Prompt-Once Stop-Gradient + PODS** | 3 | **11.5** | **−60 %** | 0.63 | **70.37** | **+0.54 [+0.13, +0.95]** | **0.33** |
 | GRPO + Random Down-Sampling (control for PODS) | 3 | 16.7 | −42 % | 0.67 | 70.08 | +0.25 [−0.19, +0.65] | 0.21 |
 
 - **Prompt-Once Stop-Gradient** (seeds 0/1/2: 70.32 / 70.49 / 70.12) cuts RL compute by **40 %** and
-  **statistically significantly outperforms full GRPO** on `ntrex_dev` (+0.48 [+0.08, +0.91]); on WMT26 it
-  matches full GRPO (+0.12 [−0.16, +0.40]).
+  **statistically significantly outperforms full GRPO** on `ntrex_dev` (+0.48 [+0.08, +0.91]; per seed +0.61 /
+  +0.87 / −0.04); on WMT26 it matches full GRPO (+0.12 [−0.16, +0.40]).
 - **PODS rollout down-sampling** (seeds 0/1/2: 69.87 / 70.73 / 70.09) cuts RL compute by **41 %**, doubles
-  compute efficiency $\eta$ (0.11 → 0.21), and significantly beats full GRPO on WMT26 (+0.36 [+0.12, +0.59]).
+  compute efficiency $\eta$ (0.11 → 0.21), and significantly beats full GRPO on WMT26 (+0.36 [+0.12, +0.59];
+  per seed −0.15 / +0.66 / +0.57, so two of the three seeds carry the gain).
 - **Single PPO Epoch + PODS** saves 65 % compute, beats equal-compute SFT (+1.40 [+0.51, +2.36] at 10 PF),
   but incurs a significant −0.67 COMET-22 drop vs full GRPO with higher seed variance.
-- **Prompt-Once Stop-Gradient + PODS** (seeds 0/1/2: 70.63 / 70.00 / 70.48; 11.6 / 11.3 / 11.7 PF) stacks
+- **Prompt-Once Stop-Gradient + PODS** (seeds 0/1/2: 70.63 / 70.00 / 70.48, i.e. +0.91 / +0.38 / +0.32 over the
+  matching full-GRPO seed; 11.6 / 11.3 / 11.7 PF) stacks
   the two savings: both keep 2 PPO epochs and act on different axes (prompt computation vs rollout subset).
   $B_{\text{back}}$ falls from 24.2 to 6.8 PF (−72 %) and total RL compute by **60 %**. On `ntrex_dev` it is best or tied-best
   on every metric (COMET-22 +0.54 [+0.13, +0.95] over full GRPO, COMETKiwi22 69.61, MetricX-ref
   11.20, chrF++ 35.09, BLEU 11.19) and triples $\eta$ (0.11 → 0.33); on WMT26 it matches full GRPO
-  (−0.16 [−0.40, +0.10]). Unlike Single PPO Epoch + PODS, the larger saving costs no quality.
+  (−0.16 [−0.40, +0.10]; per seed −0.34 / −0.34 / +0.21). Unlike Single PPO Epoch + PODS, the larger saving
+  costs no quality.
 
 ### 3.2 PODS vs Random Down-Sampling
 
-Both methods generate and score every rollout of a group but update on only some of them, at the same update
+Both methods generate and score every rollout of a group but update on only some of them, at nearly the same
 compute. PODS keeps the rollouts with the largest reward variance (half highest, half lowest reward); Random
 Down-Sampling draws them uniformly (`configs/train/ablations/grpo_random4.yaml`, `update_selection: random`).
-Both runs use `group: 8` and `update_rollouts: 4`.
+Both runs use `group: 8` and `update_rollouts: 4`. PODS costs slightly more (17.0 vs 16.7 PF): the extreme-reward
+rollouts it keeps are longer, so it updates about 3 % more tokens per step (220 vs 213), which makes the
+comparison conservative for PODS. Intervals from `scripts/summarize_evals.py`.
 
 | 3-seed mean (greedy) | Compute (PF) | `ntrex_dev` COMET-22 | `wmt26_test` COMET-22 | `wmt26_test` chrF++ | `wmt26_test` BLEU | `wmt26_test` truncated |
 |---|---:|---:|---:|---:|---:|---:|
@@ -144,10 +152,12 @@ Both runs use `group: 8` and `update_rollouts: 4`.
 | GRPO + Random Down-Sampling | 16.7 | 70.08 | 60.82 | 38.32 | 16.64 | 10.8 % |
 | **GRPO + PODS** | 17.0 | **70.23** | **61.41** | **38.64** | **17.34** | **7.8 %** |
 | PODS − Random Down-Sampling (paired bootstrap) | | +0.15 [−0.27, +0.57] | **+0.60 [+0.35, +0.83]** | **+0.32 [+0.20, +0.44]** | **+0.70 [+0.28, +1.15]** | |
+| PODS − Random Down-Sampling, per seed 0 / 1 / 2 | | −0.25 / +0.43 / +0.27 | +0.26 / +0.96 / +0.56 | | | |
 
 - Random Down-Sampling itself costs nothing measurable against full GRPO (−0.24 [−0.49, +0.04] on WMT26):
   the rollouts of a group carry redundant signal, which is why down-sampling saves compute safely.
-- Choosing the extremes adds a significant **+0.60 COMET-22, +0.32 chrF++ and +0.70 BLEU** on held-out WMT26.
+- Choosing the extremes adds a significant **+0.60 COMET-22, +0.32 chrF++ and +0.70 BLEU** on held-out WMT26,
+  and PODS wins on WMT26 in every seed. On `ntrex_dev` the two are tied (+0.15 [−0.27, +0.57]).
   The highest- and lowest-reward rollouts have the largest advantages, so the update keeps the strongest
   contrast within the group, including any gate-rejected rollout (reward 0) when one is sampled. The PODS
   models also produce fewer truncated outputs on WMT26 (7.8 % vs 10.8 %).
@@ -243,8 +253,8 @@ Rule-gate rejections and truncated outputs (hitting the token cap) per output, a
 where every seed of both systems passes the gate. A truncated output is almost always a repetition loop (54 of the 59
 truncated SFT outputs on `ntrex_dev` repeat the same phrase); a WMT26 document counts as truncated when any of its
 sentences reaches its cap of min(256, 8 × source tokens + 32)
-(`scripts/failure_breakdown.py --ref SFT ...`; the gate rejects by length ratio, wrong language, wrong script or
-copied source).
+(`scripts/failure_breakdown.py --ref SFT ...`). The table shows the two most common gate rejections; wrong script,
+copied source and empty output add at most 0.5 % each.
 
 | System | Compute (PF) | Split | Gate pass | Length-ratio rejects | Wrong language | Truncated | Both-Gate-OK n | Δ COMET-22 | Δ chrF++ | Δ MetricX-ref ↓ |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
