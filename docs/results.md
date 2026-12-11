@@ -87,11 +87,14 @@ All RL runs use `lr = 5e-6`, `G = 8`, 2 PPO epochs, 1,000 steps, and MetricX-24 
 | Continued SFT `s14399` | 29.1 | 58.45 | 55.87 | 20.43 | 37.08 | 13.91 | +0.89 [+0.28, +1.50] |
 | Standard GRPO (3 seeds) | 29.0 | 61.05 | 58.27 | 19.73 | 38.51 | 16.94 | +3.49 [+3.04, +3.99] |
 | **GRPO + PODS 4/8 (3 seeds)** | **17.0** | **61.41** | **58.54** | **19.61** | **38.64** | **17.34** | **+3.85 [+3.41, +4.33]** |
+| GRPO + Prompt-Once Stop-Gradient (3 seeds) | 17.5 | 61.17 | 58.39 | 19.66 | 38.32 | 16.87 | +3.61 [+3.17, +4.07] |
+| GRPO + Prompt-Once Stop-Gradient + PODS 4/8 (3 seeds) | 11.5 | 60.89 | 58.31 | 19.70 | 38.44 | 17.25 | +3.33 [+2.89, +3.78] |
+| GRPO + random 4 of 8 rollouts (3 seeds, control) | 16.7 | 60.82 | 58.03 | 19.82 | 38.32 | 16.64 | +3.25 [+2.83, +3.70] |
 
 On WMT26, Standard GRPO beats equal-compute Continued SFT by **+2.60 [+2.03, +3.15] COMET-22**, and
 **GRPO + PODS 4/8** outperforms full GRPO by **+0.36 [+0.12, +0.59]** while using **41 % less RL compute**.
-(3-seed greedy WMT26 evaluation for Prompt-Once Stop-Gradient and the Prompt-Once Stop-Gradient + PODS 4/8
-combination is queued.)
+Prompt-Once Stop-Gradient (+0.12 [−0.16, +0.40]) and its combination with PODS 4/8 (−0.16 [−0.40, +0.10])
+match full GRPO at 40 % and 60 % less RL compute; every RL system beats 29 PF Continued SFT by +2.4 to +3.0.
 
 ---
 
@@ -111,19 +114,44 @@ In standard GRPO (29.0 PF), backward updates consume **83 % of total FLOPs** (ge
 | **GRPO + PODS 4/8** (`update_rollouts: 4`) | 3 | **17.0** | **−41 %** | 0.69 | **70.23** | +0.40 [−0.02, +0.84] | **0.21** |
 | GRPO + Single PPO Epoch (`ppo_epochs: 1`) | 1 | 15.2 | −48 % | 0.65 | 69.31 | −0.40 [−1.13, +0.28] | 0.18 |
 | GRPO + Single PPO Epoch + PODS 4/8 | 3 | 10.1 | −65 % | 0.58 | 69.17 | −0.67 [−1.09, −0.22] | 0.26 |
+| **GRPO + Prompt-Once Stop-Gradient + PODS 4/8** | 3 | **11.5** | **−60 %** | 0.63 | **70.37** | **+0.54 [+0.13, +0.95]** | **0.33** |
+| GRPO + random 4 of 8 rollouts (control for PODS) | 3 | 16.7 | −42 % | 0.67 | 70.08 | +0.25 [−0.19, +0.65] | 0.21 |
 
 - **Prompt-Once Stop-Gradient** (seeds 0/1/2: 70.32 / 70.49 / 70.12) cuts RL compute by **40 %** and
-  **statistically significantly outperforms full GRPO** (+0.48 [+0.08, +0.91] dev; +0.55 [+0.22, +0.90] WMT26
-  diagnostic).
+  **statistically significantly outperforms full GRPO** on `ntrex_dev` (+0.48 [+0.08, +0.91]); on WMT26 it
+  matches full GRPO (+0.12 [−0.16, +0.40]).
 - **PODS 4/8 rollout down-sampling** (seeds 0/1/2: 69.87 / 70.73 / 70.09) cuts RL compute by **41 %**, doubles
   compute efficiency $\eta$ (0.11 → 0.21), and significantly beats full GRPO on WMT26 (+0.36 [+0.12, +0.59]).
 - **Single PPO Epoch + PODS 4/8** saves 65 % compute, beats equal-compute SFT (+1.40 [+0.51, +2.36] at 10 PF),
   but incurs a significant −0.67 COMET-22 drop vs full GRPO with higher seed variance.
-- **Why combine Prompt-Once Stop-Gradient + PODS 4/8 next:** Unlike dropping to 1 PPO epoch, both methods keep
-  2 PPO epochs and act on orthogonal axes (prompt computation vs rollout subset), targeting ~60 %+ compute
-  reduction (~11 PF) without quality loss (`configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml`).
+- **Prompt-Once Stop-Gradient + PODS 4/8** (seeds 0/1/2: 70.63 / 70.00 / 70.48; 11.6 / 11.3 / 11.7 PF) stacks
+  the two savings: both keep 2 PPO epochs and act on different axes (prompt computation vs rollout subset).
+  $B_{\text{back}}$ falls from 24.2 to 6.8 PF (−72 %) and total RL compute by **60 %**. On `ntrex_dev` it is best or tied-best
+  on every metric (COMET-22 +0.54 [+0.13, +0.95] over full GRPO, COMETKiwi22 69.61, MetricX-ref
+  11.20, chrF++ 35.09, BLEU 11.19) and triples $\eta$ (0.11 → 0.33); on WMT26 it matches full GRPO
+  (−0.16 [−0.40, +0.10]). Unlike Single PPO Epoch + PODS 4/8, the larger saving costs no quality.
 
-### 3.2 Mechanistic Analysis: Why Prompt-Once Stop-Gradient Outperforms Full GRPO
+### 3.2 Why PODS Selects the Right Rollouts: Random 4-of-8 Control
+
+PODS 4/8 updates on the 2 highest- and 2 lowest-reward rollouts of each group. The control keeps 4 of the 8
+rollouts uniformly at random (`configs/train/ablations/grpo_random4.yaml`, `update_selection: random`), with
+the same update compute.
+
+| 3-seed mean (greedy) | Compute (PF) | `ntrex_dev` COMET-22 | `wmt26_test` COMET-22 | `wmt26_test` chrF++ | `wmt26_test` BLEU | `wmt26_test` cut at token limit |
+|---|---:|---:|---:|---:|---:|---:|
+| Standard GRPO (all 8) | 29.0 | 69.83 | 61.05 | 38.51 | 16.94 | 8.7 % |
+| GRPO + random 4 of 8 | 16.7 | 70.08 | 60.82 | 38.32 | 16.64 | 10.8 % |
+| **GRPO + PODS 4/8** | 17.0 | **70.23** | **61.41** | **38.64** | **17.34** | **7.8 %** |
+| PODS − random (paired bootstrap) | | +0.15 [−0.27, +0.57] | **+0.60 [+0.35, +0.83]** | **+0.32 [+0.20, +0.44]** | **+0.70 [+0.28, +1.15]** | |
+
+- Halving the update set at random costs nothing measurable against full GRPO (−0.24 [−0.49, +0.04] on WMT26):
+  the 8 rollouts of a group carry redundant signal, which is why down-sampling saves compute safely.
+- Choosing the extremes adds a significant **+0.60 COMET-22, +0.32 chrF++ and +0.70 BLEU** on held-out WMT26.
+  The highest- and lowest-reward rollouts have the largest advantages, so the update keeps the strongest
+  contrast within the group, including any gate-rejected rollout (reward 0) when one is sampled. The PODS
+  models also produce fewer outputs cut at the token limit on WMT26 (7.8 % vs 10.8 %).
+
+### 3.3 Mechanistic Analysis: Why Prompt-Once Stop-Gradient Outperforms Full GRPO
 
 1. **Orthogonal prompt-path gradient (`archive/ops-2026-12-10:ops/2026-12-10/grad_decomp.py`, 40 live GRPO groups):**
    - Relative norm `‖prompt-path grad‖ / ‖translation-path grad‖` is **0.30** (at SFT s11576) and **0.33**
@@ -207,3 +235,38 @@ catches both (overall precision 99.9 %, recall 81.9 %, F1 0.90).
 Even with repetition loops suppressed, Continued SFT is flat (+0.47 over 29 PF), Standard GRPO peaks around
 step 399 (11.6 PF), and **Prompt-Once Stop-Gradient** matches GRPO's peak at half the compute while continuing
 to improve through step 999 (70.56 on `ntrex_dev`, 62.28 on `wmt26_test`).
+
+### 4.4 Failure–Gain Matrix (3-seed greedy, all main systems)
+
+Rule-gate rejections and outputs cut at the token limit per output, and the gain over 1-epoch SFT on segments
+where every seed of both systems passes the gate. A cut output is almost always a repetition loop (54 of the 59
+cut SFT outputs on `ntrex_dev` repeat the same phrase); a WMT26 document counts as cut when any of its
+sentences reaches its cap of min(256, 8 × source tokens + 32)
+(`scripts/failure_breakdown.py --ref SFT ...`; the gate rejects by length ratio, wrong language, wrong script or
+copied source).
+
+| System | Compute (PF) | Split | Gate pass | Length-ratio rejects | Wrong language | Cut at limit | Both-Gate-OK n | Δ COMET-22 | Δ chrF++ | Δ MetricX-ref ↓ |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SFT (1 epoch) | 0 | `ntrex_dev` | 92.5 % | 6.2 % | 1.0 % | 5.9 % | – | – | – | – |
+| Continued SFT `s14399` | 29.1 | `ntrex_dev` | 95.7 % | 3.9 % | 0.4 % | 3.4 % | 892 / 1000 | +0.38 | +1.10 | −0.13 |
+| Standard GRPO | 29.0 | `ntrex_dev` | 97.8 % | 1.8 % | 0.4 % | 1.7 % | 887 / 1000 | +1.88 | +1.80 | −1.25 |
+| GRPO + PODS 4/8 | 17.0 | `ntrex_dev` | 97.5 % | 2.0 % | 0.4 % | 1.8 % | 885 / 1000 | +2.07 | +1.68 | −1.33 |
+| GRPO + random 4 of 8 | 16.7 | `ntrex_dev` | 97.4 % | 2.0 % | 0.5 % | 2.0 % | 881 / 1000 | +1.95 | +1.49 | −1.09 |
+| GRPO + Prompt-Once Stop-Gradient | 17.5 | `ntrex_dev` | 97.4 % | 2.1 % | 0.4 % | 1.8 % | 877 / 1000 | +2.41 | +1.74 | −1.33 |
+| GRPO + Prompt-Once Stop-Gradient + PODS 4/8 | 11.5 | `ntrex_dev` | 97.8 % | 1.8 % | 0.3 % | 1.8 % | 894 / 1000 | +2.23 | +1.97 | −1.35 |
+| SFT (1 epoch) | 0 | `wmt26_test` | 93.3 % | 5.4 % | 0.6 % | 22.0 % | – | – | – | – |
+| Continued SFT `s14399` | 29.1 | `wmt26_test` | 94.5 % | 4.5 % | 0.5 % | 18.3 % | 890 / 990 | +0.94 | +0.91 | −0.24 |
+| Standard GRPO | 29.0 | `wmt26_test` | 97.6 % | 1.6 % | 0.3 % | 8.7 % | 902 / 990 | +2.71 | +1.87 | −0.87 |
+| GRPO + PODS 4/8 | 17.0 | `wmt26_test` | 97.8 % | 1.3 % | 0.2 % | 7.8 % | 903 / 990 | +3.08 | +1.98 | −1.01 |
+| GRPO + random 4 of 8 | 16.7 | `wmt26_test` | 97.5 % | 1.7 % | 0.2 % | 10.8 % | 894 / 990 | +2.52 | +1.65 | −0.80 |
+| GRPO + Prompt-Once Stop-Gradient | 17.5 | `wmt26_test` | 97.4 % | 1.6 % | 0.4 % | 9.3 % | 899 / 990 | +2.98 | +1.75 | −0.94 |
+| GRPO + Prompt-Once Stop-Gradient + PODS 4/8 | 11.5 | `wmt26_test` | 97.6 % | 1.4 % | 0.4 % | 9.0 % | 900 / 990 | +2.71 | +1.87 | −0.94 |
+
+- **What fails without RL:** 1-epoch SFT fails the gate on 7.5 % of `ntrex_dev` outputs, mostly length-ratio
+  rejects from repetition loops (5.9 % cut at the limit). A WMT26 document has several sentences, so 22 % of
+  documents have at least one runaway sentence. Continued SFT reduces this slowly (18.3 % after another 29 PF).
+- **What RL fixes:** every RL system cuts these failures by more than half (`ntrex_dev`: 5.9 % → 1.7–2.0 %;
+  WMT26: 22 % → 8–11 %) and lowers the wrong-language rate, at 11.5–29 PF.
+- **Where the rest of the gain comes from:** on segments where both systems pass the gate, RL still adds
+  +1.9 to +2.4 COMET-22 on `ntrex_dev` and +2.5 to +3.1 on WMT26 over SFT, 5–6× and about 3× the clean gain of
+  Continued SFT at the same compute. The gain is translation quality, not only loop removal.

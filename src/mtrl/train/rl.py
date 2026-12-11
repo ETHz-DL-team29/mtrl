@@ -198,7 +198,7 @@ def train(run) -> None:
             t_step = time.time()
             batches, scores, R, adv, live, cost = _sample_until_signal(s, step, score_fn)
             if U < G:            # Rollout down-sampling: generate and score G, update on U, advantages on those
-                if a.get("update_selection", "pods") == "random":
+                if a["update_selection"] == "random":
                     keep = random_subset(R.shape[0], G, U, generator=gen).to(R.device)
                 else:
                     keep = max_variance_subset(R, U)

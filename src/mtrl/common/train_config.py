@@ -123,8 +123,7 @@ def validate(cfg: TrainConfig) -> None:
         if k is not None and (isinstance(k, bool) or not isinstance(k, int) or k < 2 or k % 2
                               or k > cfg.algorithm["group"]):
             raise ValueError("algorithm.update_rollouts must be null or an even int in [2, group]")
-        sel = cfg.algorithm.get("update_selection", "pods")
-        if sel not in UPDATE_SELECTIONS:
+        if cfg.algorithm["update_selection"] not in UPDATE_SELECTIONS:
             raise ValueError(f"algorithm.update_selection must be one of {UPDATE_SELECTIONS}")
         if not isinstance(cfg.algorithm["shared_prefix"], bool):
             raise ValueError("algorithm.shared_prefix must be a bool")
