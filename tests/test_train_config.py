@@ -52,6 +52,7 @@ def test_validation_errors(tmp_path):
                        ({"algorithm": {"normalize_std": "yes"}}, "normalize_std"),
                        ({"algorithm": {"update_rollouts": 3}}, "update_rollouts"),
                        ({"algorithm": {"update_rollouts": 10}}, "update_rollouts"),
+                       ({"algorithm": {"update_selection": "top"}}, "update_selection"),
                        ({"algorithm": {"shared_prefix": "yes"}}, "shared_prefix"),
                        ({"algorithm": {"loss_agg": "sum"}}, "loss_agg"),
                        ({"rollout": {"max_reasoning_tokens": 64}}, "thinking: true"),
@@ -91,7 +92,15 @@ def test_combined_prompt_stopgrad_and_pods4_loads():
     cfg = load_train_config(ROOT / "configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml", "local_4070S_12G").train
     assert cfg.algorithm["shared_prefix"] is True
     assert cfg.algorithm["update_rollouts"] == 4
+    assert cfg.algorithm["update_selection"] == "pods"
     assert cfg.algorithm["ppo_epochs"] == 2
+
+
+def test_random4_ablation_loads():
+    cfg = load_train_config(ROOT / "configs/train/ablations/grpo_random4.yaml", "local_4070S_12G").train
+    assert cfg.algorithm["update_rollouts"] == 4
+    assert cfg.algorithm["update_selection"] == "random"
+    assert cfg.algorithm["shared_prefix"] is False
 
 
 def test_cyclic_base(tmp_path):

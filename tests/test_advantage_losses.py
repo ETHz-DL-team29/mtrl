@@ -156,3 +156,16 @@ def test_max_variance_subset_takes_the_extremes():
     assert idx.shape == (2, 4) and len(set(idx[1].tolist())) == 4
     sub = R.gather(1, idx)
     assert sub[0].std(unbiased=False) > R[0].std(unbiased=False)
+
+
+def test_random_subset_distinct_and_deterministic():
+    from mtrl.train.advantage import random_subset
+
+    g1 = torch.Generator().manual_seed(42)
+    g2 = torch.Generator().manual_seed(42)
+    idx1 = random_subset(3, 8, 4, generator=g1)
+    idx2 = random_subset(3, 8, 4, generator=g2)
+    assert idx1.shape == (3, 4)
+    assert torch.equal(idx1, idx2)
+    for row in idx1.tolist():
+        assert len(set(row)) == 4 and all(0 <= x < 8 for x in row)

@@ -71,7 +71,7 @@ and held-out `wmt26_test` (990 sentence-split documents, 198 per direction), wit
      `repetition_penalty=1.1` applied to both systems, Prompt-Once Stop-Gradient (17.5 PF) still beats
      equal-compute Continued SFT (29.1 PF) on clean `Both-Gate-OK` segments by **+1.70 dev / +1.03 WMT26**.
 2. **Why Prompt-Once Stop-Gradient outperforms full GRPO while saving 40 % compute:**
-   - Gradient decomposition (`ops/2026-12-10:ops/2026-12-10/grad_decomp.py`) shows the prompt-path gradient has 30–33 % of the translation-path
+   - Gradient decomposition (`archive/ops-2026-12-10:ops/2026-12-10/grad_decomp.py`) shows the prompt-path gradient has 30–33 % of the translation-path
      gradient norm and is **nearly orthogonal** to it (`cos ≈ 0.002–0.004`).
    - In noisy small-batch (`B=1`) QE-RL with LoRA, dropping this orthogonal prompt gradient eliminates source-encoding
      variance, preventing the post-step-400 plateau seen in full GRPO and achieving the highest training gate pass
