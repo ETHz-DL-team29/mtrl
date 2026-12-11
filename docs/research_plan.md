@@ -38,7 +38,7 @@ abbreviations such as `SFT`, `GRPO`, `DAPO`, `PODS`, `PPO`, `KL`, `QE` are fine;
 | **GRPO + Single PPO Epoch** | `configs/train/efficiency/grpo_ppo1.yaml` | On-policy single epoch (`ppo_epochs: 1`, no old-logprob forward), cutting ~48 % RL compute |
 | **GRPO + Single PPO Epoch + PODS 4/8** | `configs/train/efficiency/grpo_ppo1_pods4.yaml` | Combines `ppo_epochs: 1` and `update_rollouts: 4`, cutting ~65 % RL compute |
 | **GRPO + Prompt-Once Stop-Gradient + PODS 4/8** | `configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml` | Combines `shared_prefix: true` and `update_rollouts: 4` while keeping 2 PPO epochs, cutting 60 % RL compute |
-| **GRPO + random 4 of 8 rollouts** (control) | `configs/train/ablations/grpo_random4.yaml` | Same update compute as PODS 4/8, but keeps 4 of the 8 rollouts uniformly at random (`update_selection: random`) |
+| **GRPO + Random 4/8** (control) | `configs/train/ablations/grpo_random4.yaml` | Same update compute as PODS 4/8, but keeps 4 of the 8 rollouts uniformly at random (`update_selection: random`) |
 | **GRPO + Lossless Translation Prefix Reuse** | `configs/train/efficiency/grpo_translation_prefix.yaml` | Lossless tree-packed prompt + translation prefix sharing on Qwen3.5 full-attention + MLP layers (`translation_prefix: true`) |
 
 *(Note: historical configs for completed runs preserve their original on-disk `run_name` such as `exp1_sft` or `exp2_shared_prefix` so `eval_adapter.py` and `init.from` resolve existing checkpoints cleanly; all new configs, file paths, figures, and prose use the canonical method names above.)*
@@ -59,7 +59,7 @@ and held-out `wmt26_test` (990 sentence-split documents, 198 per direction), wit
 | **GRPO + PODS 4/8** | **17.0 (−41 %)** | **70.23** | **61.41** | Doubles $\eta$ (0.11 → 0.21); beats full GRPO on WMT26 (+0.36 [+0.12, +0.59]) |
 | **GRPO + Prompt-Once Stop-Gradient** | **17.5 (−40 %)** | **70.31** | **61.17** | Beats full GRPO on dev (+0.48 [+0.08, +0.91]), matches it on WMT26 (+0.12 n.s.); highest training gate pass (97.5 %), least length drift (58.6 tok), still rising at step 999 |
 | **GRPO + Prompt-Once Stop-Gradient + PODS 4/8** | **11.5 (−60 %)** | **70.37** | **60.89** | Best or tied-best on every dev metric (+0.54 [+0.13, +0.95] over full GRPO), matches full GRPO on WMT26 (−0.16 n.s.), triples $\eta$ (0.11 → 0.33) |
-| GRPO + random 4 of 8 (control) | 16.7 (−42 %) | 70.08 | 60.82 | PODS beats it on WMT26 by +0.60 [+0.35, +0.83]: choosing the extreme rollouts, not just dropping half, gives the gain |
+| GRPO + Random 4/8 (control) | 16.7 (−42 %) | 70.08 | 60.82 | PODS 4/8 beats it on WMT26 by +0.60 [+0.35, +0.83]: choosing the extreme rollouts, not just dropping half, gives the gain |
 | GRPO + Single PPO Epoch + PODS 4/8 | 10.1 (−65 %) | 69.17 | – | Significant −0.67 COMET-22 drop vs full GRPO; higher seed variance |
 
 ### Why our methods work (mechanistic evidence already established)
@@ -105,7 +105,7 @@ All four planned experiments are complete (results in `docs/results.md`):
 1. **Combined efficiency run** (Prompt-Once Stop-Gradient + PODS 4/8, 3 seeds): 60 % less RL compute, best
    `ntrex_dev` system, matches full GRPO on WMT26 (`docs/results.md` §3.1).
 2. **WMT26 held-out greedy evaluation** for every main system, 3 seeds each (§2.2).
-3. **Random 4-of-8 control** for PODS 4/8, 3 seeds: PODS +0.60 [+0.35, +0.83] COMET-22 on WMT26 at the same
+3. **PODS 4/8 vs Random 4/8 control**, 3 seeds: PODS +0.60 [+0.35, +0.83] COMET-22 on WMT26 at the same
    compute (§3.2).
 4. **Failure–gain matrix** across all main systems (`scripts/failure_breakdown.py`, §4.4).
 

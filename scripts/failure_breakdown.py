@@ -5,8 +5,8 @@
 
 Each positional argument is `label=run[,run...]` (seeds) or a single run name, read from
 runs/<run>/eval/<split>/{scores,rollouts}.jsonl. Failure rates count every (seed, segment) output:
-rule-gate rejections by reason, and outputs cut at the token limit (finish_reason "length", which on
-these models is almost always a repetition loop). "Both gate OK" keeps the segments where every seed
+rule-gate rejections by reason, and truncated outputs (finish_reason "length", which on these models is
+almost always a repetition loop). "Both-Gate-OK" keeps the segments where every seed
 of the system and of --ref passes the gate, and reports the seed-mean difference on them.
 """
 import argparse
@@ -42,7 +42,7 @@ def main():
     systems = dict(load(s, args.split) for s in args.systems)
     ref = systems[args.ref]
 
-    head = ["Gate pass", *REASONS, "Cut at limit", "Both gate OK n"] + [f"Δ {lab}" for _, lab, _ in DIFFS]
+    head = ["Gate pass", *REASONS, "Truncated", "Both-Gate-OK n"] + [f"Δ {lab}" for _, lab, _ in DIFFS]
     print("| System | " + " | ".join(head) + " |")
     print("|---|" + "---:|" * len(head))
     for label, seeds in systems.items():
