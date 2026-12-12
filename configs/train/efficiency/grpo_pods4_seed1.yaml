@@ -1,4 +1,4 @@
 base: grpo_pods4.yaml
 run_name: exp2_downsample4_seed1  # historical run_name preserved to match existing runs/ checkpoints
 seed: 1
-notes: "GRPO + PODS 4/8 rollout down-sampling from 1-epoch SFT (step 11576), lr 5e-6, seed 1"
+notes: "GRPO + PODS rollout down-sampling from 1-epoch SFT (step 11576), lr 5e-6, seed 1"

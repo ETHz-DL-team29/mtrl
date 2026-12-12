@@ -1,4 +1,4 @@
-# Combined Prompt-Once Stop-Gradient + PODS 4/8 Rollout Down-Sampling:
+# Combined Prompt-Once Stop-Gradient + PODS Rollout Down-Sampling:
 # Two orthogonal update-compute reductions stacked together: encode the shared prompt once without
 # gradient (`shared_prefix: true`) and update only on the 4 max-variance rollouts of G = 8 (`update_rollouts: 4`).
 # Expected to cut backward compute by ~70% and total RL compute by ~60%+ (~11 vs 29.0 PFLOPs) while keeping 2 PPO epochs.
@@ -7,4 +7,4 @@ run_name: grpo_prompt_stopgrad_pods4
 algorithm:
   shared_prefix: true
   update_rollouts: 4
-notes: "GRPO + Prompt-Once Stop-Gradient + PODS 4/8 from 1-epoch SFT (step 11576), lr 5e-6"
+notes: "GRPO + Prompt-Once Stop-Gradient + PODS from 1-epoch SFT (step 11576), lr 5e-6"

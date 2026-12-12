@@ -144,7 +144,7 @@ def train(run) -> None:
 
     from mtrl.generation.hf_generate import select_rows
     from mtrl.scoring.reward import score_translations
-    from mtrl.train.advantage import group_advantages, max_variance_subset
+    from mtrl.train.advantage import group_advantages, max_variance_subset, random_subset
     from mtrl.train.losses import pg_loss, step_denominator
     from mtrl.train.masks import NEEDS_ENTROPY, MaskContext, build_mask, content_vocab_mask
 
@@ -197,8 +197,11 @@ def train(run) -> None:
                 break
             t_step = time.time()
             batches, scores, R, adv, live, cost = _sample_until_signal(s, step, score_fn)
-            if U < G:            # PODS: generate and score G, update on the max-variance U, advantages on those
-                keep = max_variance_subset(R, U)
+            if U < G:            # Rollout down-sampling: generate and score G, update on U, advantages on those
+                if a["update_selection"] == "random":
+                    keep = random_subset(R.shape[0], G, U, generator=gen).to(R.device)
+                else:
+                    keep = max_variance_subset(R, U)
                 batches = [select_rows(b, keep[i].tolist()) for i, b in enumerate(batches)]
                 adv, live = group_advantages(R.gather(1, keep), zero_var_eps=a["zero_var_eps"],
                                              normalize_std=a["normalize_std"])

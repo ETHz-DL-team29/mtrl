@@ -1,0 +1,4 @@
+base: grpo_random4.yaml
+run_name: grpo_random4_seed2
+seed: 2
+notes: "Control ablation: GRPO + Random Down-Sampling (seed 2)"

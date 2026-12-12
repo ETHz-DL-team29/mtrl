@@ -38,3 +38,11 @@ def max_variance_subset(rewards, k: int):
 
     order = torch.argsort(rewards.float(), dim=1, stable=True)
     return torch.cat([order[:, :k // 2], order[:, -(k // 2):]], dim=1)
+
+
+def random_subset(batch_size: int, group_size: int, k: int, *, generator=None):
+    """Sample k distinct rollout indices per group uniformly without replacement -> [B, k].
+    Control ablation for PODS max-variance down-sampling at identical update compute."""
+    import torch
+
+    return torch.stack([torch.randperm(group_size, generator=generator)[:k] for _ in range(batch_size)])

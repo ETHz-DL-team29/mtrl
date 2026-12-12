@@ -9,7 +9,8 @@ algorithm:
   clip_high: 0.28
   zero_var_retries: 2          # resample when every group has low reward variance (DAPO dynamic sampling)
   zero_var_eps: 0.02           # drop groups with reward std <= zero_var_eps (matches pilot low_variance_eps)
-  update_rollouts: null        # k < G: update on the k max-variance rollouts of each group (PODS); null = all G
+  update_rollouts: null        # k < G: update on k rollouts per group; null = all G
+  update_selection: pods       # pods: k//2 highest + k//2 lowest rewards (max-variance); random: uniform control
   shared_prefix: false         # true: Prompt-Once Stop-Gradient, encode the shared prompt once per group without gradient (rl.token_logprobs)
   normalize_std: true          # true: GRPO/DAPO (r-mean)/(std+eps); false: Dr. GRPO (r-mean)
   ent_coef: 0.0                # entropy bonus, normalised by all policy-sampled tokens of the step

@@ -11,7 +11,7 @@ Compute-efficient reinforcement learning (GRPO-style) for low-resource English-t
 
 **Post-training:** LoRA SFT and compute-efficient group policy-gradient RL (GRPO, DAPO, Prompt-Once Stop-Gradient, PODS max-variance rollout down-sampling, and lossless prefix reuse) on the MetricX-24 QE reward with Qwen3.5-2B, trained on WMT26 mtdata corpora (`en-hy`, `en-kk`, `en-be`, `en-is`, plus `en-cs` control) and developed on NTREX-128; WMT26 is the held-out test set. See [docs/research_plan.md](docs/research_plan.md) for the locked research scope, [docs/results.md](docs/results.md) for all verified experimental results, [docs/data.md](docs/data.md) for directions and data, [docs/training.md](docs/training.md) for usage and platforms, and [docs/train_merge_plan.md](docs/train_merge_plan.md) for the migration from `results/ym`.
 
-**Core data convention:** every model output is split into a *reasoning* part and a *translation* part (`Rollout.reasoning`, `Rollout.translation`) with separate token counts. Because zero-shot and RL pilots showed that thinking mode hurts quality and inflates token cost 3x-58x on Qwen3.5-2B, all main post-training runs operate with thinking disabled and focus compute reduction on prompt encoding (Prompt-Once Stop-Gradient) and rollout selection (PODS 4/8 down-sampling).
+**Core data convention:** every model output is split into a *reasoning* part and a *translation* part (`Rollout.reasoning`, `Rollout.translation`) with separate token counts. Because zero-shot and RL pilots showed that thinking mode hurts quality and inflates token cost 3x-58x on Qwen3.5-2B, all main post-training runs operate with thinking disabled and focus compute reduction on prompt encoding (Prompt-Once Stop-Gradient) and rollout selection (PODS down-sampling).
 
 Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX 4070 Super, 12 GB).
 
@@ -25,7 +25,7 @@ Code is developed on a laptop; all scripts run on a single-GPU Linux server (RTX
 | `configs/quick.yaml` | Quick end-to-end check: en-is only, Qwen3.5-0.8B, thinking off, 5 documents; results go to `runs/quick/` |
 | `configs/env/local_4070S_12G.yaml` | Hardware and paths: dtype, vLLM memory settings, scoring batch size |
 | `configs/env/dinfk_1080Ti_11G.yaml` | D-INFK student cluster (GTX 1080 Ti, fp16, no vLLM); written, not yet tested |
-| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `baselines/` (SFT, continued SFT, GRPO, DAPO), `efficiency/` (Prompt-Once Stop-Gradient, PODS 4/8, Single PPO Epoch, combinations, lossless translation prefix reuse), `ablations/` (reward, gate, decoding diagnostics), `quick_*` smoke tests, and `ym/` historical presets |
+| `configs/train/` | Training configs (`base:` inheritance): `_common`, `_base_rl`, `_base_sft`, `baselines/` (SFT, continued SFT, GRPO, DAPO), `efficiency/` (Prompt-Once Stop-Gradient, PODS, Single PPO Epoch, combinations, lossless translation prefix reuse), `ablations/` (reward, gate, decoding diagnostics, Random Down-Sampling control for PODS), `quick_*` smoke tests, and `ym/` historical presets |
 | `configs/train_data.yaml` | Training / development / test data definition (`scripts/prepare_train_data.py`) |
 | `configs/languages.yaml` | Per target language: English name, fastText label, allowed length ratio, WMT26 language code |
 | `src/mtrl/common/` | Shared foundation used by every stage |

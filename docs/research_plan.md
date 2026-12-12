@@ -34,11 +34,14 @@ abbreviations such as `SFT`, `GRPO`, `DAPO`, `PODS`, `PPO`, `KL`, `QE` are fine;
 | **GRPO from base / DAPO from base** | `configs/train/baselines/{grpo,dapo}_from_base.yaml` | Direct RL without SFT warm-up (`lr 5e-6`, `G=8`, 2 PPO epochs) |
 | **Standard GRPO / Standard DAPO** | `configs/train/baselines/{grpo,dapo}_from_sft.yaml` | Full-compute RL from 1-epoch SFT (`G=8`, 2 PPO epochs, `lr 5e-6`, ~29.0 PF) |
 | **GRPO + Prompt-Once Stop-Gradient** | `configs/train/efficiency/grpo_prompt_stopgrad.yaml` | Encodes the shared prompt once per group under `no_grad` (`shared_prefix: true`), cutting ~40 % RL compute |
-| **GRPO + PODS 4/8** | `configs/train/efficiency/grpo_pods4.yaml` | Generates/scores `G=8` rollouts, updates only on the 2 highest- and 2 lowest-reward rollouts (`update_rollouts: 4`), cutting ~41 % RL compute |
+| **GRPO + PODS** | `configs/train/efficiency/grpo_pods4.yaml` | Generates and scores `group` rollouts per prompt, then updates only on the `update_rollouts` of them with the largest reward variance (half highest, half lowest reward); with 4 of 8 it cuts ~41 % RL compute |
 | **GRPO + Single PPO Epoch** | `configs/train/efficiency/grpo_ppo1.yaml` | On-policy single epoch (`ppo_epochs: 1`, no old-logprob forward), cutting ~48 % RL compute |
-| **GRPO + Single PPO Epoch + PODS 4/8** | `configs/train/efficiency/grpo_ppo1_pods4.yaml` | Combines `ppo_epochs: 1` and `update_rollouts: 4`, cutting ~65 % RL compute |
-| **GRPO + Prompt-Once Stop-Gradient + PODS 4/8** | `configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml` | Combines `shared_prefix: true` and `update_rollouts: 4` while keeping 2 PPO epochs (expected ~60 %+ compute reduction) |
+| **GRPO + Single PPO Epoch + PODS** | `configs/train/efficiency/grpo_ppo1_pods4.yaml` | Combines `ppo_epochs: 1` and `update_rollouts: 4`, cutting ~65 % RL compute |
+| **GRPO + Prompt-Once Stop-Gradient + PODS** | `configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml` | Combines `shared_prefix: true` and `update_rollouts: 4` while keeping 2 PPO epochs, cutting 60 % RL compute |
+| **GRPO + Random Down-Sampling** (control) | `configs/train/ablations/grpo_random4.yaml` | Control for PODS: keeps the same number of rollouts, drawn uniformly at random (`update_selection: random`), at nearly the same compute (16.7 vs 17.0 PF) |
 | **GRPO + Lossless Translation Prefix Reuse** | `configs/train/efficiency/grpo_translation_prefix.yaml` | Lossless tree-packed prompt + translation prefix sharing on Qwen3.5 full-attention + MLP layers (`translation_prefix: true`) |
+
+*Rollout counts are configuration, not part of a method name: `algorithm.group` rollouts are generated per prompt and `algorithm.update_rollouts` of them are updated. All down-sampling runs here use 8 and 4.*
 
 *(Note: historical configs for completed runs preserve their original on-disk `run_name` such as `exp1_sft` or `exp2_shared_prefix` so `eval_adapter.py` and `init.from` resolve existing checkpoints cleanly; all new configs, file paths, figures, and prose use the canonical method names above.)*
 
@@ -55,9 +58,11 @@ and held-out `wmt26_test` (990 sentence-split documents, 198 per direction), wit
 | Continued SFT (`s14399`) | 29.1 | 68.09 | 58.45 | Diminishing returns (+1.51 dev / +0.89 WMT26) |
 | GRPO from base (1 seed) | 34.0 | 65.45 | – | SFT warm-up is mandatory before RL |
 | **Standard GRPO** | 29.0 | **69.83** | **61.05** | Beats equal-compute SFT by **+1.74 dev / +2.60 WMT26** across all metrics |
-| **GRPO + PODS 4/8** | **17.0 (−41 %)** | **70.23** | **61.41** | Doubles $\eta$ (0.11 → 0.21); beats full GRPO on WMT26 (+0.36 [+0.12, +0.59]) |
-| **GRPO + Prompt-Once Stop-Gradient** | **17.5 (−40 %)** | **70.31** | *(3-seed greedy queued)* | Beats full GRPO (+0.48 [+0.08, +0.91] dev), highest gate pass (97.5 %), least length drift (58.6 tok), still rising at step 999 |
-| GRPO + Single PPO Epoch + PODS 4/8 | 10.1 (−65 %) | 69.17 | – | Significant −0.67 COMET-22 drop vs full GRPO; higher seed variance |
+| **GRPO + PODS** | **17.0 (−41 %)** | **70.23** | **61.41** | Doubles $\eta$ (0.11 → 0.21); beats full GRPO on WMT26 (+0.36 [+0.12, +0.59]) |
+| **GRPO + Prompt-Once Stop-Gradient** | **17.5 (−40 %)** | **70.31** | **61.17** | Beats full GRPO on dev (+0.48 [+0.08, +0.91]), matches it on WMT26 (+0.12 n.s.); highest training gate pass (97.5 %), least length drift (58.6 tok), still rising at step 999 |
+| **GRPO + Prompt-Once Stop-Gradient + PODS** | **11.5 (−60 %)** | **70.37** | **60.89** | Best or tied-best on every dev metric (+0.54 [+0.13, +0.95] over full GRPO), matches full GRPO on WMT26 (−0.16 n.s.), triples $\eta$ (0.11 → 0.33) |
+| GRPO + Random Down-Sampling (control) | 16.7 (−42 %) | 70.08 | 60.82 | PODS beats it on WMT26 by +0.60 [+0.35, +0.83]: choosing the extreme rollouts, not just dropping half, gives the gain |
+| GRPO + Single PPO Epoch + PODS | 10.1 (−65 %) | 69.17 | – | Significant −0.67 COMET-22 drop vs full GRPO; higher seed variance |
 
 ### Why our methods work (mechanistic evidence already established)
 
@@ -71,7 +76,7 @@ and held-out `wmt26_test` (990 sentence-split documents, 198 per direction), wit
      `repetition_penalty=1.1` applied to both systems, Prompt-Once Stop-Gradient (17.5 PF) still beats
      equal-compute Continued SFT (29.1 PF) on clean `Both-Gate-OK` segments by **+1.70 dev / +1.03 WMT26**.
 2. **Why Prompt-Once Stop-Gradient outperforms full GRPO while saving 40 % compute:**
-   - Gradient decomposition (`ops/2026-12-10:ops/2026-12-10/grad_decomp.py`) shows the prompt-path gradient has 30–33 % of the translation-path
+   - Gradient decomposition (`archive/ops-2026-12-10:ops/2026-12-10/grad_decomp.py`) shows the prompt-path gradient has 30–33 % of the translation-path
      gradient norm and is **nearly orthogonal** to it (`cos ≈ 0.002–0.004`).
    - In noisy small-batch (`B=1`) QE-RL with LoRA, dropping this orthogonal prompt gradient eliminates source-encoding
      variance, preventing the post-step-400 plateau seen in full GRPO and achieving the highest training gate pass
@@ -95,19 +100,16 @@ and held-out `wmt26_test` (990 sentence-split documents, 198 per direction), wit
   is integrated in `src/mtrl/train/translation_prefix.py` as a lossless reference comparison against our
   Prompt-Once Stop-Gradient method.
 
-## 5. Minimal Remaining Experiments (High ROI, Strictly On-Track)
+## 5. Experiment Status
+
+All four planned experiments are complete (results in `docs/results.md`):
+
+1. **Combined efficiency run** (Prompt-Once Stop-Gradient + PODS, 3 seeds): 60 % less RL compute, best
+   `ntrex_dev` system, matches full GRPO on WMT26 (`docs/results.md` §3.1).
+2. **WMT26 held-out greedy evaluation** for every main system, 3 seeds each (§2.2).
+3. **PODS vs Random Down-Sampling control**, 3 seeds: PODS +0.60 [+0.35, +0.83] COMET-22 on WMT26 at the same
+   compute (§3.2).
+4. **Failure–gain matrix** across all main systems (`scripts/failure_breakdown.py`, §4.4).
 
 Do **not** launch new external-model benchmarks, alternative data-mixing arms, or thinking-mode experiments.
-Only four focused items remain to complete the paper:
-
-1. **Combined efficiency run (3 seeds, ~1.8 h total):** Run `configs/train/efficiency/grpo_prompt_stopgrad_pods4.yaml`
-   (+ `seed1`, `seed2`) to test whether stacking Prompt-Once Stop-Gradient + PODS 4/8 cuts RL compute by ~60 %+
-   (~11 PF vs 29.0 PF) while preserving full GRPO quality.
-2. **Complete WMT26 held-out greedy evaluation (~1 h):** Evaluate all 3 seeds of **GRPO + Prompt-Once Stop-Gradient**
-   and **GRPO + Prompt-Once Stop-Gradient + PODS 4/8** on `wmt26_test` under standard greedy decoding so every
-   main system has symmetric 3-seed `ntrex_dev` and `wmt26_test` numbers.
-3. **PODS vs Random 4/8 control (2–3 seeds, ~1.3 h):** Verify that PODS max-variance rollout selection genuinely
-   outperforms randomly keeping 4 of 8 rollouts at identical compute (17.0 PF).
-4. **Failure-vs-gain matrix & qualitative examples (0 GPU hours, offline analysis):** Tabulate per-failure-type
-   reductions (loops, wrong language, copy source, truncation) plus `Both-Gate-OK` gains across all 5 directions,
-   with concrete qualitative examples comparing `SFT` vs `Continued SFT` vs `GRPO` vs `GRPO + Prompt-Once Stop-Gradient`.
+What remains is writing the final report from these results.

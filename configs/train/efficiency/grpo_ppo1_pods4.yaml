@@ -1,6 +1,6 @@
-# Single PPO Epoch + PODS 4/8 Rollout Down-Sampling:
+# Single PPO Epoch + PODS Rollout Down-Sampling:
 # Cuts total RL compute by 65% (10.1 vs 29.0 PFLOPs), at a -0.67 COMET-22 trade-off vs full GRPO.
 base: grpo_pods4.yaml
 run_name: exp2_ppo1_downsample4  # historical run_name preserved to match existing runs/ checkpoints
 algorithm: {ppo_epochs: 1}
-notes: "GRPO + Single PPO Epoch + PODS 4/8 from 1-epoch SFT (step 11576), lr 5e-6"
+notes: "GRPO + Single PPO Epoch + PODS from 1-epoch SFT (step 11576), lr 5e-6"
