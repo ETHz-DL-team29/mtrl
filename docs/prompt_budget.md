@@ -9,3 +9,22 @@ Primary pilot contrast at the smaller 1000-step budget: compare best validation 
 The saved SFT WMT26 run in the server archive (`runs/_ops/2026-12-09/q3.log`, search for `--name exp1_sft_s11576`) used sentence splitting, an outer cap of 2048, per-batch length caps and batch **32**. Use these identical WMT settings throughout this study. NTREX stays 16/256. Evaluate the starting SFT on the exact validation slice and include it at zero cost in threshold tables. Frozen comparisons still select only RL checkpoints. Dev and WMT differences use COMET-22 ×100. For dev readiness check for non-finite values, missing scores, degenerate outputs or collapse before spending on WMT. If stable, evaluate all distinct selected checkpoints, never select a model by test scores. No new seeds.
 
 Optimizer steps are two per group. Keep the term “step” in the logs for one sampled prompt group. A complete group is charged even when the selected adapter is earlier. Training PF is incremental from SFT.
+
+## Reproducing this pilot
+
+Use the repository training and scoring environments, the five-direction processed data, and an idle 4070 SUPER. Start with fresh `runs/pb*` directories. The SFT adapter belongs at `runs/exp1_sft/ckpt/step_011576/adapter`. For the historical reference rows also provide `runs/exp1_sft_s11576/eval/{ntrex_dev,wmt26_test_sent}/scores.jsonl` and the matching split summary JSONs. Keep raw data and checkpoints out of Git.
+
+```bash
+export PYTHONPATH="$PWD/src" OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+bash scripts/prompt_budget/pair.sh
+python scripts/prompt_budget/analyze.py freeze
+python scripts/prompt_budget/replay.py
+python scripts/prompt_budget/evaluate.py ntrex_dev
+# Inspect dev stability and coverage before the independent test.
+python scripts/prompt_budget/evaluate.py wmt26_test
+```
+
+The optional `after_pair.sh` waits for a tmux session named `pb_seed0` to exit and runs freeze, replay and dev only. The analysis checks complete step and validation grids. If interrupted during validation, restore the missing validation for the saved adapter before continuing. The final checkpoint alone is insufficient. The reported PF proxy excludes padding, activation recomputation and validation. The training-step clock excludes startup, checkpointing, logging and post-step cache release.
+
+The experimental `grad.yaml` path is isolated from the pair. It targets the Transformers 5.19 hybrid cache layout with the all-layer 2B LoRA adapter. Each suffix micro-batch writes gradients to boundary leaves. One prefix backward consumes their sum before clipping, once per group per PPO epoch. Full and stopped variants use the same execution settings as the short performance study. The differentiable variant forks the cache by shallow copying its containers before index selection, while the stopped path deep-copies. Replay examines the first gradient before clipping and checks for finite norms after both backward passes. It resets optimizer and adapter for each variant. Diagnostic transfers affect timing, so do not use replay for speed claims. CPU tests cover the two updates on a tiny hybrid model. Real BF16 comparisons remain empirical.
