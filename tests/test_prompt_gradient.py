@@ -5,11 +5,11 @@ from types import SimpleNamespace
 import pytest
 
 
-def test_hybrid_cache_matches_full_backward(monkeypatch):
+@pytest.fixture
+def hybrid(monkeypatch):
     torch = pytest.importorskip("torch")
     tf = pytest.importorskip("transformers", minversion="5.19")
     from transformers.models.qwen3_5 import modeling_qwen3_5 as q
-    from mtrl.train.rl import encode_prefix, token_logprobs
 
     for name in ("causal_conv1d_fn", "causal_conv1d_update", "torch_chunk_gated_delta_rule",
                  "torch_recurrent_gated_delta_rule"):
@@ -30,6 +30,16 @@ def test_hybrid_cache_matches_full_backward(monkeypatch):
     att = ids.ne(0).long()
     batch = SimpleNamespace(input_ids=ids, prompt_len=5)
     w = torch.tensor([1., -.5, -.2])[:, None] * att[:, 5:]
+
+    return model, batch, att, w
+
+
+def test_hybrid_cache_matches_full_backward(hybrid):
+    from mtrl.train.rl import encode_prefix, token_logprobs
+    import torch
+
+    model, batch, att, w = hybrid
+    ids = batch.input_ids
 
     def run(kind):
         model.zero_grad(set_to_none=True)
@@ -52,3 +62,65 @@ def test_hybrid_cache_matches_full_backward(monkeypatch):
     torch.testing.assert_close(gradients, gradients2, atol=3e-6, rtol=1e-4)
     _, stopped = run("stop")
     assert any((gradients[k] - stopped[k]).norm() > 1e-5 for k in gradients)
+
+
+def test_reject_detached_or_partial_state():
+    torch = pytest.importorskip("torch")
+    from mtrl.train.prompt_gradient import PromptGradient
+
+    layer = SimpleNamespace(keys=torch.zeros(1, requires_grad=True))
+    cache = SimpleNamespace(layers=[layer])
+    with pytest.raises(TypeError):
+        PromptGradient(cache)
+    layer.values = layer.keys.detach()
+    with pytest.raises(ValueError, match="Detached"):
+        PromptGradient(cache)
+
+
+def test_two_updates_and_budget(hybrid, monkeypatch):
+    import copy
+    from pathlib import Path
+
+    import torch
+    from mtrl.common.train_config import load_train_config
+    from mtrl.generation.hf_generate import Batch
+    from mtrl.train import rl
+
+    model, source, att, _ = hybrid
+    ids = source.input_ids
+    rows = [SimpleNamespace(finish_reason="stop", translation="test")] * 3
+    batch = Batch(ids, att, ids[:, 5:], att[:, 5:].bool(), 5, rows)
+    scores = [dict(gate_reason="ok", gate_ok=True, metricx=1.) for _ in rows]
+    cost = dict(attempts=1, rollout_tokens=21, metricx_tokens=6, sec_gen=0, sec_score=0)
+    adv = torch.tensor([[1., -.25, -.75]])
+    monkeypatch.setattr(rl, "_sample_until_signal", lambda *args: (
+        [batch], scores, adv, adv, torch.tensor([True]), cost))
+    monkeypatch.setattr(rl, "checkpoint", lambda *args: None)
+    monkeypatch.setattr(torch.Tensor, "cuda", lambda self: self)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda: 0)
+
+    def execute(arm):
+        config = Path(__file__).resolve().parents[1] / f"configs/train/prompt_budget/{arm}.yaml"
+        run = load_train_config(config, "local_4070S_12G")
+        run.train.schedule["steps"] = 1
+        run.train.algorithm["group"] = 3
+        m = copy.deepcopy(model)
+        optim = torch.optim.SGD(m.parameters(), lr=.03)
+        states, log = [], {}
+        optim.register_step_post_hook(lambda *args: states.append(torch.cat(
+            [p.detach().flatten() for p in m.parameters()])))
+        s = rl.Session(run, None, m, optim, list(m.parameters()), 0, [], [],
+                       scaler=torch.amp.GradScaler("cuda", enabled=False))
+        monkeypatch.setattr(rl, "start", lambda *args, **kwargs: s)
+        monkeypatch.setattr(s, "log", lambda _, rec: log.update(rec))
+        rl.train(run)
+        assert len(states) == 2
+        return torch.stack(states), log["B_back_flops"]
+
+    full, f = execute("full")
+    grad, g = execute("grad")
+    stop, s = execute("stop")
+    torch.testing.assert_close(full, grad, atol=1e-6, rtol=1e-4)
+    assert not torch.allclose(full, stop)
+    assert f - g == 2 * 6 * 2e9 * (3 - 1) * 4
+    assert g - s == 2 * (6 - 2) * 2e9 * 4

@@ -157,7 +157,7 @@ def train(run) -> None:
     G = a["group"]
     U = a["update_rollouts"] or G             # rollouts per group that enter the update
     differentiable = a.get("differentiable_prefix", False)
-    shared = a["shared_prefix"]               # Prompt-Once Stop-Gradient: encode prompt once per group, no gradient
+    shared = a["shared_prefix"]               # Both prompt-sharing variants
     reuse_old = a.get("reuse_first_epoch_logprobs", False)
     translation_base = None
     if a.get("translation_prefix", False):
@@ -194,9 +194,9 @@ def train(run) -> None:
 
     step = s.start_step - 1
     try:
-        if reuse_old and any((isinstance(m, torch.nn.Dropout) and m.p > 0)
+        if (reuse_old or differentiable) and any((isinstance(m, torch.nn.Dropout) and m.p > 0)
                              or getattr(m, "attention_dropout", 0) for m in s.model.modules()):
-            raise ValueError("reuse_first_epoch_logprobs requires a dropout-free policy")
+            raise ValueError("Probability reuse and differentiable prefix sharing require a dropout-free policy")
         for step in range(s.start_step, sched["steps"]):
             if s.out_of_time():
                 print(f"[rl] max_hours reached at step {step}", flush=True)
