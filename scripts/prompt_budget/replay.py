@@ -5,6 +5,7 @@ clipping, and run both optimizer steps with fresh AdamW state for each path.
 """
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -41,12 +42,15 @@ def run_replay(folder):
             if not fixed:
                 fixed.append(sample(session, source_step, score_fn))
             torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
             return fixed[0]
 
         def optimizer_step():
             if not grad:
-                grad.append(torch.cat([p.grad.detach().flatten() for p in s.params]).cpu())
-            return original_step()
+                grad.append(torch.cat([p.grad.detach().flatten().cpu() for p in s.params]))
+            norm = original_step()
+            norms.append(norm)
+            return norm
 
         def logp(*args, **kw):
             x, entropy = get_logp(*args, **kw)
@@ -73,13 +77,15 @@ def run_replay(folder):
                     with torch.no_grad():
                         for p, value in zip(s.params, initial):
                             p.copy_(value)
-                    grad, values, edges, rec = [], [], [], {}
+                    grad, values, edges, rec, norms = [], [], [], {}, []
                     torch.cuda.empty_cache()
                     torch.cuda.reset_peak_memory_stats()
                     with patch.object(s, 'log', side_effect=lambda _, x: rec.update(x)):
                         rl.train(s.run)
                     if len(grad) != 1 or rec.get('n_rollouts_updated') != 8:
                         raise RuntimeError(f'No usable group {source_step}')
+                    if len(norms) != 2 or not all(map(math.isfinite, norms)):
+                        raise RuntimeError(f'Invalid optimizer steps {norms}')
                     if tag == 'grad' and edges != [48, 48]:
                         raise RuntimeError(f'Unexpected gradient edges {edges}')
                     gradients[tag] = grad[0]
@@ -87,7 +93,7 @@ def run_replay(folder):
                     probs[tag] = torch.cat(values)[batch.valid.cpu()]
                     costs[tag] = {'PF': (rec['B_test_flops']+rec['B_back_flops'])/1e15,
                                   'peak_GiB': torch.cuda.max_memory_allocated()/2**30,
-                                  'edges': edges, 'micro': rec['update_micro_batch']}
+                                  'edges': edges, 'norms': norms, 'micro': rec['update_micro_batch']}
                 delta = {}
                 for a, b in [('full', 'repeat'), ('full', 'grad'), ('full', 'stop'), ('grad', 'stop')]:
                     d = (probs[a]-probs[b]).abs()
@@ -103,6 +109,7 @@ def run_replay(folder):
 if __name__ == '__main__':
     if os.environ.get('HF_HUB_OFFLINE') != '1':
         raise ValueError('Use the cached 2B model and offline scoring')
+    Path('runs/pb').mkdir(exist_ok=True, parents=True)
     with Path('runs/pb/lock').open('a') as lock, tempfile.TemporaryDirectory() as folder:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if subprocess.check_output(['nvidia-smi', '--query-compute-apps=pid', '--format=csv,noheader']).strip():
