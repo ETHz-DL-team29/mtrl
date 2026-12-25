@@ -199,3 +199,5 @@ from `configs/train_data.yaml`.
 
 Default directions: en-hy, en-kk, en-be, en-is (low-resource) and en-cs (mid-resource
 control); default model Qwen3.5-2B. The `ym/` presets keep ym's Qwen3.5-0.8B.
+
+For a short paired GPU benchmark and the opt-in policy update settings, see [Policy update timing](policy_update_benchmark.md).

@@ -160,6 +160,11 @@ def load_env(env_name: str) -> EnvConfig:
     env = EnvConfig(**d)
     if int(env.gpu["mem_gb"]) != int(m["gdram"]):
         raise ValueError(f"{env_name}: gpu.mem_gb={env.gpu['mem_gb']} disagrees with name")
+    if "short_batch" in env.train:
+        short = env.train["short_batch"]
+        if (not isinstance(short, dict) or set(short) != {"max_tokens_per_row", "micro_batch"}
+                or any(type(v) is not int or v < 1 for v in short.values())):
+            raise ValueError("train.short_batch needs positive integer max_tokens_per_row and micro_batch")
     return env
 
 

@@ -20,7 +20,7 @@ Compute (proposal section 2), per step:
           MetricX on its own input tokens (reward.scorer_n_params), skipped steps included
   B_back  6N per executed token of the updated rollouts (prompt + completion) per epoch,
           plus 2N per token for each extra no-grad forward (old log-probs when
-          ppo_epochs > 1 or an entropy mask, reference log-probs for the KL term)
+          not reused from epoch zero, reference log-probs for the KL term)
 The B prompts of a step (`prompts_per_step`) are sampled in one generate call (B x G rows,
 left-padded), then split into groups of G with each prompt's padding removed
 (hf_generate.split_groups), so every group is forwarded on its own with no left padding and
@@ -154,6 +154,7 @@ def train(run) -> None:
     G = a["group"]
     U = a["update_rollouts"] or G             # rollouts per group that enter the update
     shared = a["shared_prefix"]               # Prompt-Once Stop-Gradient: encode prompt once per group, no gradient
+    reuse_old = a.get("reuse_first_epoch_logprobs", False)
     translation_base = None
     if a.get("translation_prefix", False):
         from mtrl.train.translation_prefix import check_model, translation_logprobs
@@ -173,7 +174,6 @@ def train(run) -> None:
     if t.reward["mode"] != "qe":
         print(f"[rl] reward.mode={t.reward['mode']}: reference-based reward, results/ym reproduction / ablation only "
               "(the proposal never trains on it)", flush=True)
-    mb = s.micro_batch()
     n_params = t.model["n_params"]
     n_params_scorer = float(t.reward["scorer_n_params"])
     gen = torch.Generator().manual_seed(t.seed)
@@ -190,6 +190,9 @@ def train(run) -> None:
 
     step = s.start_step - 1
     try:
+        if reuse_old and any((isinstance(m, torch.nn.Dropout) and m.p > 0)
+                             or getattr(m, "attention_dropout", 0) for m in s.model.modules()):
+            raise ValueError("reuse_first_epoch_logprobs requires a dropout-free policy")
         for step in range(s.start_step, sched["steps"]):
             if s.out_of_time():
                 print(f"[rl] max_hours reached at step {step}", flush=True)
@@ -217,13 +220,19 @@ def train(run) -> None:
                 rec.update(skipped=True, sec=round(time.time() - t_step, 2))
                 print(f"[rl] step {step}: no reward variance after {cost['attempts']} attempts, no update", flush=True)
             else:
+                policy_start = time.perf_counter()
                 live_idx = torch.nonzero(live).flatten().tolist()
-                need_old = mask_name in NEEDS_ENTROPY or a["ppo_epochs"] > 1
+                max_width = max(batches[b].input_ids.shape[1] for b in live_idx)
+                mb = min(U, s.micro_batch(max_width))
+                rec.update(update_micro_batch=mb, max_tokens_per_row=max_width)
+                need_old = not reuse_old and (mask_name in NEEDS_ENTROPY or a["ppo_epochs"] > 1)
                 n_extra_fwd = int(need_old) + int(bool(a["kl_coef"]))
                 groups = []
                 for b in live_idx:
                     batch = batches[b]
                     old = ent_ctx = ref = None
+                    if reuse_old:
+                        old = torch.empty_like(batch.tokens, dtype=torch.float32)
                     if need_old or a["kl_coef"]:
                         with torch.no_grad():
                             if need_old:
@@ -268,6 +277,8 @@ def train(run) -> None:
                 gn = 0.0
                 packed_positions = 0
                 for epoch in range(a["ppo_epochs"]):
+                    # Only the final epoch logs entropy. The bonus, if enabled, needs it every epoch.
+                    want_entropy = not reuse_old or bool(a["ent_coef"]) or epoch == a["ppo_epochs"] - 1
                     s.optimizer.zero_grad(set_to_none=True)
                     for batch, A, old, ref, sampled, weights in groups:
                         pre = encode_prefix(s.model, batch) if shared else None     # per epoch: the policy moved
@@ -275,11 +286,15 @@ def train(run) -> None:
                             sl = slice(i, i + mb)
                             if translation_base is None:
                                 logp, ent = token_logprobs(s.model, batch.input_ids[sl], batch.attention_mask[sl],
-                                                           batch.tokens[sl], want_entropy=True, prefix=pre)
+                                                           batch.tokens[sl], want_entropy=want_entropy, prefix=pre)
                             else:
                                 logp, ent, positions = translation_logprobs(
                                     translation_base, batch.input_ids[sl], batch.attention_mask[sl], batch.tokens[sl])
                                 packed_positions += positions
+                            # The optimizer steps only after all groups. Every epoch-zero slice
+                            # therefore comes from the same old policy, even with accumulation.
+                            if reuse_old and epoch == 0:
+                                old[sl].copy_(logp.detach())
                             loss, st = pg_loss(logp, old[sl] if old is not None else logp.detach(), A[sl], weights[sl],
                                                clip_low=a["clip_low"], clip_high=a["clip_high"], agg=a["loss_agg"],
                                                denom=denom, logp_ref=ref[sl] if ref is not None else None,
@@ -329,6 +344,7 @@ def train(run) -> None:
                     "n_rollouts_updated": N, "n_gen_tokens": n_gen, "n_update_tokens": n_update,
                     "n_exec_tokens": n_exec, "n_prefix_tokens": n_prefix, "update_weight": denom, "len_mean": n_gen / N,
                     "truncated": sum(r.finish_reason == "length" for g in groups for r in g[0].rollouts) / N,
+                    "sec_policy": round(time.perf_counter() - policy_start, 4),  # includes old/reference passes
                     "B_back_flops": b_back, "sec_update": round(time.time() - t0, 2),
                     "sec": round(time.time() - t_step, 2), "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
                     "sample": groups[0][0].rollouts[0].translation[:200]})

@@ -1,0 +1,6 @@
+# Opt in for the 2B policy with MetricX resident. Count padded prompt + completion.
+base: local_4070S_12G.yaml
+name: local_4070SAdaptive_12G
+train:
+  micro_batch: 2
+  short_batch: {max_tokens_per_row: 112, micro_batch: 4}

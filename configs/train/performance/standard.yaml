@@ -1,0 +1,4 @@
+base: ../baselines/grpo_from_sft.yaml
+run_name: benchmark_standard
+schedule: {steps: 14, ckpt_every: 14, keep_ckpts: 1, val_every: 0}
+notes: "Short 2B timing run, standard, separate old policy pass"
