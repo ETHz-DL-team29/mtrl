@@ -1,0 +1,4 @@
+base: stop.yaml
+run_name: pb_grad_0
+algorithm: {differentiable_prefix: true}
+notes: Differentiable prompt sharing control with one prefix backward per group and epoch
