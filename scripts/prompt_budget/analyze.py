@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import math
+import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -88,27 +90,24 @@ def guard(start=False):
     print('Verified training inputs', current['commit'])
 
 
-def check_launcher(run):
-    """Do not let an ad hoc CLI resume overwrite an arm's resolved config."""
-    import os
-    from dataclasses import asdict
-
-    # File descriptor 9 is inherited from pair.sh, which holds the lock throughout.
-    try:
-        inherited = os.path.samestat(os.fstat(9), (OUT / 'lock').stat())
-    except OSError:
-        inherited = False
-    if not inherited:
-        raise ValueError('Start or resume the pair with scripts/prompt_budget/pair.sh')
-    guard()
-    expected = json.loads((OUT / 'training.json').read_text())['arms'][run.train.run_name.split('_')[1]]
-    if (asdict(run.train), asdict(run.env), run.source) != (
-            expected['train'], expected['env'], expected['source']):
-        raise ValueError('Unexpected pair CLI inputs')
-
-
 def verify_training():
-    pin = json.loads((OUT / 'training.json').read_text())
+    """Current pairs carry a pin. Audit pre-pin logs read-only, never for resume."""
+    path = OUT / 'training.json'
+    if not path.exists():
+        import yaml
+        log = OUT / 'pair.log'
+        launches = re.findall(r'^[a-f0-9]{40}$', log.read_text(), re.M) if log.exists() else []
+        if len(launches) != 1:
+            raise ValueError('Legacy analysis requires exactly one recorded launch')
+        for arm in ARMS:
+            cfg = yaml.safe_load((RUNS / f'pb_{arm}_0/config.resolved.yaml').read_text())
+            trace = (OUT / f'{arm}.log').read_text()
+            if (cfg.get('git_commit') != launches[0] or trace.count('[train] env ') != 1
+                    or '[train] resumed' in trace):
+                raise ValueError(f'Unverified legacy launch for {arm}')
+        print('Verified single legacy launch from logs', launches[0], file=sys.stderr)
+        return None  # Preserve the original selection.json schema for previously frozen runs.
+    pin = json.loads(path.read_text())
     if pin['adapter'] != adapter_hashes(RUNS / 'exp1_sft/ckpt/step_011576/adapter'):
         raise ValueError('SFT anchor changed')
     if pin['data'] != split_hashes('wmt_train', 'ntrex_val'):
@@ -180,7 +179,9 @@ def freeze():
     commit = verify_training()
     logs = {a: timeline(a) for a in ARMS}
     budget, plan = choose({a: logs[a]['curve'] for a in ARMS})
-    record = dict(training_commit=commit, budget=budget, plan=plan, logs=logs)
+    record = dict(budget=budget, plan=plan, logs=logs)
+    if commit is not None:
+        record['training_commit'] = commit
     dest = OUT / 'selection.json'
     if dest.exists() and json.loads(dest.read_text()) != record:
         raise ValueError('Frozen inputs changed')

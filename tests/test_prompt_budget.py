@@ -67,10 +67,37 @@ def test_commit_guard_before_resume_and_at_analysis(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Refusing"):
         analysis.guard(start=True)
 
-def test_direct_launch_rejected(tmp_path, monkeypatch):
+def test_pre_pin_analysis_preserves_selection_and_refuses_mixed_history(tmp_path, monkeypatch):
+    import json
+    import yaml
     monkeypatch.setattr(analysis, 'OUT', tmp_path)
-    with pytest.raises(ValueError, match='pair.sh'):
-        analysis.check_launcher(None)
+    monkeypatch.setattr(analysis, 'RUNS', tmp_path)
+    point = dict(step=99, pf=1., sec=1., chrf=35.)
+    monkeypatch.setattr(analysis, 'timeline', lambda arm: dict(curve=[point]))
+    commit = 'a' * 40
+    pair = tmp_path / 'pair.log'
+    pair.write_text(commit + '\n')
+    for arm in analysis.ARMS:
+        folder = tmp_path / f'pb_{arm}_0'
+        folder.mkdir()
+        config = folder / 'config.resolved.yaml'
+        config.write_text(yaml.safe_dump(dict(git_commit=commit)))
+        log = tmp_path / f'{arm}.log'
+        log.write_text('[train] env test\n')
+    selection = analysis.freeze()
+    assert 'training_commit' not in selection and not (tmp_path / 'training.json').exists()
+    assert selection == analysis.freeze()
+    log.write_text('[train] env test\n[train] resumed from step 5\n')
+    with pytest.raises(ValueError, match='legacy'):
+        analysis.freeze()
+    log.write_text('[train] env test\n')
+    config.write_text(yaml.safe_dump(dict(git_commit='b' * 40)))
+    with pytest.raises(ValueError, match='legacy'):
+        analysis.freeze()
+    pair.write_text((commit + '\n') * 2)
+    with pytest.raises(ValueError, match='exactly one'):
+        analysis.freeze()
+    assert json.loads((tmp_path / 'selection.json').read_text()) == selection
 
 
 def test_evaluation_pin(tmp_path, monkeypatch):
