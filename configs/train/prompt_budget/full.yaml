@@ -1,0 +1,5 @@
+base: ../baselines/grpo_from_sft.yaml
+run_name: pb_full_0
+algorithm: {reuse_first_epoch_logprobs: true, shared_prefix: false}
+schedule: {steps: 1000, val_every: 100, ckpt_every: 100, keep_ckpts: 11, max_hours: 2.5}
+notes: Optimized standard GRPO, seed zero, Qwen3.5-2B, all eight rollouts

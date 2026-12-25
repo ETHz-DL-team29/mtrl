@@ -34,6 +34,7 @@ import random
 import time
 
 from mtrl.common.flops_accounting import forward_flops, train_flops
+from mtrl.train.prompt_gradient import PromptGradient
 from mtrl.train.common import Session, checkpoint, release_cuda_cache, start, validate
 
 
@@ -59,9 +60,8 @@ def no_grad_checkpointing(model):
             m.gradient_checkpointing = True
 
 
-def encode_prefix(model, batch):
-    """Prompt-once stop-gradient prefix sharing: encode the group's shared prompt once without
-    gradient and return the cache (KV of attention layers, conv and recurrent states of
+def encode_prefix(model, batch, *, differentiable=False):
+    """Encode the shared prompt once with optional gradient and return the cache (KV of attention layers, conv and recurrent states of
     GatedDeltaNet layers) up to the second-to-last prompt token. The last prompt token is
     recomputed with each completion so the first completion token logits keep their gradient."""
     import torch
@@ -69,14 +69,17 @@ def encode_prefix(model, batch):
     P = batch.prompt_len
     if not torch.equal(batch.input_ids[:, :P], batch.input_ids[:1, :P].expand(len(batch.input_ids), -1)):
         raise ValueError("shared_prefix needs one prompt per group with no left padding")
-    with torch.no_grad(), no_grad_checkpointing(model):
-        return model(input_ids=batch.input_ids[:1, :P - 1], use_cache=True, logits_to_keep=1).past_key_values
+    if P < 2:
+        raise ValueError("Prefix sharing needs at least two prompt tokens")
+    with torch.set_grad_enabled(differentiable), no_grad_checkpointing(model):
+        cache = model(input_ids=batch.input_ids[:1, :P - 1], use_cache=True, logits_to_keep=1).past_key_values
+    return PromptGradient(cache) if differentiable else cache
 
 
 def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bool, prefix=None):
     """log p(token) for the T completion tokens, and optionally the entropy per position. With
     `prefix` (encode_prefix of these rows' group) only the last prompt token and the completion
-    are run, on a copy of the prefix cache: no gradient flows through the prompt positions."""
+    are run, on a copy of the prefix cache: PromptGradient optionally propagates cache gradients."""
     import copy
 
     import torch
@@ -85,7 +88,7 @@ def token_logprobs(model, input_ids, attention_mask, tokens, *, want_entropy: bo
     if prefix is None:
         out = model(input_ids=input_ids, attention_mask=attention_mask, logits_to_keep=T + 1, use_cache=False)
     else:
-        cache = copy.deepcopy(prefix)
+        cache = prefix.fork() if isinstance(prefix, PromptGradient) else copy.deepcopy(prefix)
         cache.reorder_cache(torch.zeros(len(input_ids), dtype=torch.long, device=input_ids.device))
         # The GatedDeltaNet kernel keeps the initial recurrent state for its backward; the cache would
         # overwrite it in place with the final state. The final state is never used, so skip the write.
@@ -153,7 +156,8 @@ def train(run) -> None:
     a, sched = t.algorithm, t.schedule
     G = a["group"]
     U = a["update_rollouts"] or G             # rollouts per group that enter the update
-    shared = a["shared_prefix"]               # Prompt-Once Stop-Gradient: encode prompt once per group, no gradient
+    differentiable = a.get("differentiable_prefix", False)
+    shared = a["shared_prefix"]               # Both prompt-sharing variants
     reuse_old = a.get("reuse_first_epoch_logprobs", False)
     translation_base = None
     if a.get("translation_prefix", False):
@@ -190,9 +194,9 @@ def train(run) -> None:
 
     step = s.start_step - 1
     try:
-        if reuse_old and any((isinstance(m, torch.nn.Dropout) and m.p > 0)
+        if (reuse_old or differentiable) and any((isinstance(m, torch.nn.Dropout) and m.p > 0)
                              or getattr(m, "attention_dropout", 0) for m in s.model.modules()):
-            raise ValueError("reuse_first_epoch_logprobs requires a dropout-free policy")
+            raise ValueError("Probability reuse and differentiable prefix sharing require a dropout-free policy")
         for step in range(s.start_step, sched["steps"]):
             if s.out_of_time():
                 print(f"[rl] max_hours reached at step {step}", flush=True)
@@ -281,7 +285,10 @@ def train(run) -> None:
                     want_entropy = not reuse_old or bool(a["ent_coef"]) or epoch == a["ppo_epochs"] - 1
                     s.optimizer.zero_grad(set_to_none=True)
                     for batch, A, old, ref, sampled, weights in groups:
-                        pre = encode_prefix(s.model, batch) if shared else None     # per epoch: the policy moved
+                        if differentiable:
+                            pre = encode_prefix(s.model, batch, differentiable=True)
+                        else:
+                            pre = encode_prefix(s.model, batch) if shared else None
                         for i in range(0, U, mb):
                             sl = slice(i, i + mb)
                             if translation_base is None:
@@ -310,12 +317,16 @@ def train(run) -> None:
                                 n_tok += st["n_tokens"]
                                 n_clip += st["n_clipped"]
                             del logp, ent, loss
+                        if differentiable:
+                            pre.backward()
+                            del pre
                     gn = s.optimizer_step()
                 n_exec = sum(int(g[0].attention_mask.sum()) for g in groups)   # prompt + completion tokens, no padding
-                # shared prefix: per group and pass, P - 1 prompt tokens once without gradient, the rest per row
+                # Per group and pass, shared P - 1 prompt tokens count once.
                 n_prefix = sum(g[0].prompt_len - 1 for g in groups) if shared else 0
                 n_rows = n_exec - U * n_prefix
-                b_back = ((train_flops(n_rows, n_params) + forward_flops(n_prefix, n_params)) * a["ppo_epochs"]
+                prefix_cost = train_flops if differentiable else forward_flops
+                b_back = ((train_flops(n_rows, n_params) + prefix_cost(n_prefix, n_params)) * a["ppo_epochs"]
                           + forward_flops(n_rows + n_prefix, n_params) * n_extra_fwd)
                 n_update = sum(int((g[5] > 0).sum()) for g in groups)
                 if translation_base is not None:

@@ -91,7 +91,7 @@ def main():
         if proc is not None:
             stop_server(proc)
     write_jsonl(out_dir / f"{label}_segments.jsonl", rows)
-    summary["_meta"] = {"adapter": str(adapter) if adapter else None, "split": split, "limit": limit,
+    summary["_meta"] = {"batch_size": t.eval["batch_size"], "adapter": str(adapter) if adapter else None, "split": split, "limit": limit,
                         "doc_split": args.doc_split,
                         "config": args.config, "max_new_tokens": t.eval["max_new_tokens"],
                         "max_reasoning_tokens": t.eval["max_reasoning_tokens"], "sampling": t.eval["sampling"]}

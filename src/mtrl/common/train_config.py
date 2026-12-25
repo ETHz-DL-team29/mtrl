@@ -127,6 +127,11 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError(f"algorithm.update_selection must be one of {UPDATE_SELECTIONS}")
         if not isinstance(cfg.algorithm["shared_prefix"], bool):
             raise ValueError("algorithm.shared_prefix must be a bool")
+        diff = cfg.algorithm.get("differentiable_prefix", False)
+        if not isinstance(diff, bool) or (diff and (not cfg.algorithm["shared_prefix"]
+                                                   or cfg.adapter["dropout"]
+                                                   or cfg.model["name"] != "Qwen/Qwen3.5-2B")):
+            raise ValueError("differentiable_prefix requires shared_prefix and dropout-free Qwen3.5-2B")
         tree = cfg.algorithm.get("translation_prefix", False)
         if not isinstance(tree, bool):
             raise ValueError("algorithm.translation_prefix must be a bool")

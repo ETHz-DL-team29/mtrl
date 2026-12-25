@@ -1,0 +1,4 @@
+base: full.yaml
+run_name: pb_stop_0
+algorithm: {shared_prefix: true}
+notes: Optimized prompt-once stop-gradient, seed zero, Qwen3.5-2B, all eight rollouts
