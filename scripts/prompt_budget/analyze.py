@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -19,11 +20,8 @@ def load(path):
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
 
 
-def training_inputs():
-    """Only used by the launcher, never infer a training revision from evaluation HEAD."""
+def clean_revision():
     import subprocess
-    from dataclasses import asdict
-    from mtrl.common.train_config import load_train_config
 
     def git(*args):
         return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
@@ -31,18 +29,32 @@ def training_inputs():
     commit = git('rev-parse', 'HEAD')
     if git('diff', '--name-only', 'HEAD', '--') or git(
             'ls-files', '--others', '--exclude-standard', '--', 'src', 'configs', 'scripts'):
-        raise ValueError('Dirty training worktree')
+        raise ValueError('Dirty worktree')
+    return commit
+
+
+def split_hashes(*splits):
+    return {f'{lang}/{split}': hashlib.sha256(
+                (ROOT / 'data/processed' / lang / f'{split}.jsonl').read_bytes()).hexdigest()
+            for lang in LANGS for split in splits}
+
+
+def training_inputs():
+    from dataclasses import asdict
+    from mtrl.common.train_config import load_train_config
+
+    commit = clean_revision()
     arms = {}
     for arm in ARMS:
         source = f'configs/train/prompt_budget/{arm}.yaml'
         run = load_train_config(ROOT / source, 'local_4070SAdaptive_12G')
         arms[arm] = dict(train=asdict(run.train), env=asdict(run.env), source=source, git_commit=commit)
     anchor = RUNS / 'exp1_sft/ckpt/step_011576/adapter'
-    return dict(commit=commit, arms=arms, adapter=adapter_hashes(anchor))
+    return dict(commit=commit, arms=arms, adapter=adapter_hashes(anchor),
+                data=split_hashes('wmt_train', 'ntrex_val'))
 
 
 def adapter_hashes(anchor):
-    import hashlib
     return {f: hashlib.sha256((anchor / f).read_bytes()).hexdigest()
             for f in ('adapter_config.json', 'adapter_model.safetensors')}
 
@@ -76,10 +88,31 @@ def guard(start=False):
     print('Verified training inputs', current['commit'])
 
 
+def check_launcher(run):
+    """Do not let an ad hoc CLI resume overwrite an arm's resolved config."""
+    import os
+    from dataclasses import asdict
+
+    # File descriptor 9 is inherited from pair.sh, which holds the lock throughout.
+    try:
+        inherited = os.path.samestat(os.fstat(9), (OUT / 'lock').stat())
+    except OSError:
+        inherited = False
+    if not inherited:
+        raise ValueError('Start or resume the pair with scripts/prompt_budget/pair.sh')
+    guard()
+    expected = json.loads((OUT / 'training.json').read_text())['arms'][run.train.run_name.split('_')[1]]
+    if (asdict(run.train), asdict(run.env), run.source) != (
+            expected['train'], expected['env'], expected['source']):
+        raise ValueError('Unexpected pair CLI inputs')
+
+
 def verify_training():
     pin = json.loads((OUT / 'training.json').read_text())
     if pin['adapter'] != adapter_hashes(RUNS / 'exp1_sft/ckpt/step_011576/adapter'):
         raise ValueError('SFT anchor changed')
+    if pin['data'] != split_hashes('wmt_train', 'ntrex_val'):
+        raise ValueError('Training data changed')
     check_records(pin, complete=True)
     return pin['commit']
 

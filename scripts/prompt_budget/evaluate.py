@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from analyze import OUT, RUNS, ROOT, freeze, load
+from analyze import OUT, RUNS, ROOT, adapter_hashes, clean_revision, freeze, load, split_hashes
 
 ENV = "local_4070SAdaptive_12G"
 SFT = 'runs/exp1_sft/ckpt/step_011576/adapter'
@@ -24,7 +24,7 @@ def evaluate(key, adapter, split):
     label = 'wmt26_test_sent' if split == 'wmt26_test' else split
     d = RUNS / key / 'eval'
     d.mkdir(parents=True, exist_ok=True)
-    digest = hashlib.sha256((ROOT / adapter / 'adapter_model.safetensors').read_bytes()).hexdigest()
+    digest = adapter_hashes(ROOT / adapter)
     digest = hashlib.sha256(json.dumps([digest, split, wmt, 32 if wmt else 16,
                                        2048 if wmt else 256, 40 if val else 200, 'greedy']).encode()).hexdigest()
     mark = d / f'{label}.sha256'
@@ -52,6 +52,17 @@ def evaluate(key, adapter, split):
             raise ValueError(f'Missing COMET, check empty outputs in {key}')
 
 
+def evaluation_pin():
+    """Pin the evaluator independently of the training checkout, including on cache hits."""
+    pin = dict(commit=clean_revision(), data=split_hashes('ntrex_val', 'ntrex_dev', 'wmt26_test'))
+    path = OUT / 'evaluation.json'
+    if not path.exists():
+        with path.open('x') as f:
+            json.dump(pin, f, indent=2)
+    if pin != json.loads(path.read_text()):
+        raise ValueError('Evaluation checkout or data changed')
+
+
 def main(split):
     os.chdir(ROOT)
     os.environ.update(HF_HUB_OFFLINE='1', OMP_NUM_THREADS='1', PYTHONPATH=str(ROOT / 'src'))
@@ -60,6 +71,7 @@ def main(split):
         if subprocess.check_output(['nvidia-smi','--query-compute-apps=pid','--format=csv,noheader']).strip():
             raise RuntimeError('GPU busy')
         record = freeze()
+        evaluation_pin()
         if split == 'ntrex_dev':
             evaluate('pb_anchor', SFT, 'ntrex_val')
         elif not (OUT/'ntrex_dev.json').exists():
@@ -69,6 +81,7 @@ def main(split):
             arm = name.split('_')[0]
             if row['key'] not in done:
                 evaluate(row['key'], f"runs/pb_{arm}_0/ckpt/step_{row['best']:06d}/adapter", split)
+                evaluation_pin()
                 done.add(row['key'])
         call(sys.executable, 'scripts/prompt_budget/analyze.py',
              'wmt26_test_sent' if split == 'wmt26_test' else split)

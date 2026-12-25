@@ -40,8 +40,9 @@ def test_commit_guard_before_resume_and_at_analysis(tmp_path, monkeypatch):
     monkeypatch.setattr(analysis, "RUNS", tmp_path)
     monkeypatch.setattr(analysis, "OUT", tmp_path)
     monkeypatch.setattr(analysis, "adapter_hashes", lambda path: {})
+    monkeypatch.setattr(analysis, "split_hashes", lambda *splits: {})
     records = {arm: {"git_commit": "first", "train": {"arm": arm}} for arm in analysis.ARMS}
-    pin = dict(commit="first", arms=records, adapter={})
+    pin = dict(commit="first", arms=records, adapter={}, data={})
     monkeypatch.setattr(analysis, "training_inputs", lambda: pin)
     analysis.guard(start=True)
     for arm in analysis.ARMS:
@@ -65,3 +66,28 @@ def test_commit_guard_before_resume_and_at_analysis(tmp_path, monkeypatch):
     (tmp_path / "training.json").unlink()
     with pytest.raises(ValueError, match="Refusing"):
         analysis.guard(start=True)
+
+def test_direct_launch_rejected(tmp_path, monkeypatch):
+    monkeypatch.setattr(analysis, 'OUT', tmp_path)
+    with pytest.raises(ValueError, match='pair.sh'):
+        analysis.check_launcher(None)
+
+
+def test_evaluation_pin(tmp_path, monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, 'analyze', analysis)
+    spec = importlib.util.spec_from_file_location("budget_eval", script.with_name('evaluate.py'))
+    ev = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ev)
+    monkeypatch.setattr(ev, 'OUT', tmp_path)
+    monkeypatch.setattr(ev, 'clean_revision', lambda: 'a')
+    monkeypatch.setattr(ev, 'split_hashes', lambda *splits: {'val': 'hash'})
+    ev.evaluation_pin()
+    ev.evaluation_pin()
+    monkeypatch.setattr(ev, 'clean_revision', lambda: 'b')
+    with pytest.raises(ValueError, match='Evaluation'):
+        ev.evaluation_pin()
+    monkeypatch.setattr(ev, 'clean_revision', lambda: 'a')
+    monkeypatch.setattr(ev, 'split_hashes', lambda *splits: {'val': 'other'})
+    with pytest.raises(ValueError, match='Evaluation'):
+        ev.evaluation_pin()
