@@ -174,7 +174,6 @@ def train(run) -> None:
     if t.reward["mode"] != "qe":
         print(f"[rl] reward.mode={t.reward['mode']}: reference-based reward, results/ym reproduction / ablation only "
               "(the proposal never trains on it)", flush=True)
-    mb = s.micro_batch()
     n_params = t.model["n_params"]
     n_params_scorer = float(t.reward["scorer_n_params"])
     gen = torch.Generator().manual_seed(t.seed)
@@ -223,6 +222,9 @@ def train(run) -> None:
             else:
                 policy_start = time.perf_counter()
                 live_idx = torch.nonzero(live).flatten().tolist()
+                max_width = max(batches[b].input_ids.shape[1] for b in live_idx)
+                mb = min(U, s.micro_batch(max_width))
+                rec.update(update_micro_batch=mb, max_tokens_per_row=max_width)
                 need_old = not reuse_old and (mask_name in NEEDS_ENTROPY or a["ppo_epochs"] > 1)
                 n_extra_fwd = int(need_old) + int(bool(a["kl_coef"]))
                 groups = []

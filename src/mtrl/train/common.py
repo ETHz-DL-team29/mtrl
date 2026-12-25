@@ -47,8 +47,13 @@ class Session:
         h = self.cfg.schedule.get("max_hours")
         return bool(h) and (time.time() - self.t0) / 3600 >= float(h)
 
-    def micro_batch(self) -> int:
-        return int(self.run.env.train.get("micro_batch", 2))
+    def micro_batch(self, max_tokens_per_row: int) -> int:
+        """One width for every pass, bounded by the longest padded row of the step."""
+        train = self.run.env.train
+        short = train.get("short_batch")
+        if short and max_tokens_per_row <= short["max_tokens_per_row"]:
+            return short["micro_batch"]
+        return int(train.get("micro_batch", 2))
 
     def backward(self, loss) -> None:
         self.scaler.scale(loss).backward()

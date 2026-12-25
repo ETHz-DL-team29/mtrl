@@ -1,0 +1,3 @@
+# Use with --env local_4070SAdaptive_12G
+base: standard_reuse.yaml
+run_name: benchmark_standard_adaptive

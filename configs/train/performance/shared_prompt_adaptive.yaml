@@ -1,0 +1,3 @@
+# Use with --env local_4070SAdaptive_12G
+base: shared_prompt_reuse.yaml
+run_name: benchmark_shared_prompt_adaptive
