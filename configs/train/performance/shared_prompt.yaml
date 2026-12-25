@@ -1,0 +1,4 @@
+base: ../efficiency/grpo_prompt_stopgrad.yaml
+run_name: benchmark_shared_prompt
+schedule: {steps: 14, ckpt_every: 14, keep_ckpts: 1, val_every: 0}
+notes: "Short 2B timing run, shared prompt, separate old policy pass"

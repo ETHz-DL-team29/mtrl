@@ -132,6 +132,15 @@ def validate(cfg: TrainConfig) -> None:
             raise ValueError("algorithm.translation_prefix must be a bool")
         if tree and (cfg.algorithm["shared_prefix"] or cfg.thinking):
             raise ValueError("translation_prefix requires shared_prefix: false and thinking: false")
+        reuse = cfg.algorithm.get("reuse_first_epoch_logprobs", False)
+        if not isinstance(reuse, bool):
+            raise ValueError("algorithm.reuse_first_epoch_logprobs must be a bool")
+        if reuse:
+            from mtrl.train.masks import NEEDS_ENTROPY
+
+            if tree or cfg.mask["name"] in NEEDS_ENTROPY or cfg.adapter["dropout"] or cfg.algorithm["ppo_epochs"] < 2:
+                raise ValueError("reuse_first_epoch_logprobs requires multiple epochs, zero adapter dropout, "
+                                 "no entropy mask and translation_prefix disabled")
         if not isinstance(cfg.algorithm["normalize_std"], bool):
             raise ValueError("algorithm.normalize_std must be a bool")
     missing = [k for k in ("max_reasoning_tokens", "sampling") if k not in cfg.eval]

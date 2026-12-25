@@ -1,0 +1,4 @@
+base: standard.yaml
+run_name: benchmark_standard_reuse
+algorithm: {reuse_first_epoch_logprobs: true}
+notes: "Short 2B timing run, standard, reuse epoch-zero log probabilities"
