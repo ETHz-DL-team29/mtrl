@@ -1,0 +1,5 @@
+# Paired budget study on 4070 SUPER
+
+Frozen before training. Seed 0 only. Start with the optimized pair based on 12458b7. Both arms use the same 2B SFT adapter, 8 rollouts and 2 PPO epochs. Validate every 100 steps on NTREX validation. Stop for failure or collapse. Do not expand to more seeds on an ambiguous result.
+
+Primary pilot contrast at the smaller 1000-step budget: compare best validation macro chrF++ up to that budget with full GRPO up to the largest 100-step checkpoint within that same PF cap. Count all training through each eligible cap, record unspent budget and actual costs; show the adjacent checkpoint sensitivity and both 1000-step caps. No interpolation or test-driven checkpoint selection. Break ties by earlier step. Report full validation curves, time to fixed validation thresholds 31, 32, 33, 34 and 35 (unreached explicitly), and NTREX dev quality before any WMT26 evaluation. Descriptive pilot only. No quality-equivalence claim; paired bootstrap clusters the five directions by English source. Report actual elapsed time separately from logical FLOPs. Keep input ordering, greedy decoding, evaluation batch 16 and limits fixed.
