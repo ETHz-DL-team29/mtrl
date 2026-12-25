@@ -93,7 +93,13 @@ def summarize(split, arms):
     count = {'ntrex_dev': 200, 'wmt26_test_sent': 198}[split]
     src = {}
     for lang in LANGS:
-        for r in load(ROOT / 'data/processed' / lang / (split.removesuffix('_sent') + '.jsonl')):
+        path = ROOT / 'data/processed' / lang / (split.removesuffix('_sent') + '.jsonl')
+        rows = load(path)[:count]   # same per-direction slice as train.common.load_split
+        if len(rows) != count:
+            raise ValueError(f'Incomplete input for {lang}')
+        for r in rows:
+            if r['seg_id'] in src or r['direction'] != lang:
+                raise ValueError('Invalid source id')
             src[r['seg_id']] = r['src']
     grouped = {}
     for sid, text in src.items():
@@ -106,6 +112,8 @@ def summarize(split, arms):
     for key in sorted(set(arms.values())):
         d = RUNS / key / 'eval'
         rows = load(d / split / 'scores.jsonl')
+        if any(not math.isfinite(r['metrics'].get('comet22', float('nan'))) for r in rows):
+            raise ValueError(f'Missing or invalid COMET score for {key}')
         vals = {r['seg_id']: 100*r['metrics']['comet22'] for r in rows}
         if len(rows) != len(src) or set(vals) != set(src) or not all(map(math.isfinite, vals.values())):
             raise ValueError(f'Incomplete scores for {key}')
