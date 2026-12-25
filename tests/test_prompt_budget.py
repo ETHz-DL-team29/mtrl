@@ -32,3 +32,36 @@ def test_historical_anchor_alignment(split):
     arms = {f"{a}_{k}": anchor for a in ["full", "stop"] for k in ["budget", "next", "end"]}
     stats = analysis.summarize(split, arms)
     assert stats['paired']['budget']['ci'] == [0., 0.]
+
+
+def test_commit_guard_before_resume_and_at_analysis(tmp_path, monkeypatch):
+    import json
+    import yaml
+    monkeypatch.setattr(analysis, "RUNS", tmp_path)
+    monkeypatch.setattr(analysis, "OUT", tmp_path)
+    monkeypatch.setattr(analysis, "adapter_hashes", lambda path: {})
+    records = {arm: {"git_commit": "first", "train": {"arm": arm}} for arm in analysis.ARMS}
+    pin = dict(commit="first", arms=records, adapter={})
+    monkeypatch.setattr(analysis, "training_inputs", lambda: pin)
+    analysis.guard(start=True)
+    for arm in analysis.ARMS:
+        d = tmp_path / f"pb_{arm}_0"
+        d.mkdir()
+        (d / "config.resolved.yaml").write_text(yaml.safe_dump(records[arm]))
+    analysis.guard()
+    assert analysis.verify_training() == "first"
+    monkeypatch.setattr(analysis, "training_inputs", lambda: dict(pin, commit="second"))
+    for start in [False, True]:
+        with pytest.raises(ValueError, match="Pinned"):
+            analysis.guard(start=start)
+    assert json.loads((tmp_path/"training.json").read_text())["commit"] == "first"
+    monkeypatch.setattr(analysis, "training_inputs", lambda: pin)
+    path = tmp_path / "pb_stop_0/config.resolved.yaml"
+    path.write_text(yaml.safe_dump(dict(records["stop"], git_commit="other")))
+    with pytest.raises(ValueError, match="mismatch"):
+        analysis.guard()
+    with pytest.raises(ValueError, match="mismatch"):
+        analysis.verify_training()
+    (tmp_path / "training.json").unlink()
+    with pytest.raises(ValueError, match="Refusing"):
+        analysis.guard(start=True)

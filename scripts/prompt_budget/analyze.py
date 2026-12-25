@@ -19,6 +19,71 @@ def load(path):
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
 
 
+def training_inputs():
+    """Only used by the launcher, never infer a training revision from evaluation HEAD."""
+    import subprocess
+    from dataclasses import asdict
+    from mtrl.common.train_config import load_train_config
+
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
+
+    commit = git('rev-parse', 'HEAD')
+    if git('diff', '--name-only', 'HEAD', '--') or git(
+            'ls-files', '--others', '--exclude-standard', '--', 'src', 'configs', 'scripts'):
+        raise ValueError('Dirty training worktree')
+    arms = {}
+    for arm in ARMS:
+        source = f'configs/train/prompt_budget/{arm}.yaml'
+        run = load_train_config(ROOT / source, 'local_4070SAdaptive_12G')
+        arms[arm] = dict(train=asdict(run.train), env=asdict(run.env), source=source, git_commit=commit)
+    anchor = RUNS / 'exp1_sft/ckpt/step_011576/adapter'
+    return dict(commit=commit, arms=arms, adapter=adapter_hashes(anchor))
+
+
+def adapter_hashes(anchor):
+    import hashlib
+    return {f: hashlib.sha256((anchor / f).read_bytes()).hexdigest()
+            for f in ('adapter_config.json', 'adapter_model.safetensors')}
+
+
+def check_records(pin, *, complete):
+    import yaml
+    for arm in ARMS:
+        folder = RUNS / f'pb_{arm}_0'
+        if not complete and not folder.exists():
+            continue
+        path = folder / 'config.resolved.yaml'
+        if not path.exists():
+            raise ValueError(f'Missing provenance for {arm}')
+        cfg = yaml.safe_load(path.read_text())
+        if cfg.get('git_commit') != pin['commit'] or any(cfg.get(k) != v for k, v in pin['arms'][arm].items()):
+            raise ValueError(f'Training revision or config mismatch for {arm}')
+
+
+def guard(start=False):
+    """Run under the pair lock, before train.start can rewrite config.resolved.yaml."""
+    current = training_inputs()
+    path = OUT / 'training.json'
+    if not path.exists():
+        if not start or any((RUNS / f'pb_{a}_0').exists() for a in ARMS):
+            raise ValueError('Refusing to pin existing or unidentified runs')
+        with path.open('x') as f:
+            json.dump(current, f, indent=2)
+    if current != json.loads(path.read_text()):
+        raise ValueError('Pinned training commit, config or adapter changed')
+    check_records(current, complete=False)
+    print('Verified training inputs', current['commit'])
+
+
+def verify_training():
+    pin = json.loads((OUT / 'training.json').read_text())
+    if pin['adapter'] != adapter_hashes(RUNS / 'exp1_sft/ckpt/step_011576/adapter'):
+        raise ValueError('SFT anchor changed')
+    check_records(pin, complete=True)
+    return pin['commit']
+
+
 def timeline(arm):
     path = RUNS / f'pb_{arm}_0'
     rows = load(path / 'train_log.jsonl')
@@ -79,9 +144,10 @@ def choose(curves):
 
 
 def freeze():
+    commit = verify_training()
     logs = {a: timeline(a) for a in ARMS}
     budget, plan = choose({a: logs[a]['curve'] for a in ARMS})
-    record = dict(budget=budget, plan=plan, logs=logs)
+    record = dict(training_commit=commit, budget=budget, plan=plan, logs=logs)
     dest = OUT / 'selection.json'
     if dest.exists() and json.loads(dest.read_text()) != record:
         raise ValueError('Frozen inputs changed')
@@ -136,8 +202,11 @@ def summarize(split, arms):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['freeze', 'ntrex_dev', 'wmt26_test_sent'])
+    parser.add_argument('action', choices=['pin', 'guard', 'freeze', 'ntrex_dev', 'wmt26_test_sent'])
     opt = parser.parse_args()
+    if opt.action in ('pin', 'guard'):
+        guard(start=opt.action == 'pin')
+        raise SystemExit(0)
     record = freeze()
     if opt.action == 'freeze':
         print(json.dumps(record['plan'], indent=2))

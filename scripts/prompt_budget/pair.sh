@@ -10,6 +10,7 @@ trap 'echo "$(date -Is) exit $?"' EXIT
 test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 git diff --exit-code HEAD --
 git rev-parse HEAD
+"$py" scripts/prompt_budget/analyze.py pin
 sha256sum runs/exp1_sft/ckpt/step_011576/adapter/adapter_model.safetensors
 "$py" - <<'PY'
 from dataclasses import asdict
@@ -28,10 +29,12 @@ assert a['algorithm']['reuse_first_epoch_logprobs'] and a['algorithm']['group']=
 print(a)
 PY
 for arm in full stop; do
-  echo "$(date -Is) start $arm"
+  "$py" scripts/prompt_budget/analyze.py guard
+  echo "$(date -Is) start $arm $(git rev-parse HEAD)"
   if [[ ! -f runs/pb_${arm}_0/ckpt/step_000999/adapter/adapter_model.safetensors ]]; then
     "$py" -u scripts/train.py configs/train/prompt_budget/"$arm".yaml --env "$MTRL_ENV" >> "runs/pb/$arm.log" 2>&1
   fi
   test -f "runs/pb_${arm}_0/ckpt/step_000999/adapter/adapter_model.safetensors"
+  "$py" scripts/prompt_budget/analyze.py guard
   echo "$(date -Is) finished $arm"
 done
