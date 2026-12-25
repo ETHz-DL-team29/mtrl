@@ -25,6 +25,8 @@ def evaluate(key, adapter, split):
     d = RUNS / key / 'eval'
     d.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256((ROOT / adapter / 'adapter_model.safetensors').read_bytes()).hexdigest()
+    digest = hashlib.sha256(json.dumps([digest, split, wmt, 32 if wmt else 16,
+                                       2048 if wmt else 256, 40 if val else 200, 'greedy']).encode()).hexdigest()
     mark = d / f'{label}.sha256'
     if mark.exists() and mark.read_text() != digest:
         raise ValueError(f'Adapter changed for {key}')
