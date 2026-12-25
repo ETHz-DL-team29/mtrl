@@ -20,6 +20,7 @@ def call(*args):
 
 def evaluate(key, adapter, split):
     val = split == 'ntrex_val'
+    wmt = split == 'wmt26_test'
     label = 'wmt26_test_sent' if split == 'wmt26_test' else split
     d = RUNS / key / 'eval'
     d.mkdir(parents=True, exist_ok=True)
@@ -34,10 +35,12 @@ def evaluate(key, adapter, split):
     if not complete.exists():
         call(sys.executable, '-u', 'scripts/eval_adapter.py', 'configs/train/prompt_budget/full.yaml',
              '--env', ENV, '--adapter', adapter, '--name', key, '--split', split,
-             '--limit', '40' if val else '200', '--batch-size', '16',
-             *(['--doc-split'] if split == 'wmt26_test' else []))
+             '--limit', '40' if val else '200', '--batch-size', '32' if wmt else '16',
+             *(['--doc-split', '--max-new-tokens', '2048'] if wmt else []))
     meta = json.loads((d / f'{label}_summary.json').read_text())['_meta']
-    if meta['adapter'] != adapter or meta['split'] != split or meta['sampling'] is not None:
+    if (meta['adapter'] != adapter or meta['split'] != split or meta['sampling'] is not None
+            or meta['doc_split'] != wmt or meta['max_new_tokens'] != (2048 if wmt else 256)
+            or meta['batch_size'] != (32 if wmt else 16)):
         raise ValueError('Unexpected evaluation')
     if not val:
         score = Path.home() / 'miniforge3/envs/mtrl-score/bin/python'
