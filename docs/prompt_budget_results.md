@@ -106,3 +106,25 @@ With eight rollouts, two epochs, no extra old-policy pass and a model of N param
 Training used commit `37da754` in a dedicated checkout. Both resolved configs matched that commit and the same initial adapter. The pair log recorded one launch. Each arm initialized once and never resumed. There were 1,000 consecutive records and 10 validation checkpoints per arm. This pilot predates automated launch pinning. The audit uses saved logs and sampled worktree checks, which cannot exclude a temporary change reverted between checks.
 
 Selection, replay, NTREX and WMT26 used the separate `225b060` checkout. The original frozen selection is preserved. The new launcher and its provenance checks were tested separately. The archived SFT evaluations provide starting reference scores. Inference is greedy, with NTREX batch 16 and a 256-token cap. WMT26 uses batch 32, sentence splitting with length-dependent caps up to 2,048 tokens, and document-level scoring after reassembly.
+
+## Exploratory online follow-up with differentiable sharing
+
+The replay motivated one additional seed-zero trajectory. This was decided after seeing the pair results. The endpoint was fixed to step 1,000 before launch. We kept all training settings except the differentiable prefix switch and the run identifier. This follow-up used `225b060`, which includes the differentiable path added after the original training revision. The comparison is exploratory. It has no role in the original selection.
+
+| Final checkpoint | Retained PF | NTREX dev COMET | WMT26 COMET | WMT26 chrF++ | WMT26 generation truncation |
+|---|---:|---:|---:|---:|---:|
+| GRPO | 25.613 | 70.67 | 62.09 | 40.92 | 7.7% |
+| Shared, stopped | 15.731 | 70.36 | 61.25 | 39.46 | 11.4% |
+| Shared, differentiable | 16.687 | 69.94 | 61.28 | 40.86 | 7.3% |
+
+Differentiable sharing raised chrF++ by 1.40 points relative to stopped sharing, and reduced generation truncation by 4.15 percentage points. The WMT26 COMET difference was +0.04 [−0.43, +0.52] versus stopped sharing and −0.80 [−1.19, −0.42] versus GRPO at the same step. Relative to GRPO at 600 steps, it was −0.23 [−0.71, +0.27]. Its mean COMET was 58.20 for human-reference directions and 63.34 for PseudoRef directions. A total of 165/990 records exceeded the scorer input limit. On the same 141-source shorter subset, it scored 62.03. The smaller gradient error in replay did not translate into a clear COMET gain.
+
+### Memory failure and cost accounting
+
+The first attempt failed on backward after 610 logged steps. Training resumed from the step-600 checkpoint with the same code, optimizer state, seed, model, data and batch sizes. We disabled the CUDA allocator cache only in the separate MetricX service using `PYTORCH_NO_CUDA_MEMORY_CACHING=1` and connected it through `MTRL_SCORER_PORT`. Service GPU usage dropped from about 3.2 GiB at failure to about 2.6 GiB after restart. Mean scoring time rose from 0.029 to 0.223 s per step. The 10 re-executed steps yielded some different samples. We retained the resumed branch for trajectory analysis and kept the original log for cost accounting.
+
+The 1,000 retained groups used 16.687 PF and 2,559.96 training seconds. The 10 discarded groups added 0.140 PF and 23.54 s. The total of **16.827 logged PF** and **2,583.50 logged training seconds** excludes the incomplete step that failed before logging. The two launch windows totaled about 50m 44s including validation and restart overhead, excluding the 21m 40s gap between attempts. Wall time from the first launch to completed training was 72m 24s. The recorded training-process peak allocation was 8.01 GiB. This interrupted run cannot support a clean timing comparison.
+
+## What to claim
+
+The evidence supports a reduction in per-group logical compute and end-to-end training time for the optimized stopped method at fixed step count on this card. The primary budget comparison is sensitive to validation selection. GRPO at 600 steps used slightly fewer PF, took fewer training seconds and had a slightly higher COMET point estimate than either shared endpoint. There is no demonstrated reduction in PF to match a given translation quality. A future study should fix cost endpoints and the selection rule on independent development data, track document length effects and reserve a fresh evaluation set before adding seeds.
