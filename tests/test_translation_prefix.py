@@ -5,7 +5,7 @@ import pytest
 
 
 @pytest.mark.parametrize("backend,use_checkpoint", [("eager", False), ("sdpa", True)])
-def test_translation_prefix_policy_update(backend, use_checkpoint):
+def test_translation_prefix_policy_update(backend, use_checkpoint, qwen_cpu_kernels):
     torch = pytest.importorskip("torch")
     transformers = pytest.importorskip("transformers", minversion="5.0")
     from mtrl.train.losses import pg_loss

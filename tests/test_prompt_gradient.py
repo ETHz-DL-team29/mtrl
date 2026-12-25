@@ -1,19 +1,13 @@
 """No download or CUDA. Exercise both attention types and actual cache mutations."""
-import inspect
 from types import SimpleNamespace
 
 import pytest
 
 
 @pytest.fixture
-def hybrid(monkeypatch):
+def hybrid(qwen_cpu_kernels):
     torch = pytest.importorskip("torch")
     tf = pytest.importorskip("transformers", minversion="5.19")
-    from transformers.models.qwen3_5 import modeling_qwen3_5 as q
-
-    for name in ("causal_conv1d_fn", "causal_conv1d_update", "torch_chunk_gated_delta_rule",
-                 "torch_recurrent_gated_delta_rule"):
-        monkeypatch.setattr(q, name, inspect.unwrap(getattr(q, name)))
     cfg = tf.Qwen3_5TextConfig(
         vocab_size=64, hidden_size=32, intermediate_size=48, num_hidden_layers=3,
         num_attention_heads=2, num_key_value_heads=1, head_dim=16,
